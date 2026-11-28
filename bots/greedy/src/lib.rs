@@ -1,9 +1,10 @@
 //! A greedy bot: attack if it can, else capture, else build, else move toward the nearest enemy,
-//! else end the turn. It reads only the legal list and the units it can see.
+//! else end the turn. It reads only the legal list, the units it can see and who its allies are.
 use arena_bot::{Legal, ATTACK, CAPTURE, KIND_BUILD, KIND_MOVE, WAIT};
 
 fn pick(seat: u32) -> i32 {
-    let enemies: Vec<(i32, i32)> = arena_bot::units().iter().filter(|u| u.owner != seat).map(|u| (u.x as i32, u.y as i32)).collect();
+    let game = arena_bot::game();
+    let enemies: Vec<(i32, i32)> = arena_bot::units().iter().filter(|u| !game.allied(u.owner, seat)).map(|u| (u.x as i32, u.y as i32)).collect();
     let near = |t: (u8, u8)| enemies.iter().map(|e| (e.0 - t.0 as i32).abs() + (e.1 - t.1 as i32).abs()).min().unwrap_or(0);
     let score = |a: &Legal| -> i32 {
         match (a.kind, a.then) {

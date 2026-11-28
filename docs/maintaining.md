@@ -18,6 +18,11 @@ What the arena runs on, what needs a maintainer, and how to fork it.
   pull request if needed.
 - **Updates and new bots by their owners** merge themselves when the check is clean
   (`auto-merge.yml`, rules in `scripts/automerge.py`). The rest wait for a maintainer.
+- **A first-time contributor's pull request** doesn't run `check-bots` until a maintainer
+  presses "Approve and run" on its Checks tab (the repository's Actions setting for fork pull
+  requests). Approve it and wait for the verdict before merging: merging while the run is still
+  waiting marks it failed with no jobs, and the bot goes in unchecked (pull request #5,
+  2026-11-18).
 - **Rule or engine changes** (the libaw version in Cargo.lock, rust-toolchain.toml, the map
   pool) are seasons: change them on purpose, all at once, and say so in the release notes,
   because they change every bot's results.
