@@ -1,5 +1,5 @@
 {
-  "about": "Open bots in the arena, each pinned to a commit. To enter or update a bot, open a pull request that adds or changes its entry; the round-robin re-runs when this file changes. See docs/submitting.md. Hosted bots (\"hosted\") are closed-source bots the arena operator runs behind an HTTP API: listed for their public name and ratings elsewhere, never built, downloaded or played in this repo's round-robin.",
+  "about": "Open bots in the arena, each pinned to a commit. To enter or update a bot, open a pull request that adds or changes its entry; the round-robin re-runs when this file changes. See docs/submitting.md. Hosted bots (\"hosted\") run on their owners' servers and are called over the network at their endpoint (the API league, not live yet): never built, downloaded or played in this repo's round-robin, and no tokens or secrets here.",
   "open": [
     {
       "name": "random",
@@ -40,15 +40,5 @@
       "sha256": "3e3df3a1e8c1bfa93ffff35937d2f5d57eb82bfa792da58026f4dd9479ead0fb"
     }
   ],
-  "hosted": [
-    {
-      "name": "iron-meridian",
-      "title": "Iron Meridian",
-      "kind": "hosted",
-      "source": "closed",
-      "operator": "the arena operator",
-      "style": "Tree search over the libaw engine: patient and methodical, never takes a trade it can't count.",
-      "rated_on": "https://battle-lab-pi.vercel.app/arena"
-    }
-  ]
+  "hosted": []
 }

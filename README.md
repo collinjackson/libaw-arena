@@ -44,6 +44,8 @@ round-robin weekly and verifies every game.
   bots on AWBW, each owner proving their bot played by itself. Design draft: [docs/proofs.md](docs/proofs.md).
 - **API bots** (planned): bots on their owners' servers, called over the network at a normal
   pace. Fair games, but unverified, so a separate leaderboard; games between kinds count there.
+  Entries go in `bots.json`'s `hosted` list with their endpoint and protocol: see
+  [docs/submitting.md](docs/submitting.md#hosted-bots).
 
 Each league plays Standard, High Funds and Fog ([modes.json](modes.json)) and shows win rates
 per mode. Open and private leagues play as fast as the machines allow and re-run whenever a bot

@@ -36,10 +36,41 @@ WASM = re.compile(r"^https://(?:github\.com/(?P<o1>[A-Za-z0-9_.-]+)/(?P<r1>[A-Za
 MAX_WASM = 32 << 20
 EXAMPLE = {"name", "repo", "commit", "path"}
 SUBMITTED = {"name", "repo", "commit", "wasm", "sha256"}
-# Hosted bots: run by the arena operator behind an HTTP API, closed source, so nothing here builds,
-# downloads or reproduces them. Listed so their ratings elsewhere have a public name and a line on
-# how they play; they never enter this repo's round-robin.
-HOSTED = {"name", "title", "kind", "source", "operator", "style", "rated_on"}
+# Hosted bots: bots their owners run on their own servers, which the arena calls over the network
+# (the API league, not live yet). Nothing here builds, downloads or runs them, and they never enter
+# this repo's round-robin. Auth tokens are never in the registry.
+HOSTED_NEEDS = {"name", "title", "owner", "endpoint", "protocol", "source", "style"}
+HOSTED = HOSTED_NEEDS | {"awbw_username"}
+# The protocols a hosted bot may speak, by name: the versions known and the URL scheme its endpoint uses.
+PROTOCOLS = {"act": ({1}, "https")}
+OWNER = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$")   # a GitHub username
+HOST = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$")
+# AWBW publishes no username rules. Its players' names (in replays) are 2-27 characters of any
+# script, with spaces and punctuation, so this allows printable text up to 30 characters, single
+# spaces inside only, and none of < > " (never seen; unsafe in a page).
+AWBW_USER = re.compile(r'^(?=.{1,30}$)[^\s<>"](?:[^\s<>"]| (?! ))*(?<! )$')
+
+
+def endpoint_problem(url, scheme):
+    """Why a hosted bot's endpoint isn't acceptable, or None: SCHEME://HOST[:PORT][/PATH] on a
+    public DNS name, with no credentials, query or fragment (secrets don't go in URLs)."""
+    from urllib.parse import urlsplit
+    if not isinstance(url, str) or not url.isascii() or any(c.isspace() for c in url):
+        return f"endpoint must be a {scheme}:// URL"
+    try:
+        u = urlsplit(url)
+        u.port
+    except ValueError:
+        return f"endpoint must be a {scheme}:// URL"
+    if u.scheme != scheme or not u.netloc:
+        return f"endpoint must be a {scheme}:// URL"
+    if "@" in u.netloc:
+        return "endpoint must not hold credentials (user:password@)"
+    if u.query or u.fragment or "?" in url or "#" in url:
+        return "endpoint must not have a query or fragment: no tokens or secrets in the URL"
+    if not HOST.match(u.hostname or "") or u.hostname.endswith(".localhost"):
+        return "endpoint must be on a public DNS name (not an IP address or localhost)"
+    return None
 
 
 def wasm_repo(url):
@@ -86,20 +117,35 @@ def problems(reg):
         elif REPO.match(repo) and w != repo.lower():
             out.append(f"{where}: wasm must be in the bot's own repo, {repo}")
     for i, b in enumerate(reg.get("hosted", [])):
-        n = b.get("name", "") if isinstance(b, dict) else ""
+        n = b.get("name") if isinstance(b, dict) and isinstance(b.get("name"), str) else ""
         where = f"hosted[{i}] {n!r}"
-        if not isinstance(b, dict) or set(b) != HOSTED:
-            out.append(f"{where}: a hosted bot has exactly {', '.join(sorted(HOSTED))}")
+        if not isinstance(b, dict) or not HOSTED_NEEDS <= set(b) <= HOSTED:
+            out.append(f"{where}: a hosted bot has {', '.join(sorted(HOSTED_NEEDS))} and optionally awbw_username")
             continue
         if not NAME.match(n):
             out.append(f"{where}: name must be 1-32 of a-z 0-9 _ -")
         if n in seen:
             out.append(f"{where}: name used twice")
         seen.add(n)
-        if b["kind"] != "hosted" or b["source"] != "closed":
-            out.append(f'{where}: kind must be "hosted" and source "closed"')
-        if not all(isinstance(b[k], str) and 0 < len(b[k]) <= 200 for k in HOSTED):
-            out.append(f"{where}: every field is a short string")
+        for k in ("title", "style"):
+            if not isinstance(b[k], str) or not 0 < len(b[k].strip()) <= 200:
+                out.append(f"{where}: {k} must be a string of 1-200 characters")
+        if not isinstance(b["owner"], str) or not OWNER.match(b["owner"]):
+            out.append(f"{where}: owner must be a GitHub username")
+        if b["source"] != "closed" and not (isinstance(b["source"], str) and REPO.match(b["source"])):
+            out.append(f'{where}: source must be "closed" or the public repo, https://github.com/OWNER/REPO')
+        p = b["protocol"]
+        known = isinstance(p, dict) and set(p) == {"name", "version"} and p["name"] in PROTOCOLS
+        if not known or type(p["version"]) is not int or p["version"] not in PROTOCOLS[p["name"]][0]:
+            out.append(f"{where}: protocol must be one of "
+                       + ", ".join(f'{{"name": "{k}", "version": {v}}}' for k, (vs, _) in sorted(PROTOCOLS.items()) for v in sorted(vs)))
+        else:
+            e = endpoint_problem(b["endpoint"], PROTOCOLS[p["name"]][1])
+            if e:
+                out.append(f"{where}: {e}")
+        if "awbw_username" in b and not (isinstance(b["awbw_username"], str) and AWBW_USER.match(b["awbw_username"])):
+            out.append(f'{where}: awbw_username must be an AWBW username: 1-30 characters, no < > " '
+                       "and no leading, trailing or double spaces")
     return out
 
 

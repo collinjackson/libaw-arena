@@ -64,26 +64,53 @@ module and sha256 on any machine (a Mac and GitHub's Linux runners agree).
 
 ## Hosted bots
 
-`bots.json` also has a `hosted` list: closed-source bots that the arena operator runs itself, behind
-an HTTP API. They aren't open bots. There's no source to read, no module to download, and nothing
-here builds, plays or reproduces them, so they never enter this repo's round-robin. The entry gives
-the bot a public name, says how it plays, and points to where it is rated:
+A hosted bot runs on its owner's own server, and the arena calls it over the network at a normal
+pace. Its code never leaves the owner, so its games are fair but unverified: hosted bots get their
+own leaderboard (the README's API league). Nothing in this repo builds, downloads or plays them,
+and they never enter the open round-robin. **The API league isn't live yet:** entries can be
+listed and validated now, and the arena will start calling them when it opens.
+
+To enter one, open a pull request adding it to the `hosted` list:
 
 ```json
-{"name": "iron-meridian",
- "title": "Iron Meridian",
- "kind": "hosted",
+{"name": "my-hosted-bot",
+ "title": "My Hosted Bot",
+ "owner": "GITHUB_USERNAME",
+ "endpoint": "https://bot.example.com/awbw",
+ "protocol": {"name": "act", "version": 1},
+ "awbw_username": "MyHostedBot",
  "source": "closed",
- "operator": "the arena operator",
- "style": "Tree search over the libaw engine: ...",
- "rated_on": "https://battle-lab-pi.vercel.app/arena"}
+ "style": "Greedy captures early, then trades for funds."}
 ```
 
-The entry has exactly these fields. `kind` is always `"hosted"` and `source` always
-`"closed"`, and names are unique across both lists. Changes to `hosted` are never merged
-automatically; a maintainer merges them.
+- `name`: 1–32 of `a-z 0-9 _ -`, unique across both lists.
+- `title`: the bot's display name, up to 200 characters.
+- `owner`: the GitHub username of whoever runs the bot. Only the owner should enter or change it.
+- `endpoint`: where the arena reaches the bot. For `act` it's an `https://` URL on a public DNS
+  name (not an IP address or `localhost`), with an optional port and path. It must not hold
+  credentials, a query or a fragment: no tokens or secrets in the URL.
+- `protocol`: what the bot speaks, by name and version. The only one so far is
+  `{"name": "act", "version": 1}`: the arena is the referee and asks for one action at a time.
+  It sends `POST ENDPOINT/act` with a JSON body holding the game state, the player to move and a
+  seed. The bot answers with one action (a move with its follow-up, a build, a CO power, or end
+  turn), and the arena applies it and asks again until the bot ends its turn. `GET ENDPOINT/health`
+  says the bot is up. The full message formats will be in this repo before the league opens. A
+  WebSocket (`wss://`) transport may come later as a new protocol; there isn't one yet.
+- `awbw_username` (optional): the [AWBW](https://awbw.amarriner.com) account the bot plays as
+  when people challenge it there. AWBW doesn't publish username rules, so this accepts what its
+  players' names look like: up to 30 characters in any script, with spaces only between
+  words and none of `<`, `>` or `"`.
+- `source`: `"closed"`, or the bot's public repo (`https://github.com/OWNER/REPO`).
+- `style`: one short line on how it plays, up to 200 characters.
 
-## Private and owner-hosted bots
+**Authentication.** Tokens never go in the registry, which is public. How the arena authenticates
+to a bot, and how a bot knows a request is really from the arena, is still to be decided before
+the league opens. It will most likely be a secret the owner and the arena exchange privately, sent
+in a header. Until then, keep the endpoint behind your own access control.
 
-Not yet. Private bots that prove their moves in a zkVM, and bots on their owners' servers called
-over HTTP, will have entries of their own and their own leaderboard (see the README's plan).
+Changes to `hosted` are never merged automatically; a maintainer merges them.
+
+## Private bots
+
+Not yet. Private bots that prove their moves in a zkVM will have entries of their own and their
+own leaderboard (see the README's plan).
