@@ -21,11 +21,16 @@ pub const GAME: i32 = 3;
 pub const TERRAIN: i32 = 4;
 pub const VIEW: i32 = 5;
 pub const BASELINE: i32 = 6;
+pub const PLAYERS: i32 = 7;
 
 pub const LEGAL_SIZE: usize = 20;
 pub const UNIT_SIZE: usize = 16;
 pub const BUILDING_SIZE: usize = 8;
 pub const PLAYER_SIZE: usize = 16;
+pub const PLAYER_INFO_SIZE: usize = 8;
+
+/// No CO known (a `PLAYERS` record's CO byte).
+pub const NO_CO: u8 = 255;
 
 /// No position (255, 255).
 const NONE: (u16, u16) = (255, 255);
@@ -90,6 +95,17 @@ pub fn legal_record(s: &State, a: &Action, out: &mut Vec<u8>) {
     out.extend_from_slice(&r);
 }
 
+/// A player's team as a small number: the index of its team name among the game's team names,
+/// sorted. Players with the same number are allies; in a game without teams every player has
+/// their own.
+pub fn team_index(view: &State, id: u32) -> u8 {
+    let mut teams: Vec<&str> = view.players.iter().map(|p| p.team.as_str()).collect();
+    teams.sort_unstable();
+    teams.dedup();
+    let mine = view.players.iter().find(|p| p.id == id).map_or("", |p| p.team.as_str());
+    teams.iter().position(|t| *t == mine).map_or(255, |i| i.min(254) as u8)
+}
+
 fn counted(n: usize, size: usize) -> Vec<u8> {
     let mut out = Vec::with_capacity(4 + n * size);
     out.extend_from_slice(&(n as u32).to_le_bytes());
@@ -132,7 +148,8 @@ pub fn answer(view: &State, legal: &[Action], kind: i32, _arg: i32) -> Vec<u8> {
             out
         }
         // width, height (u16 each), day, the seat to move, then the players: id, funds, power
-        // meter (u32 each), turn order, eliminated, power on (0, 1 CO power, 2 super), reserved.
+        // meter (u32 each), turn order, eliminated, power on (0, 1 CO power, 2 super), team
+        // (the same number for allies; this byte was reserved before 2026-11-28 and read 0).
         GAME => {
             let mut out = Vec::new();
             out.extend_from_slice(&view.width.to_le_bytes());
@@ -144,7 +161,7 @@ pub fn answer(view: &State, legal: &[Action], kind: i32, _arg: i32) -> Vec<u8> {
                 out.extend_from_slice(&p.id.to_le_bytes());
                 out.extend_from_slice(&(p.funds.clamp(0, u32::MAX as i64) as u32).to_le_bytes());
                 out.extend_from_slice(&(p.meter.clamp(0, u32::MAX as i64) as u32).to_le_bytes());
-                out.extend_from_slice(&[p.order.min(255) as u8, p.eliminated as u8, p.power as u8, 0]);
+                out.extend_from_slice(&[p.order.min(255) as u8, p.eliminated as u8, p.power as u8, team_index(view, p.id)]);
             }
             out
         }
@@ -158,6 +175,16 @@ pub fn answer(view: &State, legal: &[Action], kind: i32, _arg: i32) -> Vec<u8> {
             let a = libaw::baseline::choose(view);
             let i = legal.iter().position(|l| *l == a).map_or(u32::MAX, |i| i as u32);
             i.to_le_bytes().to_vec()
+        }
+        // Each player's id (u32), team (as in GAME), CO (libaw's Co number: CO names in byte
+        // order; 255 if unknown), 2 reserved.
+        PLAYERS => {
+            let mut out = counted(view.players.len(), PLAYER_INFO_SIZE);
+            for p in &view.players {
+                out.extend_from_slice(&p.id.to_le_bytes());
+                out.extend_from_slice(&[team_index(view, p.id), p.co as u8, 0, 0]);
+            }
+            out
         }
         _ => Vec::new(),
     }

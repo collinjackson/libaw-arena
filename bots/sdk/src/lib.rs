@@ -144,7 +144,15 @@ pub struct Player {
     pub eliminated: bool,
     /// 0 none, 1 CO power, 2 super power.
     pub power: u8,
+    /// Allies share a team number. (A host from before 2026-11-28 sends 0 for everyone.)
+    pub team: u8,
+    /// libaw's Co number (CO names in byte order), or `NO_CO`. Filled by `game()` from the
+    /// `PLAYERS` answer; `NO_CO` from a host that doesn't have it.
+    pub co: u8,
 }
+
+/// A `Player::co` that isn't known.
+pub const NO_CO: u8 = 255;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Game {
@@ -155,12 +163,34 @@ pub struct Game {
     pub players: Vec<Player>,
 }
 
+impl Game {
+    /// The player's team number, if they're in the game.
+    pub fn team_of(&self, id: u32) -> Option<u8> {
+        self.players.iter().find(|p| p.id == id).map(|p| p.team)
+    }
+    /// Whether two players are on the same side (a player is allied with themselves).
+    pub fn allied(&self, a: u32, b: u32) -> bool {
+        // An older host sends team 0 for every player: no team information, so only self.
+        if self.players.len() > 1 && self.players.iter().all(|p| p.team == self.players[0].team) {
+            return a == b;
+        }
+        a == b || matches!((self.team_of(a), self.team_of(b)), (Some(x), Some(y)) if x == y)
+    }
+}
+
 pub fn game() -> Game {
     let b = raw(3, 0);
     let n = u32_at(&b, 12) as usize;
     let players = b[16..16 + n * 16].chunks_exact(16).map(|r| Player {
         id: u32_at(r, 0), funds: u32_at(r, 4), meter: u32_at(r, 8), order: r[12], eliminated: r[13] != 0, power: r[14],
-    }).collect();
+        team: r[15], co: NO_CO,
+    }).collect::<Vec<Player>>();
+    let mut players = players;
+    for r in records(&raw(7, 0), 8) {
+        if let Some(p) = players.iter_mut().find(|p| p.id == u32_at(r, 0)) {
+            p.co = r[5];
+        }
+    }
     Game { width: u16_at(&b, 0), height: u16_at(&b, 2), day: u32_at(&b, 4), current: u32_at(&b, 8), players }
 }
 

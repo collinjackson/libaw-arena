@@ -28,9 +28,12 @@ round-robin weekly and verifies every game.
 
 ## What works
 
-- `crates/arena`: the referee (`arena play`, `verify`, `round-robin`, `storyboards`, `page`). Bots are core WebAssembly
-  modules under wasmtime that may import only `libaw.ask`; fuel per action, 64 MiB memory,
-  faults end the turn as strikes. Records replay from seed and actions alone.
+- `crates/arena`: the referee (`arena play`, `verify`, `round-robin`, `storyboards`, `page`). A bot is a
+  core WebAssembly module (a `.wasm` file) run under wasmtime. Its only import is one host
+  function, `ask` from the `libaw` module, which answers questions about the game (see
+  [docs/bot-abi.md](docs/bot-abi.md)); there is no WASI, so no clock, randomness, files or network.
+  Fuel per action, 64 MiB memory, and faults end the turn as strikes. Records replay from seed and
+  actions alone.
 - `bots/`: the Rust SDK and four examples: random, greedy, baseline (libaw's own policy, with
   the engine compiled into the bot) and hinted (the same policy, asked of the host).
 

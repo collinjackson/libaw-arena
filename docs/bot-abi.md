@@ -49,13 +49,32 @@ fixed size. Positions are (x, y) bytes; 255 means none. Player ids are u32; 0 me
 | 0 `LEGAL` | The legal actions, 20 bytes each: kind (0 end turn, 1 move, 2 build, 3 power); then, for a move (0 wait, 1 attack, 2 capture, 3 load, 4 join, 5 supply, 6 repair, 7 unload, 8 attack a pipe seam, 9 hide, 10 unhide, 11 launch, 12 delete); unit type (the moving unit's, or what's built; for a power, 1 CO power, 2 super power); path length; unit id (u32); from x, y; to x, y; target x, y; cargo id for an unload (u32); 2 reserved. |
 | 1 `UNITS` | Every unit the seat can see, 16 bytes each: id (u32), owner (u32), type, x, y, HP shown (1–10), ammo, fuel (both capped at 255), flags (1 moved, 2 carried, 4 dived, 8 stunned), 1 reserved. |
 | 2 `BUILDINGS` | Every building, 8 bytes each: x, y, terrain id (u16), owner (u32). |
-| 3 `GAME` | Width, height (u16 each), day, the seat to move (u32 each), then the players, 16 bytes each: id, funds, power meter (u32 each), turn order, eliminated, power on (0 none, 1 CO power, 2 super), 1 reserved. |
+| 3 `GAME` | Width, height (u16 each), day, the seat to move (u32 each), then the players, 16 bytes each: id, funds, power meter (u32 each), turn order, eliminated, power on (0 none, 1 CO power, 2 super), team (allies share the number; in a game without teams each player has their own). |
 | 4 `TERRAIN` | Every tile's terrain id, row by row (u16 each, no count). |
 | 5 `VIEW` | The whole view as libaw's `State` in [postcard](https://docs.rs/postcard), for a bot that brings libaw's engine. It decodes with the libaw commit in this repo's `Cargo.lock`; pin the same one. |
 | 6 `BASELINE` | libaw's baseline policy's pick for this position, as an index into `LEGAL` (u32; 0xFFFFFFFF to end the turn), worked out by the host. |
+| 7 `PLAYERS` | Each player, 8 bytes: id (u32), team (as in `GAME`), CO (libaw's `Co` number, below; 255 if unknown), 2 reserved. |
 
-Unit types are libaw's `UnitType` in order (`data/units.json`), and terrain ids are AWBW's. The
-legal list is libaw's `legal_actions` on the seat's view, in libaw's order, and the index a bot
+Unit types are libaw's `UnitType`: the names in byte-sorted order (not the order of
+`data/units.json`), pinned by a test in libaw:
+
+| | | | | |
+|---|---|---|---|---|
+| 0 APC | 1 Anti-Air | 2 Artillery | 3 B-Copter | 4 Battleship |
+| 5 Black Boat | 6 Black Bomb | 7 Bomber | 8 Carrier | 9 Cruiser |
+| 10 Fighter | 11 Infantry | 12 Lander | 13 Md.Tank | 14 Mech |
+| 15 Mega Tank | 16 Missile | 17 Neotank | 18 Piperunner | 19 Recon |
+| 20 Rocket | 21 Stealth | 22 Sub | 23 T-Copter | 24 Tank |
+
+COs are libaw's `Co`, byte-sorted the same way: 0 Adder, 1 Andy, 2 Colin, 3 Drake, 4 Eagle,
+5 Flak, 6 Grimm, 7 Grit, 8 Hachi, 9 Hawke, 10 Jake, 11 Javier, 12 Jess, 13 Jugger, 14 Kanbei,
+15 Kindle, 16 Koal, 17 Lash, 18 Max, 19 Nell, 20 No CO, 21 Olaf, 22 Rachel, 23 Sami, 24 Sasha,
+25 Sensei, 26 Sonja, 27 Sturm, 28 Von Bolt.
+
+In a team game a unit owned by an ally is not an enemy: compare teams (`GAME`'s team byte),
+not just owners. The team byte was reserved, and read 0, before 2026-11-28; a bot that must
+run on an older host can treat "every player on team 0" as no team information. Terrain ids
+are AWBW's. The legal list is libaw's `legal_actions` on the seat's view, in libaw's order, and the index a bot
 picks refers to that decision's list.
 
 ## In Rust
