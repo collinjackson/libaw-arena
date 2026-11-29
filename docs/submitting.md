@@ -72,14 +72,14 @@ the bot a public name, says how it plays, and points to where it is rated:
 ```json
 {"name": "iron-meridian",
  "title": "Iron Meridian",
- "kind": "hosted API bot",
+ "kind": "hosted",
  "source": "closed",
  "operator": "the arena operator",
  "style": "Tree search over the libaw engine: ...",
  "rated_on": "https://battle-lab-pi.vercel.app/arena"}
 ```
 
-The entry has exactly these fields. `kind` is always `"hosted API bot"` and `source` always
+The entry has exactly these fields. `kind` is always `"hosted"` and `source` always
 `"closed"`, and names are unique across both lists. Changes to `hosted` are never merged
 automatically; a maintainer merges them.
 

@@ -96,8 +96,8 @@ def problems(reg):
         if n in seen:
             out.append(f"{where}: name used twice")
         seen.add(n)
-        if b["kind"] != "hosted API bot" or b["source"] != "closed":
-            out.append(f'{where}: kind must be "hosted API bot" and source "closed"')
+        if b["kind"] != "hosted" or b["source"] != "closed":
+            out.append(f'{where}: kind must be "hosted" and source "closed"')
         if not all(isinstance(b[k], str) and 0 < len(b[k]) <= 200 for k in HOSTED):
             out.append(f"{where}: every field is a short string")
     return out

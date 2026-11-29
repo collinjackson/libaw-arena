@@ -44,7 +44,7 @@
     {
       "name": "iron-meridian",
       "title": "Iron Meridian",
-      "kind": "hosted API bot",
+      "kind": "hosted",
       "source": "closed",
       "operator": "the arena operator",
       "style": "Tree search over the libaw engine: patient and methodical, never takes a trade it can't count.",

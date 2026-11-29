@@ -14,7 +14,7 @@ def errs(*bots):
     return problems({"open": list(bots)})
 
 
-HOSTED = {"name": "house", "title": "House", "kind": "hosted API bot", "source": "closed",
+HOSTED = {"name": "house", "title": "House", "kind": "hosted", "source": "closed",
           "operator": "the arena operator", "style": "Tree search.", "rated_on": "https://example.com/arena"}
 
 
