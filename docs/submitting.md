@@ -62,7 +62,28 @@ built from. Build reproducibly so anyone can check it: the template's `build.sh`
 toolchain and the SDK and rewrites machine-specific paths, so the same commit gives the same
 module and sha256 on any machine (a Mac and GitHub's Linux runners agree).
 
-## Private and API bots
+## Hosted bots
+
+`bots.json` also has a `hosted` list: closed-source bots that the arena operator runs itself, behind
+an HTTP API. They aren't open bots. There's no source to read, no module to download, and nothing
+here builds, plays or reproduces them, so they never enter this repo's round-robin. The entry gives
+the bot a public name, says how it plays, and points to where it is rated:
+
+```json
+{"name": "iron-meridian",
+ "title": "Iron Meridian",
+ "kind": "hosted API bot",
+ "source": "closed",
+ "operator": "the arena operator",
+ "style": "Tree search over the libaw engine: ...",
+ "rated_on": "https://battle-lab-pi.vercel.app/arena"}
+```
+
+The entry has exactly these fields. `kind` is always `"hosted API bot"` and `source` always
+`"closed"`, and names are unique across both lists. Changes to `hosted` are never merged
+automatically; a maintainer merges them.
+
+## Private and owner-hosted bots
 
 Not yet. Private bots that prove their moves in a zkVM, and bots on their owners' servers called
 over HTTP, will have entries of their own and their own leaderboard (see the README's plan).

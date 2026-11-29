@@ -14,6 +14,31 @@ def errs(*bots):
     return problems({"open": list(bots)})
 
 
+HOSTED = {"name": "house", "title": "House", "kind": "hosted API bot", "source": "closed",
+          "operator": "the arena operator", "style": "Tree search.", "rated_on": "https://example.com/arena"}
+
+
+class Hosted(unittest.TestCase):
+    def test_a_hosted_bot_is_listed_without_source_or_module(self):
+        self.assertEqual(problems({"open": [EX], "hosted": [HOSTED]}), [])
+
+    def test_a_hosted_bot_never_claims_a_repo_or_a_module(self):
+        for extra in ({"repo": "https://github.com/Alice/mine"}, {"wasm": REL}, {"sha256": "c" * 64}):
+            self.assertTrue(problems({"open": [], "hosted": [dict(HOSTED, **extra)]}))
+
+    def test_a_hosted_bot_is_closed_and_hosted(self):
+        self.assertTrue(problems({"open": [], "hosted": [dict(HOSTED, source="open")]}))
+        self.assertTrue(problems({"open": [], "hosted": [dict(HOSTED, kind="wasm")]}))
+
+    def test_names_are_unique_across_both_lists(self):
+        self.assertTrue(any("twice" in e for e in problems({"open": [MINE], "hosted": [dict(HOSTED, name="mine")]})))
+
+    def test_the_real_registry_is_valid(self):
+        import json
+        reg = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "bots.json")))
+        self.assertEqual(problems(reg), [])
+
+
 class Entries(unittest.TestCase):
     def test_a_release_asset_or_a_file_at_a_commit(self):
         self.assertEqual(errs(EX, MINE), [])

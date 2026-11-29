@@ -36,6 +36,10 @@ WASM = re.compile(r"^https://(?:github\.com/(?P<o1>[A-Za-z0-9_.-]+)/(?P<r1>[A-Za
 MAX_WASM = 32 << 20
 EXAMPLE = {"name", "repo", "commit", "path"}
 SUBMITTED = {"name", "repo", "commit", "wasm", "sha256"}
+# Hosted bots: run by the arena operator behind an HTTP API, closed source, so nothing here builds,
+# downloads or reproduces them. Listed so their ratings elsewhere have a public name and a line on
+# how they play; they never enter this repo's round-robin.
+HOSTED = {"name", "title", "kind", "source", "operator", "style", "rated_on"}
 
 
 def wasm_repo(url):
@@ -81,6 +85,21 @@ def problems(reg):
                        "or a file at a commit (https://raw.githubusercontent.com/OWNER/REPO/COMMIT/PATH)")
         elif REPO.match(repo) and w != repo.lower():
             out.append(f"{where}: wasm must be in the bot's own repo, {repo}")
+    for i, b in enumerate(reg.get("hosted", [])):
+        n = b.get("name", "") if isinstance(b, dict) else ""
+        where = f"hosted[{i}] {n!r}"
+        if not isinstance(b, dict) or set(b) != HOSTED:
+            out.append(f"{where}: a hosted bot has exactly {', '.join(sorted(HOSTED))}")
+            continue
+        if not NAME.match(n):
+            out.append(f"{where}: name must be 1-32 of a-z 0-9 _ -")
+        if n in seen:
+            out.append(f"{where}: name used twice")
+        seen.add(n)
+        if b["kind"] != "hosted API bot" or b["source"] != "closed":
+            out.append(f'{where}: kind must be "hosted API bot" and source "closed"')
+        if not all(isinstance(b[k], str) and 0 < len(b[k]) <= 200 for k in HOSTED):
+            out.append(f"{where}: every field is a short string")
     return out
 
 
@@ -160,7 +179,7 @@ def main(argv):
     if bad:
         raise SystemExit("bots.json:\n  " + "\n  ".join(bad))
     if "--check" in argv:
-        print(f"bots.json: {len(reg['open'])} open bots, ok")
+        print(f"bots.json: {len(reg['open'])} open bots, {len(reg.get('hosted', []))} hosted, ok")
         return
     only = None
     if "--only" in argv:
