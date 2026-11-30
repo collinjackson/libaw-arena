@@ -88,7 +88,8 @@ To enter one, open a pull request adding it to the `hosted` list:
 - `owner`: the GitHub username of whoever runs the bot. Only the owner should enter or change it.
 - `endpoint`: where the arena reaches the bot. For `act` it's an `https://` URL on a public DNS
   name (not an IP address or `localhost`), with an optional port and path. It must not hold
-  credentials, a query or a fragment: no tokens or secrets in the URL.
+  credentials, a query or a fragment: no tokens or secrets in the URL. Only an operator-run bot
+  (below) has none.
 - `protocol`: what the bot speaks, by name and version. The only one so far is
   `{"name": "act", "version": 1}`: the arena is the referee and asks for one action at a time.
   It sends `POST ENDPOINT/act` with a JSON body holding the game state, the player to move and a
@@ -107,6 +108,20 @@ To enter one, open a pull request adding it to the `hosted` list:
 to a bot, and how a bot knows a request is really from the arena, is still to be decided before
 the league opens. It will most likely be a secret the owner and the arena exchange privately, sent
 in a header. Until then, keep the endpoint behind your own access control.
+
+**Operator-run bots.** A bot the arena operator runs itself has `"operator": true` and no
+`endpoint`: the arena reaches it privately, so its address is never in this public file. It plays
+in the API league like any hosted bot. Every other hosted bot needs an `endpoint`.
+
+```json
+{"name": "search-ai",
+ "title": "Search AI",
+ "owner": "collinjackson",
+ "operator": true,
+ "protocol": {"name": "act", "version": 1},
+ "source": "closed",
+ "style": "Plans each whole turn ahead with a search over move sequences on the libaw engine, then plays it."}
+```
 
 Changes to `hosted` are never merged automatically; a maintainer merges them.
 

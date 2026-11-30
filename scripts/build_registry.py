@@ -38,9 +38,11 @@ EXAMPLE = {"name", "repo", "commit", "path"}
 SUBMITTED = {"name", "repo", "commit", "wasm", "sha256"}
 # Hosted bots: bots their owners run on their own servers, which the arena calls over the network
 # (the API league, not live yet). Nothing here builds, downloads or runs them, and they never enter
-# this repo's round-robin. Auth tokens are never in the registry.
-HOSTED_NEEDS = {"name", "title", "owner", "endpoint", "protocol", "source", "style"}
-HOSTED = HOSTED_NEEDS | {"awbw_username"}
+# this repo's round-robin. Auth tokens are never in the registry. An operator-run bot
+# ("operator": true) is one the arena operator runs itself: it has no public endpoint, since the
+# arena reaches it privately, and every other hosted bot needs one.
+HOSTED_NEEDS = {"name", "title", "owner", "protocol", "source", "style"}
+HOSTED = HOSTED_NEEDS | {"endpoint", "operator", "awbw_username"}
 # The protocols a hosted bot may speak, by name: the versions known and the URL scheme its endpoint uses.
 PROTOCOLS = {"act": ({1}, "https")}
 OWNER = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$")   # a GitHub username
@@ -120,7 +122,8 @@ def problems(reg):
         n = b.get("name") if isinstance(b, dict) and isinstance(b.get("name"), str) else ""
         where = f"hosted[{i}] {n!r}"
         if not isinstance(b, dict) or not HOSTED_NEEDS <= set(b) <= HOSTED:
-            out.append(f"{where}: a hosted bot has {', '.join(sorted(HOSTED_NEEDS))} and optionally awbw_username")
+            out.append(f"{where}: a hosted bot has {', '.join(sorted(HOSTED_NEEDS))}, an endpoint (or \"operator\": true) "
+                       "and optionally awbw_username")
             continue
         if not NAME.match(n):
             out.append(f"{where}: name must be 1-32 of a-z 0-9 _ -")
@@ -139,6 +142,13 @@ def problems(reg):
         if not known or type(p["version"]) is not int or p["version"] not in PROTOCOLS[p["name"]][0]:
             out.append(f"{where}: protocol must be one of "
                        + ", ".join(f'{{"name": "{k}", "version": {v}}}' for k, (vs, _) in sorted(PROTOCOLS.items()) for v in sorted(vs)))
+        elif b.get("operator", False) is True:
+            if "endpoint" in b:
+                out.append(f"{where}: an operator-run bot has no endpoint here; the arena reaches it privately")
+        elif "operator" in b and b["operator"] is not False:
+            out.append(f"{where}: operator must be true or left out")
+        elif "endpoint" not in b:
+            out.append(f'{where}: a hosted bot needs an endpoint (only an operator-run bot, "operator": true, has none)')
         else:
             e = endpoint_problem(b["endpoint"], PROTOCOLS[p["name"]][1])
             if e:
