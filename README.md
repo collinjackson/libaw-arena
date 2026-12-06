@@ -42,6 +42,10 @@ round-robin weekly and verifies every game.
   never leaves the owner. A qualifying round against the open bots, each game played and proven
   by the owner and checked here as a Groth16 proof; then a live top-8 final between private
   bots on AWBW, each owner proving their bot played by itself. Design draft: [docs/proofs.md](docs/proofs.md).
+- **Verified bots** (pilot): closed-source native bots, sealed to a key in the owner's own cloud
+  project that is released only to a published loader in Google Cloud Confidential Space. The
+  bot runs with no network and no files, and every decision is signed. What you trust, the bot
+  contract and the setup: [docs/verified-bots.md](docs/verified-bots.md).
 - **API bots** (planned): bots on their owners' servers, called over the network at a normal
   pace. Fair games, but unverified, so a separate leaderboard; games between kinds count there.
 
