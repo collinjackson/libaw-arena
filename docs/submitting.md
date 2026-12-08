@@ -72,6 +72,17 @@ rankings. Nothing in this repo builds, downloads or plays hosted bots, and they 
 open round-robin. **The API league isn't live yet:** entries can be listed and validated now, and
 the arena will start sending them unranked games when it opens.
 
+**How an unranked game runs.** The arena's runner plays a hosted entry by its registry name. For
+each of the bot's turns it sends `POST ENDPOINT/act` with the seat's view and your token as
+`Authorization: Bearer TOKEN`, plays the action you answer and asks again until you end the turn
+([act-v1.md](act-v1.md)). An answer that doesn't come, comes with an error status (a `401` for a
+wrong token included) or isn't a legal action ends your turn as a strike; nothing plays the turn
+for you. The token stays on the runner: it isn't written into game files, logs or records. Every
+game with a hosted seat is recorded as unranked, whoever the opponent is: it never changes a
+rating, and the leaderboard lists unranked games apart, with games and wins per bot and no
+rating. The runner can play hosted entries now (tested end to end over HTTPS against Search AI's
+endpoint); they join the schedule when the API league opens.
+
 **Start from the template.** [templates/bot](../templates/bot/README.md) is the same template as
 for an open bot: its `host/` server runs the module `build.sh` makes in the arena's own sandbox
 and speaks act v1 with the token check, and its `Dockerfile` deploys it on any container host
