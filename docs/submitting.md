@@ -67,7 +67,7 @@ module and sha256 on any machine (a Mac and GitHub's Linux runners agree).
 A hosted bot runs on its owner's own server, and the arena calls it over the network at a normal
 pace. Its code never leaves the owner. Nobody can check from outside that a hosted bot's moves
 come from the bot alone, so a hosted bot plays **unranked** games until it is
-[sealed](#getting-sealed): sealing is the step into the official rotation and the
+[verified](#getting-verified): verification is the step into the official rotation and the
 rankings. Nothing in this repo builds, downloads or plays hosted bots, and they never enter the
 open round-robin. **The API league isn't live yet:** entries can be listed and validated now, and
 the arena will start sending them unranked games when it opens.
@@ -133,28 +133,71 @@ The arena's own bot is entered the same way, on a public endpoint like anyone's:
 
 Changes to `hosted` are never merged automatically; a maintainer merges them.
 
-## Getting sealed
+<a id="getting-sealed"></a>
 
-**Status: a pilot.** A hosted bot is sealed when the arena runs it itself instead of
-calling the owner's server. The owner encrypts the bot to a key in the owner's own Google Cloud
-project, released only to a Confidential Space VM running one published loader image. The loader
-runs the bot with no network and no files, plays one game, and signs every decision, so anyone can
-check that the moves came from the committed bot and nothing else, while the operator can't read
-the bot. How it works, what you trust and the setup: [sealed-bots.md](sealed-bots.md). The tools
-and a README for owners: [sealed/](../sealed/README.md).
+## Getting verified
 
-What sealing gets a bot:
+**Status: a pilot.** A hosted bot is **verified** when the arena runs it itself, sandboxed, instead
+of calling the owner's server, and every game comes with a signed transcript. Three parts, by three
+parties ([verified-bots.md](verified-bots.md) has how it works and what you trust):
+
+- **Seal** (you, the author): you encrypt the bot to a key in your own Google Cloud project,
+  released only to a Confidential Space VM running one published loader image, so the operator
+  can't read it. The tools and a README for authors: [sealed/](../sealed/README.md).
+- **Sandbox** (the arena): the loader runs the bot with no network and no files, for one game,
+  so its moves come from the bot alone.
+- **Verify** (anyone): the loader signs every decision, so anyone can check with `verify` that a
+  game's moves came from the committed bot and nothing else.
+
+Sealing is how a private bot gets verified without showing its code. Open bots are ranked as they
+are, since anyone can replay their module.
+
+What verification gets a bot:
 
 - **The official rotation**: its games are scheduled in the arena's own rotation and shown on
-  Battle Lab, against the open bots and other sealed bots.
-- **Ranked games**: only sealed and open bots are ranked. Other hosted bots keep getting
-  unranked games, so an owner can try a bot before sealing it.
-- **A "Sealed" badge** on Battle Lab next to the bot's name, linking to its commitment and its
+  Battle Lab, against the open bots and other verified bots.
+- **Ranked games**: only verified and open bots are ranked. Other hosted bots keep getting
+  unranked games, so an owner can try a bot before having it verified.
+- **A "Verified" badge** on Battle Lab next to the bot's name, linking to its commitment and its
   games' signed transcripts.
 
 The arena's own Search AI goes through the same step first, so the process is tested on a real
-bot before anyone else needs it. The loader, `seal` and `verify` are published, but the arena
-doesn't schedule sealed games yet, so other entries can't be sealed yet.
+bot before anyone else needs it: it was sealed and played a verified game on 2026-12-08. The
+loader, `seal` and `verify` are published, but the arena doesn't schedule verified games yet, so
+other entries can't be verified yet.
+
+### In the registry
+
+A verified bot keeps its `hosted` entry and gains a `verified` object. Search AI's:
+
+```json
+{"name": "search-ai",
+ ...
+ "verified": {"sealed": true,
+              "commitment": "sha256:47a355ac730328087bc8c44e2363972c033d7fc375eef82650391f0bb9d54ed9",
+              "ciphertext": "sha256:8560cce12a3c821a660d06a65544b1657ecf6df7998aaefc9203beb8586d9b2b",
+              "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+              "since": "2026-12-08"}}
+```
+
+- `sealed`: `true`, the author sealed the bundle. It's the only kind the loader runs so far.
+- `commitment`: what `seal` printed as the commitment, the hash that binds the bot, its env file
+  and a secret salt. Every signed transcript names it, and `verify -commitment` checks it.
+- `ciphertext`: the SHA-256 of the sealed bundle (`.enc`), as `seal` printed it, so the operator
+  can check it runs exactly the bundle registered.
+- `loader`: the loader digest your key is released to (`sealed/README.md`, "The current loader").
+  During a loader update you may pin two; this is the one the arena launches.
+- `since`: the date of this commitment, `YYYY-MM-DD`.
+- `transcripts` (optional): an `https://` URL where the games' signed transcripts are published.
+  A transcript holds Google's signed seat token, whose claims include the launch environment
+  (`BUNDLE`, `KMS_KEY`, `WIP`) and the operator's project, so publishing transcripts makes those
+  names public. Leave it out until you're fine with that.
+- The three hashes are written `sha256:` and 64 lowercase hex digits.
+
+A new bundle (a new build or a changed env file) is a new commitment: change all of these in one
+pull request, and its games are rated from then on. Everything here is public by design. Your
+project, key, pool, provider and bucket (`BUNDLE`, `KMS_KEY`, `WIP`) go to the operator directly,
+never in the registry; the check refuses any other field in `verified`.
 
 Proofs come later, as an optional extra: a zkVM proof of sampled turns, for disputes or for anyone
 who won't trust the cloud and chip vendors ([proofs.md](proofs.md)).

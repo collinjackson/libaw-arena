@@ -1,8 +1,9 @@
 # Proofs (design draft)
 
 Status: a draft for review, partly built, and **no longer the main plan** (2026-12-08). Private
-bots now get into the official rotation and the rankings by being sealed in Confidential Space
-([sealed-bots.md](sealed-bots.md), [submitting.md](submitting.md#getting-sealed)). Proofs
+bots now get into the official rotation and the rankings by being verified: sealed by their
+authors and sandboxed by the arena in Confidential Space
+([verified-bots.md](verified-bots.md), [submitting.md](submitting.md#getting-verified)). Proofs
 may come later as an optional extra, proving sampled turns for disputes or for anyone who won't
 trust the cloud and chip vendors. The season below is the earlier zk-only design, kept for that.
 

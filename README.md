@@ -33,8 +33,8 @@ round-robin weekly and verifies every game.
 - `crates/arena`: the referee (`arena play`, `verify`, `round-robin`, `storyboards`, `page`). Bots are core WebAssembly
   modules under wasmtime that may import only `libaw.ask`; fuel per action, 64 MiB memory,
   faults end the turn as strikes. Records replay from seed and actions alone.
-- `sealed/` (pilot): the Confidential Space loader for sealed bots (Go, standard library only),
-  `seal`, `verify`, `owner-setup.sh` and the reproducible build. [sealed/README.md](sealed/README.md).
+- `sealed/` (pilot): the author's kit for verified bots: the Confidential Space loader (Go,
+  standard library only), `seal`, `verify`, `owner-setup.sh` and the reproducible build. [sealed/README.md](sealed/README.md).
 - `bots/`: the Rust SDK and four examples: random, greedy, baseline (libaw's own policy, with
   the engine compiled into the bot) and hinted (the same policy, asked of the host).
 
@@ -43,18 +43,19 @@ round-robin weekly and verifies every game.
 - **Open bots** (live): source public; the owner publishes the built module and its sha256, and it
   runs here in the sandbox. Start from [templates/bot](templates/bot).
 - **Hosted bots** (registration open, games not yet played): bots on their owners' servers, called
-  over the network at a normal pace. They play **unranked** games until sealed. The
+  over the network at a normal pace. They play **unranked** games until verified. The
   [bot template](templates/bot/README.md#host-it) hosts the same module an open bot uses, in a
   container on any host, with a bearer token. Register it in `bots.json`'s `hosted` list with its
   endpoint, protocol ([`act` v1](docs/act-v1.md): `POST /act`, one action at a time) and optional
   AWBW username; entries are validated on the pull request
   ([docs/submitting.md](docs/submitting.md#hosted-bots)).
-- **Sealed bots** (pilot): the step a hosted bot takes into the official rotation and the rankings.
-  The bot is sealed to a key in its owner's own cloud project, released only to a published loader
-  in Google Cloud Confidential Space, which runs it with no network and no files and signs every
-  decision. Sealed bots get a "Sealed" badge on Battle Lab. The arena's own Search AI goes first.
+- **Verified bots** (pilot): the step a hosted bot takes into the official rotation and the
+  rankings. Its author **seals** it to a key in their own cloud project, released only to a
+  published loader in Google Cloud Confidential Space; the arena **sandboxes** it there with no
+  network and no files; and anyone can **verify** each game's signed transcript. Verified bots get
+  a "Verified" badge on Battle Lab. The arena's own Search AI went first (sealed 2026-12-08).
   The loader and tools are in [sealed/](sealed/README.md);
-  [docs/submitting.md](docs/submitting.md#getting-sealed), [docs/sealed-bots.md](docs/sealed-bots.md).
+  [docs/submitting.md](docs/submitting.md#getting-verified), [docs/verified-bots.md](docs/verified-bots.md).
 - **Proofs** (later, optional): zkVM proofs of sampled turns, for disputes or for anyone who won't
   trust the cloud and chip vendors. Design draft: [docs/proofs.md](docs/proofs.md).
 
@@ -66,7 +67,7 @@ changes.
 
 - The referee in a container with networking off while it plays.
 - Unranked games for hosted bots (the arena sends each its bearer token, [docs/act-v1.md](docs/act-v1.md)).
-- Sealed bots: seal Search AI first; the arena runner playing sealed seats; the "Sealed" badge on Battle Lab.
+- Verified bots: the arena runner playing sealed seats in Confidential Space; the "Verified" badge on Battle Lab.
 - More maps; a history of past events on the site.
 
 ## License

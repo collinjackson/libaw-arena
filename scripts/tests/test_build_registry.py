@@ -18,6 +18,10 @@ HOSTED = {"name": "house", "title": "House", "owner": "Alice", "endpoint": "http
           "protocol": {"name": "act", "version": 1}, "source": "closed", "style": "Tree search."}
 
 
+VERIFIED = {"sealed": True, "commitment": "sha256:" + "1" * 64, "ciphertext": "sha256:" + "2" * 64,
+          "loader": "sha256:" + "3" * 64, "since": "2026-12-08"}
+
+
 def hosted(**kw):
     return problems({"open": [], "hosted": [dict(HOSTED, **kw)]})
 
@@ -79,6 +83,40 @@ class Hosted(unittest.TestCase):
 
     def test_names_are_unique_across_both_lists(self):
         self.assertTrue(any("twice" in e for e in problems({"open": [MINE], "hosted": [dict(HOSTED, name="mine")]})))
+
+    def test_a_verified_hosted_bot(self):
+        self.assertEqual(hosted(verified=VERIFIED), [])
+        self.assertEqual(hosted(verified=dict(VERIFIED, transcripts="https://example.org/house/transcripts/")), [])
+
+    def test_verified_needs_sealed_commitment_ciphertext_loader_and_date(self):
+        for k in VERIFIED:
+            b = dict(VERIFIED)
+            del b[k]
+            self.assertTrue(hosted(verified=b), k)
+        self.assertTrue(hosted(verified="sha256:" + "a" * 64))
+
+    def test_verified_holds_no_private_names(self):
+        # The owner's project, key, pool and bucket reach the operator privately, never the registry.
+        for extra in ({"bundle": "gs://b/x"}, {"kms_key": "projects/p/locations/l/keyRings/r/cryptoKeys/k"},
+                      {"wip": "//iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/providers/q"}):
+            self.assertTrue(hosted(verified=dict(VERIFIED, **extra)), extra)
+
+    def test_verified_digests_are_sha256(self):
+        for k in ("commitment", "ciphertext", "loader"):
+            for bad in ("a" * 64, "sha256:" + "A" * 64, "sha256:" + "a" * 63, "sha512:" + "a" * 64, 7):
+                self.assertTrue(hosted(verified=dict(VERIFIED, **{k: bad})), (k, bad))
+
+    def test_verified_since_is_a_date(self):
+        for bad in ("2026-13-01", "2026-12-8", "yesterday", "20261208", 20261208):
+            self.assertTrue(hosted(verified=dict(VERIFIED, since=bad)), bad)
+
+    def test_only_sealed_bots_so_far(self):
+        for bad in (False, "true", 1, None):
+            self.assertTrue(hosted(verified=dict(VERIFIED, sealed=bad)), bad)
+
+    def test_verified_transcripts_is_a_public_https_url(self):
+        for bad in ("http://example.org/t", "https://10.0.0.1/t", "https://example.org/t?token=x", "gs://bucket/t"):
+            self.assertTrue(any("transcripts" in e for e in hosted(verified=dict(VERIFIED, transcripts=bad))), bad)
 
     def test_the_real_registry_is_valid(self):
         import json

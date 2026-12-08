@@ -37,7 +37,8 @@ BUCKET=${BUNDLE#gs://}; BUCKET=${BUCKET%%/*}
 g kms keyrings create "$RING" --location "$REGION"
 g kms keys create "$KEY" --location "$REGION" --keyring "$RING" --purpose encryption
 g storage buckets create "gs://$BUCKET" --location "$REGION" --uniform-bucket-level-access --public-access-prevention
-g iam workload-identity-pools create "$POOL" --location global --display-name "sealed bot $POOL"
+# A display name is at most 32 characters.
+g iam workload-identity-pools create "$POOL" --location global --display-name "$(printf 'sealed %s' "$POOL" | cut -c1-32)"
 
 # The key-release policy. STS refuses the token exchange unless every clause holds, so a VM failing
 # one gets no credential at all, for the key or the bundle.

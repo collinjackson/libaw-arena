@@ -29,7 +29,7 @@ which the referee sends to any HTTP seat:
   libaw's CONTRACT.md and its `test-states/` describe.
 
 The exact observation format is not final. Making it canonical is part of the public rerun work
-([docs/sealed-bots.md](../docs/sealed-bots.md#not-built-yet)). Ignore fields you don't know. An
+([docs/verified-bots.md](../docs/verified-bots.md#not-built-yet)). Ignore fields you don't know. An
 observation is at most 8 MiB.
 
 ## Actions

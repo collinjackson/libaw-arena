@@ -1,17 +1,19 @@
-# sealed/: the toolchain for sealed bots (pilot)
+# sealed/: the author's kit for verified bots (pilot)
 
-A **sealed bot** is a closed-source bot that the arena runs itself, without being able to read it.
-You encrypt the bot to a key in your own Google Cloud project. Your key is released only to a VM in
+A **verified** bot is one the arena runs itself, sandboxed, with a signed transcript of every game.
+**Sealing** is how a closed-source bot gets verified without the arena being able to read it:
+you encrypt the bot to a key in your own Google Cloud project. Your key is released only to a VM in
 Google Cloud Confidential Space that runs this loader, at a digest you pinned, and that was told to
-run exactly your bundle. The loader runs the bot with no network and no files, plays one game, and
-signs every decision so anyone can check the moves came from your committed bot.
+run exactly your bundle. The loader **sandboxes** the bot (no network, no files), plays one game,
+and signs every decision so anyone can **verify** the moves came from your committed bot.
 
-How it works, what you trust and what isn't built yet: [docs/sealed-bots.md](../docs/sealed-bots.md).
-How sealing fits into the arena: [docs/submitting.md](../docs/submitting.md#getting-sealed).
+How it works, what you trust and what isn't built yet: [docs/verified-bots.md](../docs/verified-bots.md).
+How it fits into the arena: [docs/submitting.md](../docs/submitting.md#getting-verified).
 
-**Status: a pilot.** So far only the operator's own test bots have been sealed, and the arena
-doesn't schedule sealed games yet. The loader has had one security audit; the open items are in
-[docs/sealed-bots.md](../docs/sealed-bots.md#not-built-yet).
+**Status: a pilot.** So far only the operator's own bots have been sealed (Search AI, the arena's
+own, on 2026-12-08), and the arena doesn't schedule verified games yet. The loader has had one
+security audit; the open items are in
+[docs/verified-bots.md](../docs/verified-bots.md#not-built-yet).
 
 ## The current loader
 
@@ -39,7 +41,7 @@ You need Go 1.24 or later for `seal` and `verify`, Docker with buildx for the bu
 ## Step by step
 
 The full walk-through, with every clause of the policy explained, is
-[docs/sealed-bots.md, Step by step](../docs/sealed-bots.md#step-by-step). In short:
+[docs/verified-bots.md, Sealing, step by step](../docs/verified-bots.md#sealing-step-by-step). In short:
 
 **1. Build your bot** as one static Linux x86-64 executable that speaks `bot stdio`
 ([CONTRACT.md](CONTRACT.md)). Test it with no network and an empty environment:
@@ -82,15 +84,17 @@ come from the arena's operator. The script prints `BUNDLE`, `KMS_KEY` and `WIP`,
 needs to launch your bot. One pool per sealed bot: the grants go to every identity in the pool.
 Then check the key's and the bucket's IAM policies: only your pool should be able to use them.
 
-**5. Register** the commitment, the ciphertext SHA-256, the loader digest you pinned, and
-`BUNDLE`, `KMS_KEY` and `WIP` (during the pilot, in an issue on this repo).
+**5. Register** the commitment, the ciphertext SHA-256 and the loader digest you pinned in a
+`verified` object on your `hosted` entry in `bots.json`
+([docs/submitting.md](../docs/submitting.md#in-the-registry)), and give `BUNDLE`, `KMS_KEY` and
+`WIP` to the maintainer directly (they don't go in the registry).
 
 **6. Check your games.** The operator publishes each seat's transcript:
 
     go run ./verify -digest sha256:... -commitment COMMITMENT transcript.json
 
 And reconcile your key's audit log against the published schedule, one key release per game
-([docs/sealed-bots.md](../docs/sealed-bots.md#4-turn-on-the-keys-audit-log-and-reconcile-it)).
+([docs/verified-bots.md](../docs/verified-bots.md#4-turn-on-the-keys-audit-log-and-reconcile-it)).
 
 ## A new loader version
 

@@ -41,7 +41,17 @@ SUBMITTED = {"name", "repo", "commit", "wasm", "sha256"}
 # this repo's round-robin. Auth tokens are never in the registry: the arena sends each bot its
 # token privately, in an Authorization header (docs/act-v1.md).
 HOSTED_NEEDS = {"name", "title", "owner", "endpoint", "protocol", "source", "style"}
-HOSTED = HOSTED_NEEDS | {"awbw_username"}
+HOSTED = HOSTED_NEEDS | {"awbw_username", "verified"}
+# A verified hosted bot (docs/submitting.md#getting-verified): the arena runs it itself, sandboxed in
+# Confidential Space by the published loader (sealed/), with a signed transcript of every game.
+# "sealed": true says its author sealed it (encrypted to their own key, released only to the loader);
+# that's the only kind the loader runs so far. Only public values: the bundle's commitment and
+# ciphertext hash (what `seal` prints), the loader digest the key is released to, the date of this
+# commitment, and optionally where its games' signed transcripts are published. Never the owner's
+# project, key, pool or bucket: those reach the operator privately.
+VERIFIED_NEEDS = {"sealed", "commitment", "ciphertext", "loader", "since"}
+VERIFIED = VERIFIED_NEEDS | {"transcripts"}
+DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 # The protocols a hosted bot may speak, by name: the versions known and the URL scheme its endpoint uses.
 PROTOCOLS = {"act": ({1}, "https")}
 OWNER = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$")   # a GitHub username
@@ -52,26 +62,51 @@ HOST = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-
 AWBW_USER = re.compile(r'^(?=.{1,30}$)[^\s<>"](?:[^\s<>"]| (?! ))*(?<! )$')
 
 
-def endpoint_problem(url, scheme):
-    """Why a hosted bot's endpoint isn't acceptable, or None: SCHEME://HOST[:PORT][/PATH] on a
-    public DNS name, with no credentials, query or fragment (secrets don't go in URLs)."""
+def endpoint_problem(url, scheme, field="endpoint"):
+    """Why a hosted bot's endpoint (or another public URL, named field) isn't acceptable, or None:
+    SCHEME://HOST[:PORT][/PATH] on a public DNS name, with no credentials, query or fragment
+    (secrets don't go in URLs)."""
     from urllib.parse import urlsplit
     if not isinstance(url, str) or not url.isascii() or any(c.isspace() for c in url):
-        return f"endpoint must be a {scheme}:// URL"
+        return f"{field} must be a {scheme}:// URL"
     try:
         u = urlsplit(url)
         u.port
     except ValueError:
-        return f"endpoint must be a {scheme}:// URL"
+        return f"{field} must be a {scheme}:// URL"
     if u.scheme != scheme or not u.netloc:
-        return f"endpoint must be a {scheme}:// URL"
+        return f"{field} must be a {scheme}:// URL"
     if "@" in u.netloc:
-        return "endpoint must not hold credentials (user:password@)"
+        return f"{field} must not hold credentials (user:password@)"
     if u.query or u.fragment or "?" in url or "#" in url:
-        return "endpoint must not have a query or fragment: no tokens or secrets in the URL"
+        return f"{field} must not have a query or fragment: no tokens or secrets in the URL"
     if not HOST.match(u.hostname or "") or u.hostname.endswith(".localhost"):
-        return "endpoint must be on a public DNS name (not an IP address or localhost)"
+        return f"{field} must be on a public DNS name (not an IP address or localhost)"
     return None
+
+
+def verified_problems(s):
+    """What's wrong with a hosted bot's "verified" object (empty if nothing)."""
+    import datetime
+    if not isinstance(s, dict) or not VERIFIED_NEEDS <= set(s) <= VERIFIED:
+        return [f"verified has {', '.join(sorted(VERIFIED_NEEDS))} and optionally transcripts"]
+    out = []
+    if s["sealed"] is not True:
+        out.append("verified.sealed must be true: the loader runs only sealed bundles so far")
+    for k in ("commitment", "ciphertext", "loader"):
+        if not isinstance(s[k], str) or not DIGEST.match(s[k]):
+            out.append(f"verified.{k} must be sha256: and 64 lowercase hex digits")
+    try:
+        ok = isinstance(s["since"], str) and len(s["since"]) == 10 and datetime.date.fromisoformat(s["since"])
+    except ValueError:
+        ok = False
+    if not ok:
+        out.append("verified.since must be a date, YYYY-MM-DD")
+    if "transcripts" in s:
+        e = endpoint_problem(s["transcripts"], "https", "verified.transcripts")
+        if e:
+            out.append(e)
+    return out
 
 
 def wasm_repo(url):
@@ -122,7 +157,7 @@ def problems(reg):
         where = f"hosted[{i}] {n!r}"
         if not isinstance(b, dict) or not HOSTED_NEEDS <= set(b) <= HOSTED:
             out.append(f"{where}: a hosted bot has {', '.join(sorted(HOSTED_NEEDS))} "
-                       "and optionally awbw_username")
+                       "and optionally awbw_username and verified")
             continue
         if not NAME.match(n):
             out.append(f"{where}: name must be 1-32 of a-z 0-9 _ -")
@@ -148,6 +183,8 @@ def problems(reg):
         if "awbw_username" in b and not (isinstance(b["awbw_username"], str) and AWBW_USER.match(b["awbw_username"])):
             out.append(f'{where}: awbw_username must be an AWBW username: 1-30 characters, no < > " '
                        "and no leading, trailing or double spaces")
+        if "verified" in b:
+            out += [f"{where}: {e}" for e in verified_problems(b["verified"])]
     return out
 
 
