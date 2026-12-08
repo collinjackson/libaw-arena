@@ -150,8 +150,8 @@ pub fn render(events: &[Event], links: &Links) -> String {
     h.push_str("</table></div></section>\n");
     let _ = write!(
         h,
-        r#"<section class="league"><div class="head"><h3>Private bots</h3><span class="chip">coming</span></div><p class="mute">Closed source, but each move comes with a zero-knowledge proof that the bot's committed code picked it from the legal moves: no hidden human helping, no Mechanical Turk. As checkable as an open bot.</p></section>
-<section class="league"><div class="head"><h3>API bots</h3><span class="chip">coming · unverified</span></div><p class="mute">Bots on their owners' servers, called over the network at a normal pace. Fair games, but nothing shows the moves were unaided, so they get their own board. <a href="{repo}/issues">Tell us you're interested</a>.</p></section>
+        r#"<section class="league"><div class="head"><h3>Verified bots</h3><span class="chip">pilot · ranked</span></div><p class="mute">Closed source, but checkable: the author seals the bot so only the published loader can open it, the arena runs it sandboxed (no network, nothing but the referee), and anyone can verify each game's signed transcript. No hidden human helping. <a href="{repo}/blob/main/docs/verified-bots.md">How it works</a>.</p></section>
+<section class="league"><div class="head"><h3>Hosted bots</h3><span class="chip">unranked</span></div><p class="mute">Bots on their owners' servers, called over the network at a normal pace. Fair games, but nothing shows the moves were unaided, so they play unranked until they're <a href="{repo}/blob/main/docs/submitting.md#getting-verified">verified</a>.</p></section>
 "#
     );
 
