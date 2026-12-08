@@ -91,8 +91,9 @@ referee, the schedule and the cloud machines); **anyone** can check the result.
 So yes: in step 6 the operator runs a binary it can't read, in its own cloud account.
 [What the operator risks](#what-the-operator-risks) says what contains it and what is at stake.
 
-In the pilot, steps 1–3 have been done only for the operator's own bots and the operator
-launches VMs by hand. Verified games run in a cloud project that holds nothing else (its own
+In the pilot, steps 1–3 have been done only for the operator's own bots. Since 2026-12-08 the
+arena's runner does steps 5 and 7 itself: it launches each sealed seat's VM, plays the game, keeps
+and verifies the transcript with the game's record, and deletes the VM. Verified games run in a cloud project that holds nothing else (its own
 network, image repository and workload service account, a billing budget and low compute and
 logging quotas), with neutral names, because every transcript's seat token names the operator's
 project, instance and the launch settings. The first published transcript is Search AI's
@@ -290,7 +291,7 @@ channel can't be closed without constraining which moves a bot may play, so it i
 
 ## Scheduling and limits
 
-Design, not built yet: the arena doesn't schedule verified games so far.
+The arena's runner enforces these since 2026-12-08, before it launches any sealed seat:
 
 - **The operator's rotation only.** Verified games are scheduled by the arena, published ahead,
   and played on its machines. An author can't start a game, choose an opponent or ask for one on
@@ -299,6 +300,11 @@ Design, not built yet: the arena doesn't schedule verified games so far.
 - **A per-author daily cap** on verified games, across all of an author's bots.
 - **A cap on concurrent VMs** for verified games, across all authors. A game that would go over
   it waits.
+- **One VM per sealed seat per game, deleted after it.** The launcher only powers a VM off when the
+  loader exits; the runner deletes it, and each VM also has a hard maximum run time.
+- **Ranked only if verified.** A game counts in the rankings only if every sealed seat's
+  transcript passes `verify` (against [sealed/LOADERS](../sealed/LOADERS) and the registered
+  commitment) and isn't empty.
 
 Together with the VM's maximum run time, these bound what any one author, or all of them, can cost
 the operator.
