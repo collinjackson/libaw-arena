@@ -91,9 +91,13 @@ referee, the schedule and the cloud machines); **anyone** can check the result.
 So yes: in step 6 the operator runs a binary it can't read, in its own cloud account.
 [What the operator risks](#what-the-operator-risks) says what contains it and what is at stake.
 
-In the pilot, steps 1–3 have been done only for the operator's own bots, the operator launches
-VMs by hand, and transcripts aren't published yet
-([In the registry](submitting.md#in-the-registry) says why).
+In the pilot, steps 1–3 have been done only for the operator's own bots and the operator
+launches VMs by hand. Verified games run in a cloud project that holds nothing else (its own
+network, image repository and workload service account, a billing budget and low compute and
+logging quotas), with neutral names, because every transcript's seat token names the operator's
+project, instance and the launch settings. The first published transcript is Search AI's
+2026-12-08 game in [sealed/transcripts](../sealed/transcripts), with the attestation keys it was
+checked against ([In the registry](submitting.md#in-the-registry) says what the token reveals).
 
 ## The trust model
 
@@ -247,6 +251,8 @@ that is the ceiling:
 - that VM's attestation token, which only the author's own key policy accepts, so it opens
   nothing but the attacker's own bot. Other authors' keys are never released to this VM;
 - the VM's service account, which can write logs and read the public loader image;
+- a cloud project that holds only verified games: no other workload, data or grant to reach, at
+  most 8 vCPUs running in it at once, and no roles for the default service accounts;
 - Google's APIs and nothing else on the network. No other machine of the operator's is
   reachable; the referee opens connections to the VM, never the reverse, and treats every reply
   as hostile input.
@@ -254,7 +260,9 @@ that is the ceiling:
 What an escape *would* break is the game itself: with Google's APIs reachable, the bot could talk
 to a storage bucket of its own, and so to a human. That game's result can't be trusted, and the
 escape is the bug to fix. Log writes are the one billable thing the service account can do, so
-the operator watches log volume and spend.
+the project keeps only the launcher's, the build's and the audit logs (anything else is dropped
+before it's billed), caps log writes at 1 MB a minute, under the free allowance, and has a
+billing budget that alerts the operator at half, 90% and all of $10 a month.
 
 **Why a miner gains nothing.** Suppose someone seals a bitcoin miner as a bot. It has no network,
 so it can't reach a mining pool or get fresh work; a job built into the binary goes stale within
@@ -276,9 +284,6 @@ channel can't be closed without constraining which moves a bot may play, so it i
 
 **Still open:**
 
-- **A dedicated cloud project.** In the pilot the VMs run in the operator's main project, in a
-  network and with a service account of their own. They will move to a project holding nothing
-  else, with a spending budget and alerts, low compute quotas and no broad grants.
 - **Outside rebuilds** of the loader ([Approved loaders](#approved-loaders-and-updates)). The
   layers above assume the loader is the published one; so far only the operator and CI have
   rebuilt it.
@@ -477,8 +482,9 @@ chain over the decision's index, the hash of the observation and the exact actio
 end it signs the chain's head, the number of decisions and why the game ended, so a transcript
 can't be cut short. Then it hands the referee the transcript and exits.
 
-The operator is to publish each seat's transcript with the game (not yet in the pilot: see
-[In the registry](submitting.md#in-the-registry)). Check one with `verify`
+The operator publishes each seat's transcript with the game; so far that's
+[sealed/transcripts](../sealed/transcripts) (`NAME.json`, with `NAME.jwks.json`, Google's keys at
+the time, for checking it after they rotate). Check one with `verify`
 ([sealed/verify](../sealed/verify)). In `sealed/`:
 
     go run ./verify -digest <LOADER_DIGEST> -commitment <COMMITMENT> \
@@ -525,8 +531,8 @@ matters before a rated season:
   with the pinned BuildKit; the `verified` check, on every change) give the same digest. Still
   missing: a rebuild by someone outside the project, and other BuildKit versions (the BuildKit
   pin is part of the recipe because layer compression could differ).
-- **The operator's side** ([What the operator risks](#what-the-operator-risks)): the dedicated
-  cloud project, and the schedule with its per-author and concurrency caps
+- **The operator's side** ([What the operator risks](#what-the-operator-risks)): the schedule
+  with its per-author and concurrency caps
   ([Scheduling and limits](#scheduling-and-limits)).
 - **Also open:** the operator serving its own copy of your ciphertext (today the loader reads your
   bucket); the referee refusing a seat whose attestation doesn't match the entry, automatically,

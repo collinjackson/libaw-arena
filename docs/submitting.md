@@ -175,7 +175,8 @@ What verification gets a bot:
   games' signed transcripts.
 
 The arena's own Search AI goes through the same step first, so the process is tested on a real
-bot before anyone else needs it: it was sealed and played a verified game on 2026-12-08. The
+bot before anyone else needs it: it was sealed and played a verified game on 2026-12-08, and
+that game's signed transcript is in [sealed/transcripts](../sealed/transcripts), checked by CI. The
 loader, `seal` and `verify` are published, but the arena doesn't schedule verified games yet, so
 other entries can't be verified yet.
 
@@ -187,10 +188,11 @@ A verified bot keeps its `hosted` entry and gains a `verified` object. Search AI
 {"name": "search-ai",
  ...
  "verified": {"sealed": true,
-              "commitment": "sha256:47a355ac730328087bc8c44e2363972c033d7fc375eef82650391f0bb9d54ed9",
-              "ciphertext": "sha256:8560cce12a3c821a660d06a65544b1657ecf6df7998aaefc9203beb8586d9b2b",
+              "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+              "ciphertext": "sha256:0f490810660c27a536c04137b6c96730ee982d88478aa271564c4338b87ee4f7",
               "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
-              "since": "2026-12-08"}}
+              "since": "2026-12-08",
+              "transcripts": "https://github.com/collinjackson/libaw-arena/tree/main/sealed/transcripts"}}
 ```
 
 - `sealed`: `true`, the author sealed the bundle. It's the only kind the loader runs so far.
@@ -204,7 +206,9 @@ A verified bot keeps its `hosted` entry and gains a `verified` object. Search AI
 - `transcripts` (optional): an `https://` URL where the games' signed transcripts are published.
   A transcript holds Google's signed seat token, whose claims include the launch environment
   (`BUNDLE`, `KMS_KEY`, `WIP`) and the operator's project, so publishing transcripts makes those
-  names public. Leave it out until you're fine with that.
+  names public. The arena runs verified games in a project of their own with neutral names, so
+  its side of that is public by design; use neutral names in a project you're happy to make
+  public too, or leave `transcripts` out until you're fine with that.
 - The three hashes are written `sha256:` and 64 lowercase hex digits.
 
 A new bundle (a new build or a changed env file) is a new commitment: change all of these in one
