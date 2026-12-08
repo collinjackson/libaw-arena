@@ -22,8 +22,11 @@ VERIFIED = {"sealed": True, "commitment": "sha256:" + "1" * 64, "ciphertext": "s
           "loader": "sha256:" + "3" * 64, "since": "2026-12-08"}
 
 
-def hosted(**kw):
-    return problems({"open": [], "hosted": [dict(HOSTED, **kw)]})
+LOADERS = {VERIFIED["loader"]: ("b" * 40, "2026-12-08", "test loader")}
+
+
+def hosted(loaders=LOADERS, **kw):
+    return problems({"open": [], "hosted": [dict(HOSTED, **kw)]}, loaders)
 
 
 class Hosted(unittest.TestCase):
@@ -118,6 +121,12 @@ class Hosted(unittest.TestCase):
         for bad in ("http://example.org/t", "https://10.0.0.1/t", "https://example.org/t?token=x", "gs://bucket/t"):
             self.assertTrue(any("transcripts" in e for e in hosted(verified=dict(VERIFIED, transcripts=bad))), bad)
 
+    def test_the_loader_must_be_listed_in_loaders(self):
+        other = "sha256:" + "4" * 64
+        self.assertTrue(any("not an approved loader" in e for e in hosted(verified=dict(VERIFIED, loader=other))))
+        self.assertEqual(hosted(loaders={other: ("b" * 40, "2026-12-09", "x")}, verified=dict(VERIFIED, loader=other)), [])
+        self.assertTrue(any("not an approved loader" in e for e in hosted(loaders={}, verified=VERIFIED)))
+
     def test_the_real_registry_is_valid(self):
         import json
         reg = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "bots.json")))
@@ -210,3 +219,35 @@ class Gather(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Loaders(unittest.TestCase):
+    def read(self, text):
+        with tempfile.NamedTemporaryFile("w", suffix="LOADERS", delete=False) as f:
+            f.write(text)
+        try:
+            return br.read_loaders(f.name)
+        finally:
+            os.unlink(f.name)
+
+    D1, D2, C = "sha256:" + "1" * 64, "sha256:" + "2" * 64, "0123456789abcdef" * 2 + "01234567"
+
+    def test_the_format(self):
+        m = self.read(f"# comment\n\n{self.D1}  {self.C}  2026-12-08  First  one\n{self.D2}\t{self.C}\t2026-12-09\tnext\n")
+        self.assertEqual(m, {self.D1: (self.C, "2026-12-08", "First one"), self.D2: (self.C, "2026-12-09", "next")})
+
+    def test_malformed_lines_are_errors(self):
+        for bad in (f"{self.D1} {self.C} 2026-12-08", f"sha256:abc {self.C} 2026-12-08 x",
+                    f"{self.D1.upper()} {self.C} 2026-12-08 x", f"{self.D1} a03828d 2026-12-08 x",
+                    f"{self.D1} {self.C} 2026-13-01 x", f"{self.D1} {self.C} 2026-12-08 x\n{self.D1} {self.C} 2026-12-09 y"):
+            with self.assertRaises(ValueError, msg=bad):
+                self.read(bad)
+
+    def test_the_published_list_parses_and_covers_the_registry(self):
+        import json
+        m = br.read_loaders()
+        self.assertTrue(m)
+        reg = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "bots.json")))
+        for b in reg.get("hosted", []):
+            if "verified" in b:
+                self.assertIn(b["verified"]["loader"], m, b["name"])

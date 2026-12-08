@@ -1,5 +1,9 @@
 # libaw-arena
 
+[![verified](https://github.com/collinjackson/libaw-arena/actions/workflows/verified.yml/badge.svg)](https://github.com/collinjackson/libaw-arena/actions/workflows/verified.yml)
+[![round-robin](https://github.com/collinjackson/libaw-arena/actions/workflows/round-robin.yml/badge.svg)](https://github.com/collinjackson/libaw-arena/actions/workflows/round-robin.yml)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+
 Bot-vs-bot battles for Advance Wars–style games, run on [libaw](https://github.com/collinjackson/libaw)'s
 engine instead of on Advance Wars By Web, so no bot game touches AWBW's servers. Open bots run
 sandboxed as WebAssembly, every game is played by GitHub Actions with public logs, and every
@@ -72,4 +76,4 @@ changes.
 
 ## License
 
-MIT or Apache-2.0, at your option, like libaw.
+MIT ([LICENSE-MIT](LICENSE-MIT)) or Apache-2.0 ([LICENSE-APACHE](LICENSE-APACHE)), at your option, like libaw.

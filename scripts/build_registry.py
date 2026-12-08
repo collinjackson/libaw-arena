@@ -49,6 +49,7 @@ HOSTED = HOSTED_NEEDS | {"awbw_username", "verified"}
 # ciphertext hash (what `seal` prints), the loader digest the key is released to, the date of this
 # commitment, and optionally where its games' signed transcripts are published. Never the owner's
 # project, key, pool or bucket: those reach the operator privately.
+# The loader must be an approved one, listed in sealed/LOADERS (sealed/README.md, "Approved loaders").
 VERIFIED_NEEDS = {"sealed", "commitment", "ciphertext", "loader", "since"}
 VERIFIED = VERIFIED_NEEDS | {"transcripts"}
 DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -85,8 +86,44 @@ def endpoint_problem(url, scheme, field="endpoint"):
     return None
 
 
-def verified_problems(s):
-    """What's wrong with a hosted bot's "verified" object (empty if nothing)."""
+LOADERS = os.path.join(ROOT, "sealed", "LOADERS")
+COMMIT = re.compile(r"^[0-9a-f]{40}$")
+
+
+def read_loaders(path=LOADERS):
+    """sealed/LOADERS as {digest: (commit, date, changelog)}. Blank lines and # comments are
+    ignored; every other line is DIGEST COMMIT DATE CHANGELOG... (the same rules as `verify`).
+    Raises ValueError on a malformed line or a repeated digest."""
+    import datetime
+    out = {}
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            p = line.split()
+            if len(p) < 4:
+                raise ValueError(f"LOADERS line {n}: want DIGEST COMMIT DATE CHANGELOG")
+            d, c, day = p[:3]
+            if not DIGEST.match(d):
+                raise ValueError(f"LOADERS line {n}: digest must be sha256: and 64 lowercase hex digits")
+            if not COMMIT.match(c):
+                raise ValueError(f"LOADERS line {n}: commit must be a full 40-hex commit")
+            try:
+                ok = len(day) == 10 and datetime.date.fromisoformat(day)
+            except ValueError:
+                ok = False
+            if not ok:
+                raise ValueError(f"LOADERS line {n}: date must be YYYY-MM-DD")
+            if d in out:
+                raise ValueError(f"LOADERS line {n}: {d} listed twice")
+            out[d] = (c, day, " ".join(p[3:]))
+    return out
+
+
+def verified_problems(s, loaders):
+    """What's wrong with a hosted bot's "verified" object (empty if nothing). loaders: the
+    approved digests (sealed/LOADERS)."""
     import datetime
     if not isinstance(s, dict) or not VERIFIED_NEEDS <= set(s) <= VERIFIED:
         return [f"verified has {', '.join(sorted(VERIFIED_NEEDS))} and optionally transcripts"]
@@ -96,6 +133,8 @@ def verified_problems(s):
     for k in ("commitment", "ciphertext", "loader"):
         if not isinstance(s[k], str) or not DIGEST.match(s[k]):
             out.append(f"verified.{k} must be sha256: and 64 lowercase hex digits")
+    if isinstance(s["loader"], str) and DIGEST.match(s["loader"]) and s["loader"] not in loaders:
+        out.append(f"verified.loader {s['loader']} is not an approved loader in sealed/LOADERS")
     try:
         ok = isinstance(s["since"], str) and len(s["since"]) == 10 and datetime.date.fromisoformat(s["since"])
     except ValueError:
@@ -118,7 +157,11 @@ def wasm_repo(url):
     return f"https://github.com/{o}/{r}".lower()
 
 
-def problems(reg):
+def problems(reg, loaders=None):
+    """Everything wrong with a registry (empty if nothing). loaders: the approved loader digests
+    (default: read sealed/LOADERS)."""
+    if loaders is None:
+        loaders = read_loaders()
     out, seen = [], set()
     for i, b in enumerate(reg.get("open", [])):
         n = b.get("name", "")
@@ -184,7 +227,7 @@ def problems(reg):
             out.append(f'{where}: awbw_username must be an AWBW username: 1-30 characters, no < > " '
                        "and no leading, trailing or double spaces")
         if "verified" in b:
-            out += [f"{where}: {e}" for e in verified_problems(b["verified"])]
+            out += [f"{where}: {e}" for e in verified_problems(b["verified"], loaders)]
     return out
 
 

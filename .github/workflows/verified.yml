@@ -1,0 +1,112 @@
+# The verified-bots check (docs/verified-bots.md): on every change, the sealed toolchain's tests
+# pass, an independent builder (GitHub's amd64 runner) rebuilds the loader with the published
+# recipe and gets a digest approved in sealed/LOADERS, every verified entry in bots.json names an
+# approved loader, and every published transcript verifies.
+#
+# No secrets and a read-only token: nothing here talks to Google Cloud except verify fetching
+# Google's public attestation keys.
+name: verified
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["sealed/**", "bots.json", "scripts/**", ".github/workflows/verified.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sealed-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sealed/go.mod
+          cache: false
+      - name: go vet and go test (transcript, verify; the loader builds)
+        working-directory: sealed
+        run: go vet ./... && go test ./...
+      - name: Registry tests
+        run: python3 -m unittest discover -s scripts/tests
+
+  loader-rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # LOADERS names the commits; compare the loader source with them
+      - name: Rebuild the loader (sealed/build-loader.sh local)
+        id: build
+        run: |
+          docker version --format 'docker {{.Server.Version}}'
+          docker buildx version
+          D=$(sealed/build-loader.sh local)
+          echo "digest=$D" >> "$GITHUB_OUTPUT"
+          echo "Rebuilt loader digest: $D"
+      - name: The digest is approved in sealed/LOADERS
+        env:
+          D: ${{ steps.build.outputs.digest }}
+        run: |
+          # The loader's source: what build-loader.sh puts in the build context.
+          src() { git ls-tree -r "$1" -- sealed/go.mod sealed/loader sealed/transcript | grep -v '_test\.go$'; }
+          LINE=$(grep -v '^\s*#' sealed/LOADERS | awk -v d="$D" '$1 == d' || true)
+          if [ -n "$LINE" ]; then
+            C=$(echo "$LINE" | awk '{print $2}')
+            echo "ok: $D is in sealed/LOADERS:"; echo "  $LINE"
+            if [ "$(src "$C")" = "$(src HEAD)" ]; then
+              echo "ok: the loader source here is the same as at $C"
+            else
+              echo "note: the loader source changed since $C, yet gives the same digest"
+            fi
+            exit 0
+          fi
+          echo "::error::The rebuilt loader $D is not in sealed/LOADERS."
+          NEWEST=$(grep -v '^\s*#' sealed/LOADERS | awk 'NF' | tail -1)
+          C=$(echo "$NEWEST" | awk '{print $2}')
+          if [ -n "$C" ] && [ "$(src "$C")" != "$(src HEAD)" ]; then
+            echo "The loader source changed since the newest entry ($C): a new loader needs a new LOADERS entry (sealed/README.md, Approved loaders)."
+          else
+            echo "The loader source is the newest entry's ($C), but this builder got a different digest: the build isn't reproducible here."
+          fi
+          exit 1
+
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: bots.json is valid, and every verified entry's loader is in sealed/LOADERS
+        run: python3 scripts/build_registry.py --check
+
+  transcripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sealed/go.mod
+          cache: false
+      - name: Verify every published transcript against sealed/LOADERS
+        working-directory: sealed
+        run: |
+          shopt -s nullglob
+          T=(transcripts/*.json)
+          T=("${T[@]/*.jwks.json/}")
+          if [ -z "${T[*]// /}" ]; then
+            echo "No transcripts published yet (sealed/transcripts/*.json)."
+            exit 0
+          fi
+          go build -o /tmp/verify ./verify
+          fail=0
+          for t in "${T[@]}"; do
+            [ -n "$t" ] || continue
+            echo "== $t"
+            # A saved JWKS next to it (NAME.jwks.json) checks a game after Google rotates its keys.
+            J=()
+            [ -f "${t%.json}.jwks.json" ] && J=(-jwks "${t%.json}.jwks.json")
+            /tmp/verify -loaders LOADERS ${J[@]+"${J[@]}"} "$t" || fail=1
+          done
+          exit $fail

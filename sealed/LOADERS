@@ -1,0 +1,19 @@
+# The approved loader images: the only digests the arena launches sealed bots under, that `verify`
+# accepts without -allow-loader, and that a `verified` entry in bots.json may name as its loader.
+# Policy: README.md, "Approved loaders".
+#
+# One line per digest, oldest first. Blank lines and lines starting with # are ignored. Fields are
+# separated by spaces:
+#
+#   DIGEST  COMMIT  DATE  CHANGELOG
+#
+#   DIGEST     sha256: and 64 lowercase hex digits, what `./build-loader.sh local` prints
+#   COMMIT     the full 40-hex libaw-arena commit whose sealed/ tree builds it
+#   DATE       YYYY-MM-DD, the day it was approved
+#   CHANGELOG  the rest of the line: one line on what changed from the entry before
+#
+# A line is never edited or removed once pushed, except to withdraw a digest with a known flaw,
+# which gets its own changelog note in the commit. Being listed means the operator built this
+# digest from that commit; it is not an outside rebuild (see README.md).
+
+sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef  a03828d2e030203c2c3c9c80355a6dce8311d0f5  2026-12-08  First published loader: the pilot loader after its audit fixes, moved to sealed/; moves may give "to" instead of "path" (CONTRACT.md)

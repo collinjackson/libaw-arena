@@ -6,7 +6,11 @@
 
     sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef
 
-Rebuild it yourself (`sealed/build-loader.sh local`) and pin the digest you get. So far only the
+It is the newest of the approved loaders in [sealed/LOADERS](../sealed/LOADERS) (see
+[Approved loaders and updates](#approved-loaders-and-updates)). CI rebuilds the loader and checks
+its digest against that list on every change
+([`verified`](../.github/workflows/verified.yml)). Rebuild it yourself
+(`sealed/build-loader.sh local`) and pin the digest you get. So far only the
 operator's own bots have been sealed. The loader has had one security audit, and the items
 under [Not built yet](#not-built-yet) are still open: weigh them before you seal a bot you need to
 keep secret.
@@ -60,6 +64,25 @@ Verification is the step hosted bots take into the rankings ([submitting.md](sub
   pin the digest you got, not one anyone handed you. If the loader has a bug, your bot can leak,
   so it is small, uses only the Go standard library, and every new version needs every owner to
   review it and update their policy.
+
+### Approved loaders and updates
+
+The loader is pinned publicly. [sealed/LOADERS](../sealed/LOADERS) lists every approved digest
+with the libaw-arena commit it builds from, the date and a one-line changelog. The arena launches
+sealed bots only under a listed loader, `verify` fails a transcript under any other unless told
+otherwise with `-allow-loader`, the registry check refuses a `verified` entry naming an unlisted
+loader, and the Battle Lab badge will count only games under a listed one. So a changed loader
+can't be slipped in: it would have to be added to a public list, in a public commit, first.
+
+- **A new loader means a new LOADERS entry** and a changelog note saying what changed and why.
+  Listed entries aren't edited; one is removed only to withdraw a loader with a known flaw.
+- **Authors re-pin their own key policies, at their own pace.** The operator never moves an
+  author's pin, and can't: the policy is in the author's project. Until an author moves, their bot
+  runs under the loader they pinned, or sits out if that loader is withdrawn.
+- **A digest should be rebuilt by someone outside before it's trusted.** Being listed means the
+  operator built it from that commit. CI rebuilds it on GitHub's amd64 runners on every change, a
+  builder the operator doesn't run but did configure. **No one outside the project has rebuilt a
+  listed digest yet**; if you do, say so in an issue, matching or not, and it will be recorded.
 
 ### Who you don't trust
 
@@ -332,6 +355,9 @@ The operator publishes each seat's transcript with the game. Check one with `ver
 
 It checks:
 
+- that the loader digest is approved in [sealed/LOADERS](../sealed/LOADERS) (read from your
+  checkout, or `-loaders FILE`; `-allow-loader sha256:...` accepts one more you have reviewed and
+  rebuilt yourself);
 - Google's signature on the seat token, against the attestation service's published keys (they
   rotate, so `-jwks` takes a saved copy for old games);
 - the token's claims: Confidential Space, debug off, secure boot, a supported image, restart

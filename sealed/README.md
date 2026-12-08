@@ -19,8 +19,9 @@ security audit; the open items are in
 
     sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef
 
-That is the digest `./build-loader.sh local` prints for this tree. Don't take it from here: rebuild
-it and pin what you get.
+That is the digest `./build-loader.sh local` prints for this tree, and the newest entry in
+[`LOADERS`](LOADERS), the list of approved loaders. Don't take it from here: rebuild it and pin
+what you get.
 
 ## What's here
 
@@ -33,6 +34,7 @@ it and pin what you get.
 | `seal/` | Packs your bot, its env file and a random salt, encrypts them (AES-256-GCM) under a fresh data key, and has your KMS key wrap that key. Prints the commitment and the ciphertext's SHA-256 to publish |
 | `verify/` | Checks a seat's signed transcript: Google's signature on the seat token, its claims, the loader digest, the nonce, the commitment, every chain link and signature, and optionally every observation's hash |
 | `owner-setup.sh` | Sets up your side in your project: key, bucket, one pool and provider whose attribute condition is your key-release policy, the grants, and KMS audit logs. Rerun it to move to a new loader digest |
+| [`LOADERS`](LOADERS) | The approved loader digests, each with the commit it builds from, the date and a one-line changelog. `verify` and the registry check accept only these (see [Approved loaders](#approved-loaders)) |
 | `build-loader.sh` | The reproducible build: `local` (Docker) or `cloud` (Cloud Build into your own Artifact Registry). Prints the digest |
 | [`CONTRACT.md`](CONTRACT.md) | The bot contract, `bot stdio`: observations, the action schema, time limits, the sandbox |
 
@@ -93,14 +95,44 @@ Then check the key's and the bucket's IAM policies: only your pool should be abl
 
     go run ./verify -digest sha256:... -commitment COMMITMENT transcript.json
 
+`verify` reads [`LOADERS`](LOADERS) from this checkout (or `-loaders FILE`) and fails a transcript
+whose loader isn't listed, even if it's the digest you rebuilt. To check a game under a loader you
+have reviewed and rebuilt yourself but that isn't listed, add `-allow-loader sha256:...`.
+
 And reconcile your key's audit log against the published schedule, one key release per game
 ([docs/verified-bots.md](../docs/verified-bots.md#4-turn-on-the-keys-audit-log-and-reconcile-it)).
 
-## A new loader version
+## Approved loaders
 
-Every change to the loader changes its digest, and your key isn't released to a digest you haven't
-pinned. To move: review the change, rebuild, and rerun `owner-setup.sh` with
-`DIGEST=sha256:OLD,sha256:NEW`; once the operator has switched, rerun it with only the new one.
+The loader is pinned publicly, so that nobody, the operator included, can quietly ship a changed
+loader. [`LOADERS`](LOADERS) lists every approved digest, one per line:
+
+    DIGEST  COMMIT  DATE  CHANGELOG
+
+the digest, the full libaw-arena commit whose `sealed/` tree builds it, the day it was approved,
+and one line on what changed. `#` starts a comment. The arena launches sealed bots only under a
+listed digest; `verify` fails a transcript under any other unless you pass `-allow-loader`;
+`scripts/build_registry.py` refuses a `verified` entry in `bots.json` whose `loader` isn't listed;
+and the Battle Lab badge will count only games under a listed digest.
+
+The policy:
+
+- **A new loader is a new entry.** Every change to the loader's source changes its digest. A new
+  loader is a commit that adds a line to `LOADERS`, with its changelog line saying what changed and
+  why; the commit's message says the same at more length. Entries aren't edited. One is removed only
+  to withdraw a loader with a known flaw, and the commit says so.
+- **You move your own pin, when you choose.** Your key is released only to digests your policy
+  names. The operator never changes an author's pin and can't: the policy lives in your project. To
+  move, review the change, rebuild, and rerun `owner-setup.sh` with `DIGEST=sha256:OLD,sha256:NEW`;
+  once the operator has switched, rerun it with only the new one. Until you move, your bot keeps
+  running under the old loader (or, if that one is withdrawn, sits out).
+- **Trust a digest once someone outside has rebuilt it.** Being listed means the operator built
+  the digest from that commit; it should also be rebuilt independently before anyone relies on it.
+  The [`verified` check](../.github/workflows/verified.yml) rebuilds the loader with this recipe on
+  GitHub's amd64 runners on every change and fails if the digest isn't listed: a builder the
+  operator doesn't run, but still one the operator configured. **No one outside the project has
+  rebuilt a listed digest yet.** If you do, whether or not you get the same digest, please say so
+  in an issue, and we'll record it here.
 
 ## License
 

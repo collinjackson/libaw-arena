@@ -1,7 +1,8 @@
 // Command verify checks a seat's signed transcript (what the loader returns from POST /finish)
 // against its Confidential Space seat token, so anyone can check which bundle played a rated game:
 //
-//	verify [-digest sha256:...] [-commitment HEX] [-obs FILE] [-jwks FILE] transcript.json
+//	verify [-digest sha256:...] [-commitment HEX] [-obs FILE] [-jwks FILE]
+//	       [-loaders FILE] [-allow-loader sha256:...] transcript.json
 //
 // It checks:
 //  1. the seat token's signature (RS256) against Google's Confidential Space JWKS (fetched from the
@@ -9,6 +10,9 @@
 //  2. its claims: issuer, the seat audience, CONFIDENTIAL_SPACE, debug disabled since boot, secure
 //     boot, a STABLE image, the loader image digest (-digest: the digest you rebuilt), and the
 //     launch's GAME_ID and SEAT;
+//     2a. that the loader digest is an approved one: listed in sealed/LOADERS (found by walking up
+//     from the current directory, or -loaders FILE), or named with -allow-loader (repeatable) by
+//     someone who has reviewed and rebuilt an unlisted loader themselves;
 //  3. that its eat_nonce is H(public key, commitment, game, seat), so Google's statement covers the
 //     key that signed the moves, the bundle that made them, and this game and seat;
 //  4. the commitment against the owner's published one (-commitment);
@@ -34,6 +38,7 @@ import (
 	"math/big"
 	"net/http"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -43,28 +48,89 @@ import (
 
 const issuer = "https://confidentialcomputing.googleapis.com"
 
-var failed bool
+// out and failed are the report so far: run sets them, check and fatal write to them.
+var (
+	out    io.Writer = os.Stdout
+	failed bool
+)
+
+// exitErr carries fatal's exit out of run (a panic, recovered there).
+type exitErr struct{}
 
 func check(ok bool, what string, a ...any) {
 	if ok {
-		fmt.Printf("ok    %s\n", fmt.Sprintf(what, a...))
+		fmt.Fprintf(out, "ok    %s\n", fmt.Sprintf(what, a...))
 	} else {
-		fmt.Printf("FAIL  %s\n", fmt.Sprintf(what, a...))
+		fmt.Fprintf(out, "FAIL  %s\n", fmt.Sprintf(what, a...))
 		failed = true
 	}
 }
 
+func info(format string, a ...any) { fmt.Fprintf(out, "info  "+format+"\n", a...) }
+
 func main() {
-	digest := flag.String("digest", "", "expected loader image digest (sha256:...)")
-	commitment := flag.String("commitment", "", "the owner's published commitment (hex)")
-	obsFile := flag.String("obs", "", "observations: one request body per line, in order")
-	jwksFile := flag.String("jwks", "", "a saved JWKS (default: fetch from the issuer)")
-	flag.Parse()
-	if flag.NArg() != 1 {
-		flag.Usage()
-		os.Exit(2)
+	wd, _ := os.Getwd()
+	os.Exit(run(os.Args[1:], wd, os.Stdout))
+}
+
+// run is the whole command: args without the program name, the directory to look for LOADERS
+// from, and where the report goes. It returns the exit status.
+func run(args []string, wd string, w io.Writer) (status int) {
+	out, failed = w, false
+	defer func() {
+		if r := recover(); r != nil {
+			if _, ok := r.(exitErr); !ok {
+				panic(r)
+			}
+			status = 1
+		}
+	}()
+	fl := flag.NewFlagSet("verify", flag.ContinueOnError)
+	fl.SetOutput(w)
+	digest := fl.String("digest", "", "expected loader image digest (sha256:...)")
+	commitment := fl.String("commitment", "", "the owner's published commitment (hex)")
+	obsFile := fl.String("obs", "", "observations: one request body per line, in order")
+	jwksFile := fl.String("jwks", "", "a saved JWKS (default: fetch from the issuer)")
+	loadersFile := fl.String("loaders", "", "the approved loader list (default: sealed/LOADERS in this checkout)")
+	var allow []string
+	fl.Func("allow-loader", "also accept this loader digest (sha256:...), not in LOADERS; repeatable", func(s string) error {
+		if !digestRe.MatchString(s) {
+			return fmt.Errorf("want sha256: and 64 lowercase hex digits")
+		}
+		allow = append(allow, s)
+		return nil
+	})
+	if err := fl.Parse(args); err != nil || fl.NArg() != 1 {
+		if err == nil {
+			fl.Usage()
+		}
+		return 2
 	}
-	b, err := os.ReadFile(flag.Arg(0))
+
+	// The approved loaders, read before anything else is checked.
+	path := *loadersFile
+	if path == "" {
+		path = findLoaders(wd)
+	} else if !filepath.IsAbs(path) {
+		path = filepath.Join(wd, path)
+	}
+	loaders := map[string]Loader{}
+	if path != "" {
+		f, err := os.Open(path)
+		if err != nil {
+			fatal(err)
+		}
+		loaders, err = ParseLoaders(f)
+		f.Close()
+		if err != nil {
+			fatal(fmt.Errorf("%s: %w", path, err))
+		}
+		info("approved loaders: %d in %s", len(loaders), path)
+	} else if len(allow) == 0 {
+		fatal(fmt.Errorf("no LOADERS list: run in a libaw-arena checkout, or give -loaders FILE (or -allow-loader)"))
+	}
+
+	b, err := os.ReadFile(resolve(wd, fl.Arg(0)))
 	if err != nil {
 		fatal(err)
 	}
@@ -81,7 +147,7 @@ func main() {
 	}
 	var hdr struct{ Alg, Kid string }
 	decodeSeg(parts[0], &hdr)
-	keys := jwks(*jwksFile)
+	keys := jwks(resolve(wd, *jwksFile))
 	pk, ok := keys[hdr.Kid]
 	check(ok && hdr.Alg == "RS256", "token key %s (%s) is in Google's Confidential Space JWKS", hdr.Kid, hdr.Alg)
 	if ok {
@@ -128,12 +194,19 @@ func main() {
 	if *digest != "" {
 		check(c.Submods.Container.Digest == *digest, "image digest %s", c.Submods.Container.Digest)
 	} else {
-		fmt.Printf("info  image digest %s (not checked: no -digest)\n", c.Submods.Container.Digest)
+		info("image digest %s (not checked against a rebuild: no -digest)", c.Submods.Container.Digest)
+	}
+	if l, ok := loaders[c.Submods.Container.Digest]; ok {
+		check(true, "loader is approved in LOADERS: built from commit %s, %s (%s)", l.Commit, l.Date, l.Changelog)
+	} else if slices.Contains(allow, c.Submods.Container.Digest) {
+		check(true, "loader %s is not in LOADERS, accepted by -allow-loader", c.Submods.Container.Digest)
+	} else {
+		check(false, "loader %s is not in LOADERS (accept an unlisted loader you have rebuilt with -allow-loader)", c.Submods.Container.Digest)
 	}
 	env := c.Submods.Container.Env
 	check(env["GAME_ID"] == tx.Game && env["SEAT"] == tx.Seat, "launch env GAME_ID %q SEAT %q", env["GAME_ID"], env["SEAT"])
-	fmt.Printf("info  hwmodel %s; project %s; instance %s; BUNDLE %s\n", c.Hwmodel, c.Submods.GCE.Project, c.Submods.GCE.Instance, env["BUNDLE"])
-	fmt.Printf("info  token issued %s (expiry %s; the signature, not the expiry, is what matters afterward)\n",
+	info("hwmodel %s; project %s; instance %s; BUNDLE %s", c.Hwmodel, c.Submods.GCE.Project, c.Submods.GCE.Instance, env["BUNDLE"])
+	info("token issued %s (expiry %s; the signature, not the expiry, is what matters afterward)",
 		time.Unix(c.Iat, 0).UTC().Format(time.RFC3339), time.Unix(c.Exp, 0).UTC().Format(time.RFC3339))
 
 	// 3. The nonce.
@@ -150,13 +223,13 @@ func main() {
 	if *commitment != "" {
 		check(strings.EqualFold(*commitment, tx.Commitment), "commitment %s matches the published one", tx.Commitment)
 	} else {
-		fmt.Printf("info  commitment %s (not checked: no -commitment)\n", tx.Commitment)
+		info("commitment %s (not checked: no -commitment)", tx.Commitment)
 	}
 
 	// 5. The chain.
 	var obs [][32]byte
 	if *obsFile != "" {
-		f, err := os.Open(*obsFile)
+		f, err := os.Open(resolve(wd, *obsFile))
 		if err != nil {
 			fatal(err)
 		}
@@ -182,7 +255,7 @@ func main() {
 		}
 		if !ok {
 			if bad < 5 {
-				fmt.Printf("FAIL  entry %d\n", i)
+				fmt.Fprintf(out, "FAIL  entry %d\n", i)
 			}
 			bad++
 		}
@@ -196,12 +269,20 @@ func main() {
 	fs, _ := hex.DecodeString(tx.FinalSig)
 	check(ed25519.Verify(pub, transcript.FinalMessage(tx.Nonce, prev, len(tx.Entries), tx.End), fs),
 		"final signature: %d decisions, ended by %q", len(tx.Entries), tx.End)
-	fmt.Printf("info  sandbox %s; cpu %s x%d\n", tx.Sandbox, tx.CPU, tx.Cores)
+	info("sandbox %s; cpu %s x%d", tx.Sandbox, tx.CPU, tx.Cores)
 	if failed {
-		fmt.Println("RESULT: FAIL")
-		os.Exit(1)
+		fmt.Fprintln(out, "RESULT: FAIL")
+		return 1
 	}
-	fmt.Println("RESULT: OK")
+	fmt.Fprintln(out, "RESULT: OK")
+	return 0
+}
+
+func resolve(wd, p string) string {
+	if p == "" || filepath.IsAbs(p) {
+		return p
+	}
+	return filepath.Join(wd, p)
 }
 
 func audHas(v any, s string) bool {
@@ -278,7 +359,7 @@ func fetch(u string) []byte {
 }
 
 func fatal(err error) {
-	fmt.Println("FAIL ", err)
-	fmt.Println("RESULT: FAIL")
-	os.Exit(1)
+	fmt.Fprintln(out, "FAIL ", err)
+	fmt.Fprintln(out, "RESULT: FAIL")
+	panic(exitErr{})
 }
