@@ -130,7 +130,8 @@ The policy:
   the digest from that commit; it should also be rebuilt independently before anyone relies on it.
   The [`verified` check](../.github/workflows/verified.yml) rebuilds the loader with this recipe on
   GitHub's amd64 runners on every change and fails if the digest isn't listed: a builder the
-  operator doesn't run, but still one the operator configured. **No one outside the project has
+  operator doesn't run, but still one the operator configured. Its first rebuild (2026-12-08,
+  native amd64, Docker 29.4.2, buildx 0.39.1) matched the listed digest. **No one outside the project has
   rebuilt a listed digest yet.** If you do, whether or not you get the same digest, please say so
   in an issue, and we'll record it here.
 

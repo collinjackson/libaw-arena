@@ -81,7 +81,8 @@ can't be slipped in: it would have to be added to a public list, in a public com
   runs under the loader they pinned, or sits out if that loader is withdrawn.
 - **A digest should be rebuilt by someone outside before it's trusted.** Being listed means the
   operator built it from that commit. CI rebuilds it on GitHub's amd64 runners on every change, a
-  builder the operator doesn't run but did configure. **No one outside the project has rebuilt a
+  builder the operator doesn't run but did configure; the first such rebuild, on 2026-12-08, got
+  the same digest. **No one outside the project has rebuilt a
   listed digest yet**; if you do, say so in an issue, matching or not, and it will be recorded.
 
 ### Who you don't trust
@@ -389,9 +390,11 @@ matters before a rated season:
   mid-game. Rated games will run on on-demand VMs, a game that dies will be recovered by replaying
   the signed transcript into a fresh VM, and no outcome will void a game. Written forfeit rules
   for crashes, key outages and startup failures are still to come.
-- **More independent rebuilds.** Docker on an Apple silicon Mac (amd64 under emulation) and Cloud
-  Build give the same digest. A native amd64 Docker host and other BuildKit versions haven't been
-  checked; the BuildKit pin is part of the recipe because layer compression could differ.
+- **More independent rebuilds.** Docker on an Apple silicon Mac (amd64 under emulation), Cloud
+  Build and, since 2026-12-08, GitHub's ubuntu runner (native amd64, Docker 29.4.2, buildx 0.39.1,
+  with the pinned BuildKit; the `verified` check, on every change) give the same digest. Still
+  missing: a rebuild by someone outside the project, and other BuildKit versions (the BuildKit
+  pin is part of the recipe because layer compression could differ).
 - **Also open:** the operator serving its own copy of your ciphertext (today the loader reads your
   bucket); the referee refusing a seat whose attestation doesn't match the entry, automatically,
   before the game; refused-launch tests for each remaining clause; a strict schema for requests,
