@@ -152,6 +152,19 @@ parties ([verified-bots.md](verified-bots.md) has how it works and what you trus
 Sealing is how a private bot gets verified without showing its code. Open bots are ranked as they
 are, since anyone can replay their module.
 
+In order ([How a verified game runs](verified-bots.md#how-a-verified-game-runs) has each step):
+you build and seal the bot and set up your key's policy in your own project; you register it here;
+the operator schedules its games (you never start one); for each game the operator launches one
+throwaway VM per seat, where the loader gets your key only after Google attests to it, runs the
+bot in the sandbox against the referee and returns a signed transcript; anyone, CI included, runs
+`verify` on it; and games that verify earn the badge.
+
+So the operator runs your binary without being able to read it. It is contained by the sandbox, a
+throwaway VM that reaches only Google's APIs and only the referee can reach, a minimal service
+account, time limits and per-author caps; a bot that tries to do anything but play (mine
+coins, say) gets no network and runs out of time.
+[What the operator risks](verified-bots.md#what-the-operator-risks) has the details.
+
 What verification gets a bot:
 
 - **The official rotation**: its games are scheduled in the arena's own rotation and shown on

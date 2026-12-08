@@ -91,7 +91,10 @@ Then check the key's and the bucket's IAM policies: only your pool should be abl
 ([docs/submitting.md](../docs/submitting.md#in-the-registry)), and give `BUNDLE`, `KMS_KEY` and
 `WIP` to the maintainer directly (they don't go in the registry).
 
-**6. Check your games.** The operator publishes each seat's transcript:
+From then on the operator schedules your bot's games and launches one VM per seat per game; you
+don't start games yourself ([How a verified game runs](../docs/verified-bots.md#how-a-verified-game-runs)).
+
+**6. Check your games.** The operator is to publish each seat's transcript (not yet in the pilot):
 
     go run ./verify -digest sha256:... -commitment COMMITMENT transcript.json
 

@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Check bots.json
@@ -27,7 +27,7 @@ jobs:
         run: rustup toolchain install
       - name: Fetch the changed bots (and build the examples)
         run: python3 scripts/build_registry.py --changed-since "origin/${{ github.base_ref }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: modules
           path: |
@@ -39,10 +39,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Rust (the pinned toolchain)
         run: rustup toolchain install
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -50,7 +50,7 @@ jobs:
           key: referee-${{ hashFiles('Cargo.lock') }}
       - name: Build the referee
         run: cargo build --release --locked
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: modules
           path: bots/out
@@ -66,12 +66,12 @@ jobs:
           python3 scripts/automerge.py verdict out/check bots/out/changed.json > out/verdict/verdict.json || true
           jq . out/verdict/verdict.json
           jq -e .ok out/verdict/verdict.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: verdict
           path: out/verdict/verdict.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: check-${{ github.event.pull_request.number }}

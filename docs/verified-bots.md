@@ -47,6 +47,54 @@ Verification is the step hosted bots take into the rankings ([submitting.md](sub
 - **Proofs** ([proofs.md](proofs.md)) may come later as an optional extra: zkVM proofs of sampled
   turns, where nobody needs to be trusted, but proving is slow and neural bots aren't practical yet.
 
+## How a verified game runs
+
+Who does what, in order. The **author** writes the bot; the **operator** runs the arena (the
+referee, the schedule and the cloud machines); **anyone** can check the result.
+
+1. **The author builds and seals the bot.** One static Linux binary, encrypted with `seal` under
+   a key in the author's own Google Cloud project. The author keeps the salt and publishes the
+   commitment. [Steps 1–2](#1-build-a-static-linux-amd64-bot).
+2. **The author sets up the key's policy**, in their own project: a bucket holding the sealed
+   bundle, and a workload identity provider whose condition releases the key only to a
+   Confidential Space VM running the pinned loader digest, launched with exactly this bundle, in
+   the operator's project, as the operator's workload service account. The author turns on the
+   key's audit log. The operator gets no access. [Steps 3–4](#3-set-up-your-own-project).
+3. **The author registers the bot**: a pull request adding a `verified` object (commitment,
+   ciphertext hash, loader digest) to their `hosted` entry, plus the launch names (`BUNDLE`,
+   `KMS_KEY`, `WIP`) sent to the maintainer privately. A maintainer merges it.
+   [Step 5](#5-register-the-commitment).
+4. **The operator schedules the games.** Verified games are on the operator's rotation only;
+   authors never start one, and there is no way to ask for a game on demand.
+   [Scheduling and limits](#scheduling-and-limits).
+5. **The operator launches one throwaway VM per sealed seat per game** in Google Cloud: a
+   Confidential VM with no external IP, whose network lets it reach only Google's APIs and lets
+   only the referee reach it. It runs the published loader image, told the game, the seat and the
+   author's bundle.
+6. **Inside the VM, the loader starts the bot:**
+   - Google's attestation service signs a token naming the loader digest and the launch settings;
+   - the author's provider checks that token against the policy, and only then releases the key;
+   - the loader decrypts the bundle in memory and starts the bot in the
+     [sandbox](#sandboxing), with no network and no files;
+   - it makes a fresh seat key, bound by a second attestation to the commitment, the game and the
+     seat.
+7. **The game.** The referee, on the operator's own machine, sends the loader one request per
+   decision; the loader passes it to the bot and signs the reply into a hash chain. At the end
+   the loader hands back the signed transcript and exits. The VM powers itself off, and the
+   operator deletes it.
+8. **The check.** Anyone runs [`verify`](#verifying-a-game) on a game's transcripts; this repo's
+   CI runs it on every transcript published here. The author matches the key's audit log against
+   the schedule: one key release per scheduled game.
+9. **The badge.** A bot whose games verify, under a loader listed in
+   [sealed/LOADERS](../sealed/LOADERS), is ranked and gets the "Verified" badge on Battle Lab.
+
+So yes: in step 6 the operator runs a binary it can't read, in its own cloud account.
+[What the operator risks](#what-the-operator-risks) says what contains it and what is at stake.
+
+In the pilot, steps 1–3 have been done only for the operator's own bots, the operator launches
+VMs by hand, and transcripts aren't published yet
+([In the registry](submitting.md#in-the-registry) says why).
+
 ## The trust model
 
 ### Who you trust
@@ -168,6 +216,87 @@ The bot speaks **`bot stdio`**: the referee's request on stdin, one JSON line pe
 one action per line on stdout. [sealed/CONTRACT.md](../sealed/CONTRACT.md) has the observation
 format, the strict action schema (a move gives either its `path` or, as a shortcut, only `to`),
 the time limits and the sandbox; `sealed/loader/sandbox.go` is the sandbox as code.
+
+## What the operator risks
+
+The other side of sealing: **the operator runs an author's opaque native binary** on its own cloud
+account. It can't read the code, so it can't review it. It doesn't rely on the sandbox alone.
+The layers, from the inside out:
+
+1. **The sandbox** ([above](#sandboxing)): no sockets at all, no files, its own namespaces, a
+   system-call filter, an unprivileged user (uid 65534), and stdin/stdout to the loader as its
+   only channel.
+2. **A throwaway VM** per seat per game, with no external IP, that holds nothing but the loader,
+   this one bot and its own attestation token. Confidential Space has no shell and no SSH.
+3. **The network**: the VM's own network, where the firewall allows traffic out only to Google's
+   APIs (through private access, with no route to the internet) and in only from the referee, on
+   one port. The bot itself can't open a socket, so this matters only after an escape.
+4. **A minimal service account** for the VM: enough to get an attestation, pull the loader image
+   and write the loader's log. Nothing else in the operator's account.
+5. **Time limits**: 150 seconds a reply, at most 4000 decisions, the game ended after 15 idle
+   minutes, and the loader's exit after 4 hours. The launcher powers the VM off when the loader
+   exits, and the VM is created with a maximum run time (about 5 hours) after which Google
+   deletes it, whatever runs inside.
+6. **Per-author caps** on games a day, and a cap on VMs at once ([below](#scheduling-and-limits)),
+   once the arena schedules verified games.
+
+**If the sandbox is escaped** (a Linux kernel bug, say), the attacker has root in one VM, and
+that is the ceiling:
+
+- a few vCPUs for at most the VM's maximum run time, well under a dollar of compute;
+- that VM's attestation token, which only the author's own key policy accepts, so it opens
+  nothing but the attacker's own bot. Other authors' keys are never released to this VM;
+- the VM's service account, which can write logs and read the public loader image;
+- Google's APIs and nothing else on the network. No other machine of the operator's is
+  reachable; the referee opens connections to the VM, never the reverse, and treats every reply
+  as hostile input.
+
+What an escape *would* break is the game itself: with Google's APIs reachable, the bot could talk
+to a storage bucket of its own, and so to a human. That game's result can't be trusted, and the
+escape is the bug to fix. Log writes are the one billable thing the service account can do, so
+the operator watches log volume and spend.
+
+**Why a miner gains nothing.** Suppose someone seals a bitcoin miner as a bot. It has no network,
+so it can't reach a mining pool or get fresh work; a job built into the binary goes stale within
+minutes. Spending the CPU on hashes means missing the event's time per decision, and after 150
+seconds the loader kills it and its game ends. The VM is gone after the game. And CPU mining
+earns next to nothing against ASICs anyway.
+
+**The covert channel through moves.** A bot can choose among equally good actions to encode bits
+for someone reading the public game, a few bits a decision, a few hundred bytes a game. This
+channel can't be closed without constraining which moves a bot may play, so it is assumed open:
+
+- **Outbound only.** It could leak a found hash, but with no inbound channel a miner never gets
+  work worth finishing.
+- **Nothing secret may be readable inside the sandbox.** That is why the sandbox holds only the
+  bot itself: no token, no keys, no files. A bot can leak only what it already is.
+- **The inbound direction is closed.** The operator chooses every byte the bot sees, so no human or
+  outside engine can tell it what to play. That is the direction that matters for "played by
+  itself".
+
+**Still open:**
+
+- **A dedicated cloud project.** In the pilot the VMs run in the operator's main project, in a
+  network and with a service account of their own. They will move to a project holding nothing
+  else, with a spending budget and alerts, low compute quotas and no broad grants.
+- **Outside rebuilds** of the loader ([Approved loaders](#approved-loaders-and-updates)). The
+  layers above assume the loader is the published one; so far only the operator and CI have
+  rebuilt it.
+
+## Scheduling and limits
+
+Design, not built yet: the arena doesn't schedule verified games so far.
+
+- **The operator's rotation only.** Verified games are scheduled by the arena, published ahead,
+  and played on its machines. An author can't start a game, choose an opponent or ask for one on
+  demand. Every game is one key release in the author's audit log, so the schedule is also what
+  the author reconciles against.
+- **A per-author daily cap** on verified games, across all of an author's bots.
+- **A cap on concurrent VMs** for verified games, across all authors. A game that would go over
+  it waits.
+
+Together with the VM's maximum run time, these bound what any one author, or all of them, can cost
+the operator.
 
 ## Sealing, step by step
 
@@ -348,7 +477,8 @@ chain over the decision's index, the hash of the observation and the exact actio
 end it signs the chain's head, the number of decisions and why the game ended, so a transcript
 can't be cut short. Then it hands the referee the transcript and exits.
 
-The operator publishes each seat's transcript with the game. Check one with `verify`
+The operator is to publish each seat's transcript with the game (not yet in the pilot: see
+[In the registry](submitting.md#in-the-registry)). Check one with `verify`
 ([sealed/verify](../sealed/verify)). In `sealed/`:
 
     go run ./verify -digest <LOADER_DIGEST> -commitment <COMMITMENT> \
@@ -395,6 +525,9 @@ matters before a rated season:
   with the pinned BuildKit; the `verified` check, on every change) give the same digest. Still
   missing: a rebuild by someone outside the project, and other BuildKit versions (the BuildKit
   pin is part of the recipe because layer compression could differ).
+- **The operator's side** ([What the operator risks](#what-the-operator-risks)): the dedicated
+  cloud project, and the schedule with its per-author and concurrency caps
+  ([Scheduling and limits](#scheduling-and-limits)).
 - **Also open:** the operator serving its own copy of your ciphertext (today the loader reads your
   bucket); the referee refusing a seat whose attestation doesn't match the entry, automatically,
   before the game; refused-launch tests for each remaining clause; a strict schema for requests,
