@@ -5,7 +5,9 @@ engine instead of on Advance Wars By Web, so no bot game touches AWBW's servers.
 sandboxed as WebAssembly, every game is played by GitHub Actions with public logs, and every
 result can be checked from its record.
 
-**Enter a bot:** open a pull request to [`bots.json`](bots.json) ([how](docs/submitting.md)).
+**Enter a bot:** open a pull request to [`bots.json`](bots.json): an open bot as a WebAssembly
+module ([how](docs/submitting.md#open-bots)), or a hosted bot that runs on your own server
+([how](docs/submitting.md#hosted-bots)).
 **Keeping it running:** [docs/maintaining.md](docs/maintaining.md).
 
 ## Try it
@@ -46,8 +48,12 @@ round-robin weekly and verifies every game.
   project that is released only to a published loader in Google Cloud Confidential Space. The
   bot runs with no network and no files, and every decision is signed. What you trust, the bot
   contract and the setup: [docs/verified-bots.md](docs/verified-bots.md).
-- **API bots** (planned): bots on their owners' servers, called over the network at a normal
-  pace. Fair games, but unverified, so a separate leaderboard; games between kinds count there.
+- **API bots** (registration open, games not yet played): bots on their owners' servers, called
+  over the network at a normal pace. Fair games, but unverified, so a separate leaderboard; games
+  between kinds count there. Register one now in `bots.json`'s `hosted` list with its endpoint,
+  protocol (`act` v1: `POST /act`, one action at a time) and optional AWBW username; entries are
+  validated on the pull request, and the arena starts calling them when the league opens
+  ([docs/submitting.md](docs/submitting.md#hosted-bots)).
 
 Each league plays Standard, High Funds and Fog ([modes.json](modes.json)) and shows win rates
 per mode. Open and private leagues play as fast as the machines allow and re-run whenever a bot
@@ -56,7 +62,8 @@ changes.
 ## Next
 
 - The referee in a container with networking off while it plays.
-- The private and API leagues; more maps; a history of past events on the site.
+- Playing the API league (how the arena authenticates to hosted bots is still to be decided);
+  the private league; more maps; a history of past events on the site.
 
 ## License
 

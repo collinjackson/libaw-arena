@@ -14,6 +14,80 @@ def errs(*bots):
     return problems({"open": list(bots)})
 
 
+HOSTED = {"name": "house", "title": "House", "owner": "Alice", "endpoint": "https://bot.example.com/v1",
+          "protocol": {"name": "act", "version": 1}, "source": "closed", "style": "Tree search."}
+
+
+def hosted(**kw):
+    return problems({"open": [], "hosted": [dict(HOSTED, **kw)]})
+
+
+class Hosted(unittest.TestCase):
+    def test_a_hosted_bot_is_reached_at_its_endpoint(self):
+        self.assertEqual(problems({"open": [EX], "hosted": [HOSTED]}), [])
+        self.assertEqual(hosted(source="https://github.com/Alice/house", awbw_username="House Bot"), [])
+        self.assertEqual(hosted(endpoint="https://bots.example.co.uk:8443"), [])
+
+    def test_an_operator_run_bot_has_no_endpoint(self):
+        op = {k: v for k, v in HOSTED.items() if k != "endpoint"}
+        self.assertEqual(problems({"open": [], "hosted": [dict(op, operator=True)]}), [])
+        self.assertTrue(problems({"open": [], "hosted": [op]}))   # anyone else needs one
+        self.assertTrue(problems({"open": [], "hosted": [dict(op, operator=False)]}))
+        self.assertTrue(hosted(operator=True))   # and never shows one
+        for bad in ("yes", 1, None):
+            self.assertTrue(problems({"open": [], "hosted": [dict(op, operator=bad)]}), bad)
+        self.assertEqual(hosted(operator=False), [])
+
+    def test_every_field_but_the_awbw_username_is_needed(self):
+        for k in sorted(set(HOSTED)):
+            b = {x: v for x, v in HOSTED.items() if x != k}
+            self.assertTrue(problems({"open": [], "hosted": [b]}), k)
+
+    def test_a_hosted_bot_never_claims_a_module(self):
+        for extra in ({"repo": "https://github.com/Alice/mine"}, {"wasm": REL}, {"sha256": "c" * 64}, {"token": "x"}):
+            self.assertTrue(hosted(**extra))
+
+    def test_the_endpoint_uses_the_protocols_scheme_on_a_public_name(self):
+        for bad in ("http://bot.example.com", "wss://bot.example.com", "bot.example.com", "https://",
+                    "https://127.0.0.1:8080", "https://localhost:8080", "https://[::1]/", "https://bot",
+                    "https://bot.example.com:99999", "https://bot.example.com/ act", 7):
+            self.assertTrue(hosted(endpoint=bad), bad)
+
+    def test_no_secrets_in_the_endpoint(self):
+        for bad in ("https://me:pw@bot.example.com", "https://tok@bot.example.com",
+                    "https://bot.example.com/act?token=abc", "https://bot.example.com/#abc", "https://bot.example.com/?"):
+            self.assertTrue(any("credentials" in e or "secrets" in e for e in hosted(endpoint=bad)), bad)
+
+    def test_a_known_protocol_and_version(self):
+        for bad in ({"name": "act", "version": 2}, {"name": "act", "version": "1"}, {"name": "act", "version": True},
+                    {"name": "bot-protocol", "version": 0}, {"name": "act"}, "act/1"):
+            self.assertTrue(hosted(protocol=bad), bad)
+
+    def test_the_owner_is_a_github_username(self):
+        for good in ("alice", "Alice-B", "a1", "x" * 39):
+            self.assertEqual(hosted(owner=good), [], good)
+        for bad in ("-alice", "alice-", "al--ice", "al_ice", "x" * 40, "", "https://github.com/alice"):
+            self.assertTrue(hosted(owner=bad), bad)
+
+    def test_source_is_closed_or_a_public_repo(self):
+        for bad in ("open", "", "https://gitlab.com/alice/house", "http://github.com/Alice/house"):
+            self.assertTrue(hosted(source=bad), bad)
+
+    def test_an_awbw_username(self):
+        for good in ("MyBot", "my_bot", "My.Bot", "my-bot", "My Hosted Bot", "bot3.14", "\u5c71\u7530Bot", "x" * 30):
+            self.assertEqual(hosted(awbw_username=good), [], good)
+        for bad in ("", " lead", "trail ", "two  spaces", "tab\tname", "x" * 31, "<b>", 'say "hi"', None, 12):
+            self.assertTrue(hosted(awbw_username=bad), bad)
+
+    def test_names_are_unique_across_both_lists(self):
+        self.assertTrue(any("twice" in e for e in problems({"open": [MINE], "hosted": [dict(HOSTED, name="mine")]})))
+
+    def test_the_real_registry_is_valid(self):
+        import json
+        reg = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "bots.json")))
+        self.assertEqual(problems(reg), [])
+
+
 class Entries(unittest.TestCase):
     def test_a_release_asset_or_a_file_at_a_commit(self):
         self.assertEqual(errs(EX, MINE), [])
