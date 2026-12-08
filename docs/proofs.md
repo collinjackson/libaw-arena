@@ -71,7 +71,7 @@ public (even without fog, dived Subs and hidden Stealths are invisible to the ot
 neither owner can prove the rules were applied. A judge applies them instead: **AWBW itself**,
 playing the finals as invite-only AWBW games with its replays as the record. Each owner runs
 their bot against AWBW from their own machine (the arena would provide the runner that connects
-a module to an AWBW game, as FlakBot does), so no code is shared.
+a module to an AWBW game), so no code is shared.
 
 What the owners prove is that their bot played by itself: the actions their seat took are what
 the committed module picks from the views the judge sent it, with no other input ("no human
