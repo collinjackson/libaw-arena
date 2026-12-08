@@ -65,10 +65,12 @@ module and sha256 on any machine (a Mac and GitHub's Linux runners agree).
 ## Hosted bots
 
 A hosted bot runs on its owner's own server, and the arena calls it over the network at a normal
-pace. Its code never leaves the owner, so its games are fair but unverified: hosted bots get their
-own leaderboard (the README's API league). Nothing in this repo builds, downloads or plays them,
-and they never enter the open round-robin. **The API league isn't live yet:** entries can be
-listed and validated now, and the arena will start calling them when it opens.
+pace. Its code never leaves the owner. Nobody can check from outside that a hosted bot's moves
+come from the bot alone, so a hosted bot plays **unranked** games until it is
+[verified](#getting-verified): verification is the step into the official rotation and the
+rankings. Nothing in this repo builds, downloads or plays hosted bots, and they never enter the
+open round-robin. **The API league isn't live yet:** entries can be listed and validated now, and
+the arena will start sending them unranked games when it opens.
 
 **Start from the template.** [templates/bot](../templates/bot/README.md) is the same template as
 for an open bot: its `host/` server runs the module `build.sh` makes in the arena's own sandbox
@@ -131,7 +133,27 @@ The arena's own bot is entered the same way, on a public endpoint like anyone's:
 
 Changes to `hosted` are never merged automatically; a maintainer merges them.
 
-## Private bots
+## Getting verified
 
-Not yet. Private bots that prove their moves in a zkVM will have entries of their own and their
-own leaderboard (see the README's plan).
+**Status: a pilot.** A hosted bot is verified when the arena runs it itself, sealed, instead of
+calling the owner's server. The owner encrypts the bot to a key in the owner's own Google Cloud
+project, released only to a Confidential Space VM running one published loader image. The loader
+runs the bot with no network and no files, plays one game, and signs every decision, so anyone can
+check that the moves came from the committed bot and nothing else, while the operator can't read
+the bot. How it works, what you trust and the setup: [verified-bots.md](verified-bots.md).
+
+What verification gets a bot:
+
+- **The official rotation**: its games are scheduled in the arena's own rotation and shown on
+  Battle Lab, against the open bots and other verified bots.
+- **Ranked games**: only verified and open bots are ranked. Unverified hosted bots keep getting
+  unranked games, so an owner can try a bot before sealing it.
+- **A "Verified" badge** on Battle Lab next to the bot's name, linking to its commitment and its
+  games' signed transcripts.
+
+The arena's own Search AI goes through the same step first, so the process is tested on a real
+bot before anyone else needs it. Until the loader, `seal` and `verify` are published (see
+verified-bots.md), entries can't be verified yet.
+
+Proofs come later, as an optional extra: a zkVM proof of sampled turns, for disputes or for anyone
+who won't trust the cloud and chip vendors ([proofs.md](proofs.md)).

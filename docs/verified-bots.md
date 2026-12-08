@@ -14,14 +14,17 @@ that runs one published loader image and was told to run exactly that owner's bu
 runs the bot in a sandbox with no network and no files, plays one game, and signs a transcript of
 every decision that anyone can check afterward.
 
-This sits between the other two kinds of entry:
+This is the verification step for hosted bots ([submitting.md](submitting.md#getting-verified)):
 
 - **Open bots** ([bot-abi.md](bot-abi.md)) publish their WebAssembly module, and anyone can
-  replay their games.
-- **Private bots** ([proofs.md](proofs.md)) never leave their owner and prove every decision in a
-  zkVM. Nobody needs to be trusted, but proving is slow and neural bots aren't practical yet.
-- **Verified bots** run at native speed (CPU only for now), with the bot hidden from the operator.
-  The price is trusting Google, AMD and the loader, as described next.
+  replay their games. They are ranked.
+- **Hosted bots** run on their owners' servers. Nobody can check their moves came from the bot
+  alone, so they play unranked games.
+- **Verified bots** are hosted bots the arena runs itself, sealed, at native speed (CPU only for
+  now), with the bot hidden from the operator. They join the official rotation and the rankings,
+  with a badge on Battle Lab. The price is trusting Google, AMD and the loader, as described next.
+- **Proofs** ([proofs.md](proofs.md)) may come later as an optional extra: zkVM proofs of sampled
+  turns, where nobody needs to be trusted, but proving is slow and neural bots aren't practical yet.
 
 ## The trust model
 

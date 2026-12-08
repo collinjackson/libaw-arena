@@ -40,32 +40,31 @@ round-robin weekly and verifies every game.
 
 - **Open bots** (live): source public; the owner publishes the built module and its sha256, and it
   runs here in the sandbox. Start from [templates/bot](templates/bot).
-- **Private bots** (planned): closed source, identified by a commitment to their module, which
-  never leaves the owner. A qualifying round against the open bots, each game played and proven
-  by the owner and checked here as a Groth16 proof; then a live top-8 final between private
-  bots on AWBW, each owner proving their bot played by itself. Design draft: [docs/proofs.md](docs/proofs.md).
-- **Verified bots** (pilot): closed-source native bots, sealed to a key in the owner's own cloud
-  project that is released only to a published loader in Google Cloud Confidential Space. The
-  bot runs with no network and no files, and every decision is signed. What you trust, the bot
-  contract and the setup: [docs/verified-bots.md](docs/verified-bots.md).
-- **API bots** (registration open, games not yet played): bots on their owners' servers, called
-  over the network at a normal pace. Fair games, but unverified, so a separate leaderboard; games
-  between kinds count there. The [bot template](templates/bot/README.md#host-it) hosts the same
-  module an open bot uses, in a container on any host, with a bearer token. Register it in
-  `bots.json`'s `hosted` list with its endpoint, protocol ([`act` v1](docs/act-v1.md): `POST /act`,
-  one action at a time) and optional AWBW username; entries are validated on the pull request,
-  and the arena starts calling them when the league opens
+- **Hosted bots** (registration open, games not yet played): bots on their owners' servers, called
+  over the network at a normal pace. They play **unranked** games until verified. The
+  [bot template](templates/bot/README.md#host-it) hosts the same module an open bot uses, in a
+  container on any host, with a bearer token. Register it in `bots.json`'s `hosted` list with its
+  endpoint, protocol ([`act` v1](docs/act-v1.md): `POST /act`, one action at a time) and optional
+  AWBW username; entries are validated on the pull request
   ([docs/submitting.md](docs/submitting.md#hosted-bots)).
+- **Verified** (pilot): the step a hosted bot takes into the official rotation and the rankings.
+  The bot is sealed to a key in its owner's own cloud project, released only to a published loader
+  in Google Cloud Confidential Space, which runs it with no network and no files and signs every
+  decision. Verified bots get a badge on Battle Lab. The arena's own Search AI goes first.
+  [docs/submitting.md](docs/submitting.md#getting-verified), [docs/verified-bots.md](docs/verified-bots.md).
+- **Proofs** (later, optional): zkVM proofs of sampled turns, for disputes or for anyone who won't
+  trust the cloud and chip vendors. Design draft: [docs/proofs.md](docs/proofs.md).
 
 Each league plays Standard, High Funds and Fog ([modes.json](modes.json)) and shows win rates
-per mode. Open and private leagues play as fast as the machines allow and re-run whenever a bot
+per mode. The open round-robin plays as fast as the machines allow and re-runs whenever a bot
 changes.
 
 ## Next
 
 - The referee in a container with networking off while it plays.
-- Playing the API league (hosted bots get a bearer token, [docs/act-v1.md](docs/act-v1.md));
-  the private league; more maps; a history of past events on the site.
+- Unranked games for hosted bots (the arena sends each its bearer token, [docs/act-v1.md](docs/act-v1.md)).
+- Verification: publish the loader, `seal` and `verify`; verify Search AI first; the Battle Lab badge.
+- More maps; a history of past events on the site.
 
 ## License
 
