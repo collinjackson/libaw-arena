@@ -56,9 +56,12 @@ jobs:
           CHAIN=52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971
           NEXT=$(( $(curl -fsS "https://api.drand.sh/$CHAIN/public/latest" | jq .round) + 1 ))
           for i in $(seq 20); do
-            R=$(curl -fsS "https://api.drand.sh/$CHAIN/public/$NEXT" | jq -r .randomness) && break
+            # Before the round exists curl fails, but the pipe's status is jq's: check R itself.
+            R=$(curl -fsS "https://api.drand.sh/$CHAIN/public/$NEXT" | jq -r .randomness) || true
+            [[ "$R" =~ ^[0-9a-f]{64}$ ]] && break
             sleep 1
           done
+          [[ "$R" =~ ^[0-9a-f]{64}$ ]] || { echo "drand round $NEXT not out after 20 s"; exit 1; }
           echo "drand quicknet round $NEXT: $R"
           echo "arg=--beacon $NEXT:$R" >> "$GITHUB_OUTPUT"
       - name: Round-robin
