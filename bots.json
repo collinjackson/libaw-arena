@@ -1,5 +1,5 @@
 {
-  "about": "Open bots in the arena, each pinned to a commit. To enter or update a bot, open a pull request that adds or changes its entry; the round-robin re-runs when this file changes. See docs/submitting.md. Hosted bots (\"hosted\") run on their owners' servers and are called over the network at their endpoint (the API league, not live yet): never built, downloaded or played in this repo's round-robin, and no tokens or secrets here.",
+  "about": "The arena's bot registry, two lists. \"open\": open-source bots, each a WebAssembly module pinned to a commit and its sha256, built and played here in the sandbox; the round-robin re-runs when this list changes. \"hosted\": bots that run on their owners' servers and are called over the network at their endpoint with act v1 (docs/act-v1.md); registration is open, but they are never built, downloaded or played in this repo's round-robin (the API league isn't playing yet), and no tokens or secrets go here. To enter or update either kind, open a pull request that adds or changes one entry: see docs/submitting.md.",
   "open": [
     {
       "name": "random",
