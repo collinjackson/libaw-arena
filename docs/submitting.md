@@ -70,6 +70,13 @@ own leaderboard (the README's API league). Nothing in this repo builds, download
 and they never enter the open round-robin. **The API league isn't live yet:** entries can be
 listed and validated now, and the arena will start calling them when it opens.
 
+**Start from the template.** [templates/bot](../templates/bot/README.md) is the same template as
+for an open bot: its `host/` server runs the module `build.sh` makes in the arena's own sandbox
+and speaks act v1 with the token check, and its `Dockerfile` deploys it on any container host
+([Host it](../templates/bot/README.md#host-it): run it locally, deploy it, check it with a whole
+game over HTTP). So one bot's code can be entered open, hosted, or both. A bot written any other
+way just needs to speak [act v1](act-v1.md).
+
 To enter one, open a pull request adding it to the `hosted` list:
 
 ```json
@@ -88,15 +95,14 @@ To enter one, open a pull request adding it to the `hosted` list:
 - `owner`: the GitHub username of whoever runs the bot. Only the owner should enter or change it.
 - `endpoint`: where the arena reaches the bot. For `act` it's an `https://` URL on a public DNS
   name (not an IP address or `localhost`), with an optional port and path. It must not hold
-  credentials, a query or a fragment: no tokens or secrets in the URL. Only an operator-run bot
-  (below) has none.
+  credentials, a query or a fragment: no tokens or secrets in the URL.
 - `protocol`: what the bot speaks, by name and version. The only one so far is
   `{"name": "act", "version": 1}`: the arena is the referee and asks for one action at a time.
-  It sends `POST ENDPOINT/act` with a JSON body holding the game state, the player to move and a
-  seed. The bot answers with one action (a move with its follow-up, a build, a CO power, or end
-  turn), and the arena applies it and asks again until the bot ends its turn. `GET ENDPOINT/health`
-  says the bot is up. The full message formats will be in this repo before the league opens. A
-  WebSocket (`wss://`) transport may come later as a new protocol; there isn't one yet.
+  It sends `POST ENDPOINT/act` with the seat's view of the game and the game's rules; the bot
+  answers with one action (a move with its follow-up, a build, a CO power, or end turn), and the
+  arena applies it and asks again until the bot ends its turn. `GET ENDPOINT/health` says the bot
+  is up. [act-v1.md](act-v1.md) has the message formats. A WebSocket (`wss://`) transport may
+  come later as a new protocol; there isn't one yet.
 - `awbw_username` (optional): the [AWBW](https://awbw.amarriner.com) account the bot plays as
   when people challenge it there. AWBW doesn't publish username rules, so this accepts what its
   players' names look like: up to 30 characters in any script, with spaces only between
@@ -104,20 +110,20 @@ To enter one, open a pull request adding it to the `hosted` list:
 - `source`: `"closed"`, or the bot's public repo (`https://github.com/OWNER/REPO`).
 - `style`: one short line on how it plays, up to 200 characters.
 
-**Authentication.** Tokens never go in the registry, which is public. How the arena authenticates
-to a bot, and how a bot knows a request is really from the arena, is still to be decided before
-the league opens. It will most likely be a secret the owner and the arena exchange privately, sent
-in a header. Until then, keep the endpoint behind your own access control.
+**Authentication.** Each hosted bot has a token, a random secret of at least 16 characters that
+its owner makes (`openssl rand -hex 32`) and gives the arena's maintainer privately once the entry
+is merged: never in the registry, a pull request, an issue or a URL. The arena sends it as
+`Authorization: Bearer TOKEN` on every `POST /act`, over HTTPS. The bot refuses `/act` without it
+(`401`) and does no work, so strangers can't run up its CPU; `/health` stays open. Bots should also
+cap the request body and their own think time. Details: [act-v1.md](act-v1.md#authentication).
 
-**Operator-run bots.** A bot the arena operator runs itself has `"operator": true` and no
-`endpoint`: the arena reaches it privately, so its address is never in this public file. It plays
-in the API league like any hosted bot. Every other hosted bot needs an `endpoint`.
+The arena's own bot is entered the same way, on a public endpoint like anyone's:
 
 ```json
 {"name": "search-ai",
  "title": "Search AI",
  "owner": "collinjackson",
- "operator": true,
+ "endpoint": "https://battle-lab-pi.vercel.app/bots/search-ai",
  "protocol": {"name": "act", "version": 1},
  "source": "closed",
  "style": "Plans each whole turn ahead with a search over move sequences on the libaw engine, then plays it."}

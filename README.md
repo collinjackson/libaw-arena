@@ -50,9 +50,11 @@ round-robin weekly and verifies every game.
   contract and the setup: [docs/verified-bots.md](docs/verified-bots.md).
 - **API bots** (registration open, games not yet played): bots on their owners' servers, called
   over the network at a normal pace. Fair games, but unverified, so a separate leaderboard; games
-  between kinds count there. Register one now in `bots.json`'s `hosted` list with its endpoint,
-  protocol (`act` v1: `POST /act`, one action at a time) and optional AWBW username; entries are
-  validated on the pull request, and the arena starts calling them when the league opens
+  between kinds count there. The [bot template](templates/bot/README.md#host-it) hosts the same
+  module an open bot uses, in a container on any host, with a bearer token. Register it in
+  `bots.json`'s `hosted` list with its endpoint, protocol ([`act` v1](docs/act-v1.md): `POST /act`,
+  one action at a time) and optional AWBW username; entries are validated on the pull request,
+  and the arena starts calling them when the league opens
   ([docs/submitting.md](docs/submitting.md#hosted-bots)).
 
 Each league plays Standard, High Funds and Fog ([modes.json](modes.json)) and shows win rates
@@ -62,7 +64,7 @@ changes.
 ## Next
 
 - The referee in a container with networking off while it plays.
-- Playing the API league (how the arena authenticates to hosted bots is still to be decided);
+- Playing the API league (hosted bots get a bearer token, [docs/act-v1.md](docs/act-v1.md));
   the private league; more maps; a history of past events on the site.
 
 ## License

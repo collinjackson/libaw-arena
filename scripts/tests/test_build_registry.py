@@ -28,15 +28,13 @@ class Hosted(unittest.TestCase):
         self.assertEqual(hosted(source="https://github.com/Alice/house", awbw_username="House Bot"), [])
         self.assertEqual(hosted(endpoint="https://bots.example.co.uk:8443"), [])
 
-    def test_an_operator_run_bot_has_no_endpoint(self):
-        op = {k: v for k, v in HOSTED.items() if k != "endpoint"}
-        self.assertEqual(problems({"open": [], "hosted": [dict(op, operator=True)]}), [])
-        self.assertTrue(problems({"open": [], "hosted": [op]}))   # anyone else needs one
-        self.assertTrue(problems({"open": [], "hosted": [dict(op, operator=False)]}))
-        self.assertTrue(hosted(operator=True))   # and never shows one
-        for bad in ("yes", 1, None):
-            self.assertTrue(problems({"open": [], "hosted": [dict(op, operator=bad)]}), bad)
-        self.assertEqual(hosted(operator=False), [])
+    def test_every_hosted_bot_has_an_endpoint(self):
+        b = {k: v for k, v in HOSTED.items() if k != "endpoint"}
+        self.assertTrue(problems({"open": [], "hosted": [b]}))
+        self.assertTrue(hosted(operator=True))   # no private, endpoint-less kind
+
+    def test_search_ai_is_an_ordinary_hosted_bot(self):
+        self.assertEqual(hosted(name="search-ai", endpoint="https://battle-lab-pi.vercel.app/bots/search-ai"), [])
 
     def test_every_field_but_the_awbw_username_is_needed(self):
         for k in sorted(set(HOSTED)):

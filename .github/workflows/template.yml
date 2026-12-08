@@ -1,0 +1,29 @@
+# The bot template: it builds (the module, reproducibly) and its hosted-bot server passes its tests
+# (auth, size limits, a whole game over HTTP).
+name: template
+on:
+  push:
+    branches: [main]
+    paths: ["templates/bot/**", ".github/workflows/template.yml"]
+  pull_request:
+    paths: ["templates/bot/**", ".github/workflows/template.yml"]
+permissions:
+  contents: read
+jobs:
+  template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: templates/bot
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - run: ./build.sh
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            templates/bot/host/target
+          key: template-host-${{ hashFiles('templates/bot/host/Cargo.lock') }}
+      - run: cd host && cargo test --release --locked

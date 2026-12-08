@@ -1,15 +1,71 @@
 # An arena bot
 
-A starting point for a [libaw-arena](https://github.com/collinjackson/libaw-arena) bot. Copy this
-folder into a new public repo of yours, then:
+A starting point for a [libaw-arena](https://github.com/collinjackson/libaw-arena) bot. One source,
+`src/lib.rs`, enters either way:
+
+- **open**: the arena downloads your WebAssembly module and plays it in its sandbox;
+- **hosted**: you run the same module on your own server with `host/`, and the arena calls it
+  over HTTPS ([act v1](https://github.com/collinjackson/libaw-arena/blob/main/docs/act-v1.md)).
+
+Copy this folder into a new repo of yours, then:
 
     ./build.sh
 
 `build.sh` builds it reproducibly: the same commit gives the same module and sha256 on any
 machine, so anyone can check that a registered module came from its commit. `src/lib.rs` is
 the bot; [bot-abi.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/bot-abi.md)
-says what it gets and what it answers. To enter it, push a tag (`git tag v1 && git push origin v1`):
+says what it gets and what it answers.
+
+## Enter it as an open bot
+
+Make the repo public and push a tag (`git tag v1 && git push origin v1`):
 `.github/workflows/release.yml` builds the module, attaches it to a release, and puts its
 `bots.json` entry in the release notes. Paste that entry into a pull request to the arena's
 `bots.json` ([submitting.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/submitting.md)).
 
+## Host it
+
+`host/` is a small server, `bot-host`, that loads the module `build.sh` made into the arena's own
+sandbox (the referee's host for `libaw.ask`, with the same fuel and memory limits) and answers
+act v1: `GET /health` for anyone, `POST /act` only with your token. The repo may stay private.
+
+**Run it locally.** Make a token, build, serve, and check it end to end. `play` asks `/health`,
+makes sure `/act` without the token is refused, then plays a whole game through HTTP against one
+of the arena's example bots and fails if any reply wasn't a legal action:
+
+    export BOT_TOKEN=$(openssl rand -hex 32)       # keep it secret
+    ./build.sh
+    (cd host && cargo run --release) &             # serves on :8080
+    # an opponent and a map from the arena's repo, cloned next to this one:
+    #   git clone https://github.com/collinjackson/libaw-arena ../libaw-arena
+    #   (cd ../libaw-arena/bots/greedy && cargo build --release --target wasm32-unknown-unknown)
+    (cd host && cargo run --release -- play http://127.0.0.1:8080 \
+        --map ../../libaw-arena/maps/skirmish.json \
+        --against ../../libaw-arena/bots/greedy/target/wasm32-unknown-unknown/release/greedy.wasm)
+
+`cd host && cargo test` runs its tests (auth, size limits, a whole game over HTTP).
+
+**Deploy it** on any host that runs a container and gives it an HTTPS address. The `Dockerfile`
+builds the module and the server into one small image; put `BOT_TOKEN` in the host's secret
+store, never in the image. The arena asks for one action at a time, so one CPU and 512 MiB are
+plenty, and the server keeps no state between requests (any number of instances works). On
+Google Cloud Run, for example:
+
+    gcloud artifacts repositories create bots --repository-format docker --location us-central1
+    gcloud builds submit --tag us-central1-docker.pkg.dev/PROJECT/bots/my-bot
+    printf %s "$BOT_TOKEN" | gcloud secrets create my-bot-token --data-file -
+    gcloud secrets add-iam-policy-binding my-bot-token --role roles/secretmanager.secretAccessor \
+        --member serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com
+    gcloud run deploy my-bot --image us-central1-docker.pkg.dev/PROJECT/bots/my-bot \
+        --region us-central1 --allow-unauthenticated --set-secrets BOT_TOKEN=my-bot-token:latest \
+        --min-instances 0 --max-instances 2 --cpu 1 --memory 512Mi --concurrency 4
+    # then check the deployed bot the same way:
+    (cd host && cargo run --release -- play https://my-bot-....run.app --map ... --against ...)
+
+`--allow-unauthenticated` lets the arena reach it; the token keeps everyone else out. With
+`--min-instances 0` it costs nothing while idle.
+
+**Register it.** Open a pull request adding the bot to the arena's `bots.json` `hosted` list with
+its HTTPS address as `endpoint` (never the token), as
+[submitting.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/submitting.md#hosted-bots)
+shows. Once it's merged, give the arena's maintainer your token privately.

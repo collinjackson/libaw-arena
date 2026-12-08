@@ -45,7 +45,7 @@
       "name": "search-ai",
       "title": "Search AI",
       "owner": "collinjackson",
-      "operator": true,
+      "endpoint": "https://battle-lab-pi.vercel.app/bots/search-ai",
       "protocol": {
         "name": "act",
         "version": 1

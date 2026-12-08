@@ -1,0 +1,18 @@
+[package]
+name = "bot-host"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Hosts the bot's own .wasm as a hosted bot: libaw-arena's act v1 over HTTP, behind a bearer token."
+
+[dependencies]
+# The arena's own referee host (the sandbox that gives the module `libaw.ask`) and libaw, pinned
+# to a commit so the server behaves as the arena's referee does.
+libaw-arena = { git = "https://github.com/collinjackson/libaw-arena", rev = "a863a92e0de4c90a0d39ba912cc0b4780df42e4d" }
+libaw = { git = "https://github.com/collinjackson/libaw" }
+serde_json = "1"
+tiny_http = "0.12"
+ureq = { version = "2", features = ["json"] }
+
+[profile.release]
+opt-level = 3
