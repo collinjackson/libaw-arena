@@ -67,7 +67,7 @@ module and sha256 on any machine (a Mac and GitHub's Linux runners agree).
 A hosted bot runs on its owner's own server, and the arena calls it over the network at a normal
 pace. Its code never leaves the owner. Nobody can check from outside that a hosted bot's moves
 come from the bot alone, so a hosted bot plays **unranked** games until it is
-[verified](#getting-verified): verification is the step into the official rotation and the
+[sealed](#getting-sealed): sealing is the step into the official rotation and the
 rankings. Nothing in this repo builds, downloads or plays hosted bots, and they never enter the
 open round-robin. **The API league isn't live yet:** entries can be listed and validated now, and
 the arena will start sending them unranked games when it opens.
@@ -133,27 +133,28 @@ The arena's own bot is entered the same way, on a public endpoint like anyone's:
 
 Changes to `hosted` are never merged automatically; a maintainer merges them.
 
-## Getting verified
+## Getting sealed
 
-**Status: a pilot.** A hosted bot is verified when the arena runs it itself, sealed, instead of
+**Status: a pilot.** A hosted bot is sealed when the arena runs it itself instead of
 calling the owner's server. The owner encrypts the bot to a key in the owner's own Google Cloud
 project, released only to a Confidential Space VM running one published loader image. The loader
 runs the bot with no network and no files, plays one game, and signs every decision, so anyone can
 check that the moves came from the committed bot and nothing else, while the operator can't read
-the bot. How it works, what you trust and the setup: [verified-bots.md](verified-bots.md).
+the bot. How it works, what you trust and the setup: [sealed-bots.md](sealed-bots.md). The tools
+and a README for owners: [sealed/](../sealed/README.md).
 
-What verification gets a bot:
+What sealing gets a bot:
 
 - **The official rotation**: its games are scheduled in the arena's own rotation and shown on
-  Battle Lab, against the open bots and other verified bots.
-- **Ranked games**: only verified and open bots are ranked. Unverified hosted bots keep getting
+  Battle Lab, against the open bots and other sealed bots.
+- **Ranked games**: only sealed and open bots are ranked. Other hosted bots keep getting
   unranked games, so an owner can try a bot before sealing it.
-- **A "Verified" badge** on Battle Lab next to the bot's name, linking to its commitment and its
+- **A "Sealed" badge** on Battle Lab next to the bot's name, linking to its commitment and its
   games' signed transcripts.
 
 The arena's own Search AI goes through the same step first, so the process is tested on a real
-bot before anyone else needs it. Until the loader, `seal` and `verify` are published (see
-verified-bots.md), entries can't be verified yet.
+bot before anyone else needs it. The loader, `seal` and `verify` are published, but the arena
+doesn't schedule sealed games yet, so other entries can't be sealed yet.
 
 Proofs come later, as an optional extra: a zkVM proof of sampled turns, for disputes or for anyone
 who won't trust the cloud and chip vendors ([proofs.md](proofs.md)).

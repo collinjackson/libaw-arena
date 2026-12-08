@@ -1,0 +1,265 @@
+//go:build linux
+
+// The bot's sandbox. The loader holds the attestation token, the launcher socket and the network;
+// the bot gets none of them. It runs:
+//
+//   - as its own unprivileged user (65534), with no capabilities and no_new_privs;
+//   - chrooted to /sandbox, a read-only copy of the image's runtime base (the C runtime the bot
+//     links against) with no /proc, no /run/container_launcher (so no token file and no launcher
+//     socket), no /dev and nothing writable;
+//   - in fresh user, network (loopback only, down), PID, IPC, UTS and mount namespaces when the
+//     container allows them ("namespaces+seccomp"), else without ("seccomp");
+//   - always under a seccomp filter that refuses socket(), socketpair(), connect(), bind() and the
+//     rest of the network calls, io_uring, ptrace and process_vm_*, mount, chroot, unshare/setns
+//     and namespace flags to clone, bpf, perf_event_open, keyctl, module loading and the like. So
+//     even with the container's network namespace it cannot open a connection, to the metadata
+//     server or anywhere else;
+//   - with stdin and stdout pipes to the loader as its only channel (stderr goes to /dev/null),
+//     and the bundle's env file as its whole environment.
+//
+// Start-up is two stages: the loader re-executes itself (/sandbox/loader, the same public binary)
+// as the sandbox's first process, which locks down and then execveat()s the bot from the inherited
+// memfd. The bot binary never touches a disk.
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"os/exec"
+	"runtime"
+	"strings"
+	"syscall"
+	"time"
+	"unsafe"
+)
+
+const (
+	sandboxArg  = "__sandbox"
+	sandboxRoot = "/sandbox"
+	botID       = 65534
+)
+
+// sandboxStderr is the sandbox's stderr: nil (/dev/null), except in selftest.
+var sandboxStderr io.Writer
+
+type sandboxed struct {
+	cmd  *exec.Cmd
+	in   io.WriteCloser
+	out  <-chan []byte
+	mode string
+}
+
+// ask sends one request line and waits for one reply line.
+func (s *sandboxed) ask(line []byte, ttl time.Duration) ([]byte, error) {
+	if _, err := s.in.Write(append(line, '\n')); err != nil {
+		return nil, err
+	}
+	select {
+	case r, ok := <-s.out:
+		if !ok {
+			return nil, errors.New("bot exited")
+		}
+		return r, nil
+	case <-time.After(ttl):
+		return nil, fmt.Errorf("no reply in %v", ttl)
+	}
+}
+
+func (s *sandboxed) kill() {
+	if s.cmd.Process != nil {
+		s.cmd.Process.Kill()
+	}
+}
+
+// startSandboxed runs bin as `bot stdio` in the sandbox: with namespaces if the container allows
+// them, else with the filter alone.
+func startSandboxed(bin []byte, env []string) (*sandboxed, error) {
+	f, err := memfd(bin)
+	if err != nil {
+		return nil, fmt.Errorf("memfd: %w", err)
+	}
+	defer f.Close()
+	sb, err := spawn(f, env, true)
+	if err == nil {
+		return sb, nil
+	}
+	step("sandbox: namespaces refused (%v); falling back to user+chroot+seccomp", err)
+	return spawn(f, env, false)
+}
+
+func spawn(f *os.File, env []string, ns bool) (*sandboxed, error) {
+	cmd := exec.Command("/loader", sandboxArg) // resolved inside the chroot: /sandbox/loader
+	cmd.Env = env
+	cmd.Dir = "/"
+	cmd.ExtraFiles = []*os.File{f} // fd 3 in the sandbox
+	cmd.Stderr = sandboxStderr     // /dev/null, except in selftest
+	in, err := cmd.StdinPipe()
+	if err != nil {
+		return nil, err
+	}
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, err
+	}
+	attr := &syscall.SysProcAttr{Chroot: sandboxRoot, Setsid: true, Pdeathsig: syscall.SIGKILL}
+	mode := "seccomp"
+	if ns {
+		mode = "namespaces+seccomp"
+		attr.Cloneflags = syscall.CLONE_NEWUSER | syscall.CLONE_NEWNET | syscall.CLONE_NEWPID |
+			syscall.CLONE_NEWIPC | syscall.CLONE_NEWUTS | syscall.CLONE_NEWNS
+		attr.UidMappings = []syscall.SysProcIDMap{{ContainerID: botID, HostID: botID, Size: 1}}
+		attr.GidMappings = []syscall.SysProcIDMap{{ContainerID: botID, HostID: botID, Size: 1}}
+		attr.Credential = &syscall.Credential{Uid: botID, Gid: botID, NoSetGroups: true}
+	} else {
+		attr.Credential = &syscall.Credential{Uid: botID, Gid: botID, Groups: []uint32{}}
+	}
+	cmd.SysProcAttr = attr
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	sb := &sandboxed{cmd: cmd, in: in, out: botLines(out), mode: mode}
+	go func() {
+		err := cmd.Wait()
+		step("sandbox: bot exited: %v", err)
+	}()
+	return sb, nil
+}
+
+func memfd(bin []byte) (*os.File, error) {
+	name := []byte("bot\x00")
+	fd, _, e := syscall.Syscall(319 /* SYS_memfd_create, x86_64 */, uintptr(unsafe.Pointer(&name[0])), 1 /* MFD_CLOEXEC */, 0)
+	if e != 0 {
+		return nil, e
+	}
+	f := os.NewFile(fd, "bot")
+	if _, err := f.Write(bin); err != nil {
+		f.Close()
+		return nil, err
+	}
+	return f, nil
+}
+
+// sandboxChild is the sandbox's first stage: already chrooted and unprivileged (the kernel did that
+// between fork and exec), it checks where it is, sets no_new_privs, installs the filter and
+// replaces itself with the bot from fd 3. Any failure exits; the bot never runs unconfined.
+func sandboxChild() {
+	fail := func(f string, a ...any) {
+		fmt.Fprintf(os.Stderr, "sandbox: "+f+"\n", a...)
+		os.Exit(111)
+	}
+	if os.Getuid() == 0 || os.Geteuid() == 0 {
+		fail("still root")
+	}
+	for _, p := range []string{"/run/container_launcher", "/proc/self", "/sandbox"} {
+		if _, err := os.Stat(p); err == nil {
+			fail("%s is visible: not in the sandbox root", p)
+		}
+	}
+	runtime.LockOSThread() // no_new_privs and the filter are per thread; exec from this one
+	if _, _, e := syscall.RawSyscall(syscall.SYS_FCNTL, 3, syscall.F_SETFD, syscall.FD_CLOEXEC); e != 0 {
+		fail("fd 3: %v", e)
+	}
+	var rl = syscall.Rlimit{Cur: 0, Max: 0}
+	syscall.Setrlimit(syscall.RLIMIT_CORE, &rl)
+	if _, _, e := syscall.RawSyscall6(syscall.SYS_PRCTL, 38 /* PR_SET_NO_NEW_PRIVS */, 1, 0, 0, 0, 0); e != 0 {
+		fail("no_new_privs: %v", e)
+	}
+	prog := filter()
+	fprog := struct {
+		n uint16
+		f *syscall.SockFilter
+	}{uint16(len(prog)), &prog[0]}
+	if _, _, e := syscall.RawSyscall6(syscall.SYS_PRCTL, 22 /* PR_SET_SECCOMP */, 2 /* SECCOMP_MODE_FILTER */, uintptr(unsafe.Pointer(&fprog)), 0, 0, 0); e != 0 {
+		fail("seccomp: %v", e)
+	}
+	argv := []string{"bot", "stdio"}
+	argvp, _ := syscall.SlicePtrFromStrings(argv)
+	envp, _ := syscall.SlicePtrFromStrings(os.Environ())
+	empty := []byte{0}
+	_, _, e := syscall.RawSyscall6(322 /* SYS_execveat */, 3, uintptr(unsafe.Pointer(&empty[0])),
+		uintptr(unsafe.Pointer(&argvp[0])), uintptr(unsafe.Pointer(&envp[0])), 0x1000 /* AT_EMPTY_PATH */, 0)
+	fail("execveat: %v", e)
+}
+
+// Seccomp (x86_64). Default allow, with the calls below refused (EPERM): no new sockets of any
+// family, so no network at all, and none of the usual ways out of a sandbox.
+var denied = []uint32{
+	41, 42, 43, 49, 50, 53, 288, // socket connect accept bind listen socketpair accept4
+	101, 310, 311, // ptrace process_vm_readv process_vm_writev
+	165, 166, 155, 161, 272, 308, // mount umount2 pivot_root chroot unshare setns
+	425, 426, 427, // io_uring_*
+	321, 298, 250, 248, 249, 323, // bpf perf_event_open keyctl add_key request_key userfaultfd
+	246, 320, 175, 313, 176, // kexec_load kexec_file_load init_module finit_module delete_module
+	303, 304, 133, 259, 300, // name_to_handle_at open_by_handle_at mknod mknodat fanotify_init
+	172, 173, 167, 168, 169, 163, // iopl ioperm swapon swapoff reboot acct
+	428, 429, 430, 431, 432, 433, 442, 438, // open_tree move_mount fs* mount_setattr pidfd_getfd
+}
+
+func filter() []syscall.SockFilter {
+	const (
+		ld     = 0x20 // BPF_LD|BPF_W|BPF_ABS
+		jeq    = 0x15 // BPF_JMP|BPF_JEQ|BPF_K
+		jge    = 0x35 // BPF_JMP|BPF_JGE|BPF_K
+		jset   = 0x45 // BPF_JMP|BPF_JSET|BPF_K
+		ret    = 0x06 // BPF_RET|BPF_K
+		allow  = 0x7fff0000
+		kill   = 0x80000000      // SECCOMP_RET_KILL_PROCESS
+		eperm  = 0x00050000 | 1  // SECCOMP_RET_ERRNO|EPERM
+		enosy  = 0x00050000 | 38 // SECCOMP_RET_ERRNO|ENOSYS
+		nsMask = 0x7E020000      // CLONE_NEWNS|NEWCGROUP|NEWUTS|NEWIPC|NEWUSER|NEWPID|NEWNET
+	)
+	p := []syscall.SockFilter{
+		{Code: ld, K: 4},                         // arch
+		{Code: jeq, Jt: 1, Jf: 0, K: 0xc000003e}, // AUDIT_ARCH_X86_64
+		{Code: ret, K: kill},
+		{Code: ld, K: 0},                         // nr
+		{Code: jge, Jt: 0, Jf: 1, K: 0x40000000}, // x32 ABI
+		{Code: ret, K: eperm},
+		{Code: jeq, Jt: 0, Jf: 1, K: 435}, // clone3: ENOSYS, so libc falls back to clone (checked below)
+		{Code: ret, K: enosy},
+	}
+	for _, nr := range denied {
+		p = append(p, syscall.SockFilter{Code: jeq, Jt: 0, Jf: 1, K: nr}, syscall.SockFilter{Code: ret, K: eperm})
+	}
+	return append(p,
+		syscall.SockFilter{Code: jeq, Jt: 0, Jf: 3, K: 56}, // clone with any namespace flag
+		syscall.SockFilter{Code: ld, K: 16},                // args[0], low 32 bits
+		syscall.SockFilter{Code: jset, Jt: 0, Jf: 1, K: nsMask},
+		syscall.SockFilter{Code: ret, K: eperm},
+		syscall.SockFilter{Code: ret, K: allow},
+	)
+}
+
+// selftest (`loader selftest BOT`, no Confidential Space): run BOT in the sandbox and relay
+// stdin lines to it and its replies to stdout, for a local check of the sandbox in Docker.
+func selftest() {
+	probeContainer()
+	if len(os.Args) < 3 {
+		log.Fatal("usage: loader selftest BOT")
+	}
+	bin, err := os.ReadFile(os.Args[2])
+	if err != nil {
+		log.Fatal(err)
+	}
+	sandboxStderr = os.Stderr
+	sb, err := startSandboxed(bin, []string{"SELFTEST=1"})
+	if err != nil {
+		log.Fatal(err)
+	}
+	step("selftest: bot in the sandbox (%s)", sb.mode)
+	b, _ := io.ReadAll(os.Stdin)
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.TrimSpace(l) == "" {
+			continue
+		}
+		r, err := sb.ask([]byte(l), 60*time.Second)
+		if err != nil {
+			log.Fatalf("selftest: %v", err)
+		}
+		fmt.Println(string(r))
+	}
+	sb.kill()
+}

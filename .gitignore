@@ -5,3 +5,4 @@ bots/out/
 bots/work/
 bots/cache/
 __pycache__/
+sealed/out/
