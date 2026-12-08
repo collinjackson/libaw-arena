@@ -34,10 +34,10 @@
     },
     {
       "name": "awbw-sim-greedy",
-      "repo": "https://github.com/hevol-awbw/awbw-sim-greedy",
-      "commit": "ff107cf4da17761de4c1957bb323d715fb560db8",
-      "wasm": "https://github.com/hevol-awbw/awbw-sim-greedy/releases/download/v1/awbw-sim-greedy.wasm",
-      "sha256": "3e3df3a1e8c1bfa93ffff35937d2f5d57eb82bfa792da58026f4dd9479ead0fb"
+      "repo": "https://github.com/collinjackson/awbw-sim-greedy",
+      "commit": "c0cee5e1da024dc4442e46a0a0e984fa336302bd",
+      "wasm": "https://github.com/collinjackson/awbw-sim-greedy/releases/download/v2-teams/awbw-sim-greedy.wasm",
+      "sha256": "7838801edeb69696ad46856a8aaf91777e85f5a51c4fd2e69259c2b86c2a1ef4"
     }
   ],
   "hosted": [
