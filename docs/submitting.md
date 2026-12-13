@@ -190,7 +190,7 @@ What verification gets a bot:
 The arena's own Search AI goes through the same step first, so the process is tested on a real
 bot before anyone else needs it: it was sealed and played a verified game on 2026-12-08, and
 that game's signed transcript is in [sealed/transcripts](../sealed/transcripts), checked by CI, and
-it plays verified in [Season 0 (pilot)](seasons.md#season-0-pilot). Outside authors can seal a bot
+it plays verified in the [Arena rated pilot](seasons.md#arena-ratings-pilot). Outside authors can seal a bot
 with the published tools; the next season is the first one open to them.
 
 ### In the registry

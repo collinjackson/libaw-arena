@@ -1,4 +1,9 @@
-# Rated seasons
+# Arena ratings: rated seasons
+
+Each rated event is named for the Arena and its date ("Arena ratings, January 2027"), never a bare
+number: Battleground, the AWBW stream event Battle Lab follows, numbers its own seasons. The first
+is the **Arena rated pilot**. Internally a season is a folder with a short id (`seasons/0` is the
+pilot).
 
 A season is a fixed set of rated games, scheduled and published before any of them is played, with
 the same machine and the same time per move for every seat. Its rating means **strength on the
@@ -20,12 +25,12 @@ per game, every void with its reason). `season.py verify seasons/N` fetches ever
 signed transcript, checks it against the sha256 in `results.json` and runs
 [`sealed/verify`](../sealed/verify) on it with the attestation keys saved with the game.
 
-Battle Lab's Arena page shows the current season's standings (the **Season** tab), with a replay
+Battle Lab's Arena page shows the current standings (the **Ratings** tab), with a replay
 and the signed transcripts of each game.
 
-## Season 0 (pilot)
+## Arena ratings (pilot)
 
-[`seasons/0`](../seasons/0). The first season, a pilot entered by the arena's own bots and the open
+[`seasons/0`](../seasons/0) (its internal id is `0`). The first rated event, a pilot entered by the arena's own bots and the open
 bots in [bots.json](../bots.json): Search AI (verified: sealed, sandboxed, signed transcripts),
 Greedy (awbw-sim-greedy), and the example bots Baseline, Hinted, Example Greedy, Example Bot and
 Random.
@@ -64,6 +69,31 @@ Random.
 - **Referee:** the arena's runner, on libaw's engine. Games are played one after another, two
   sealed games at a time at most; nobody watches them live.
 
+## Published files and formats
+
+These formats are stable for the pilot; a change gets a new version string and a note here.
+
+- **`results.json`**: `{"season", "updated", "scheduled", "games": [...]}`, one entry per attempt.
+  Each game: `i` (its index in `schedule.json`), `attempt` (1, or 2 when rescheduled), `game` (the
+  referee's game id; the loader's `GAME_ID` is `exhibit-<game>`), `map`, `pair`, `leg`, `seed`,
+  `think_ms`, `seats` (`"1"`, `"2"`: `bot`, `co`, `kind` (`open` or `verified`), an open bot's
+  module `sha256`, a sealed seat's `machine`), `status` (`played`, `forfeit` or `void`), `winner`
+  (`"1"`, `"2"` or null for a draw), `forfeited`, `reason` (a void's), `end`, `days`, `strikes`,
+  `ranked`, `replay` and `game_record` (URLs), and for each sealed seat `transcripts.SEAT`:
+  `url`, `jwks` (Google's keys saved at the time), `sha256` (of the transcript's bytes),
+  `decisions`, `end`, `verify`, `loader`, `commitment`, `cpu`, `cores`.
+- **Transcripts** are the loader's own format, unchanged: `awbw-cs-transcript-v1`
+  ([sealed/transcript](../sealed/transcript/transcript.go)). Each entry signs the decision's index,
+  the sha256 of the observation (the referee's raw request body, byte for byte) and the exact reply.
+- **Observations** are the referee's request bodies to the seat (the eval contract's act request:
+  the seat's view as an AWBW-format turn in `state`, plus `bot`, `powers`, `dives`, `turn_ms`,
+  `lab_units`, `think_ms`, `banned` and `game`). The pilot doesn't publish them, and their exact
+  byte form isn't specified yet: that is the canonical observation format the public rerun needs
+  (finding 6).
+- **Game records** (`game_record`, also what `replay` plays): a libaw game storyboard,
+  `{"format": "libaw-game", "turns": [each turn's last board], "meta": {game, map, season, i,
+  players, day, over}}`, served gzipped. Each board carries the turn's starting state and its steps.
+
 ## When a game dies
 
 A game can die from the operator's side (a VM, the network, the referee) or from the bot's. The
@@ -85,9 +115,9 @@ reached. That needs bots that play the same moves again from the same inputs, an
 resumes a game; neither exists yet, so for now a dead game is rescheduled once from the start, with
 the same seed, map, seats and COs. A game that dies twice stays void, and says why.
 
-## Pilot season caveats
+## Pilot caveats
 
-Season 0 is a pilot. These are still open, and each is worth knowing before reading much into its
+The Arena rated pilot is a pilot. These are still open, and each is worth knowing before reading much into its
 ratings:
 
 - **Only our own bots and the open example bots entered.** Search AI is the only verified bot, and

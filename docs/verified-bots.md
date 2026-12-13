@@ -1,6 +1,6 @@
 # Verified bots (pilot)
 
-**Status: a pilot.** The first rated season, [Season 0 (pilot)](seasons.md#season-0-pilot), runs
+**Status: a pilot.** The first rated event, [Arena ratings (pilot)](seasons.md#arena-ratings-pilot), runs
 verified seats this way. The loader, the `seal` and `verify` tools,
 `owner-setup.sh` and the reproducible build recipe are in [sealed/](../sealed/), with a
 [README for authors](../sealed/README.md). The current loader digest is:
@@ -522,8 +522,8 @@ Changing one byte of one action makes it fail.
 
 ## Not built yet
 
-The pilot fixed the audit's critical and high findings except finding 6. These remain; Season 0
-runs with them as [pilot season caveats](seasons.md#pilot-season-caveats):
+The pilot fixed the audit's critical and high findings except finding 6. These remain; the rated pilot
+runs with them as [pilot caveats](seasons.md#pilot-caveats):
 
 - **Canonical observations and the public rerun** (finding 6). The transcript already commits to
   each observation's hash. What's missing is a canonical observation format and a public tool

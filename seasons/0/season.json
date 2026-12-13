@@ -1,8 +1,8 @@
 {
  "season": "0",
- "title": "Season 0 (pilot)",
+ "title": "Arena ratings (pilot)",
  "status": "pilot",
- "about": "The first rated season: a pilot, entered so far only by the arena's own bots and the open bots in bots.json. Rules: docs/seasons.md. The caveats that still apply are listed there under \"Pilot season caveats\".",
+ "about": "The Arena rated pilot: the first rated event, internal id 0 (public names are the Arena and a date, never a bare number), entered so far only by the arena's own bots and the open bots in bots.json. Rules: docs/seasons.md. The caveats that still apply are listed there under \"Pilot season caveats\".",
  "entrants": [
   {"name": "search-ai", "title": "Search AI", "kind": "verified", "registry": "hosted"},
   {"name": "awbw-sim-greedy", "title": "Greedy", "kind": "open", "registry": "open"},
