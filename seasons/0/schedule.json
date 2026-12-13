@@ -8,12 +8,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Max"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 17067751372280105178
   },
   {
    "i": 1,
@@ -22,12 +25,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Max"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 14990913902272039306
   },
   {
    "i": 2,
@@ -36,12 +42,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Hawke"
     }
-   }
+   },
+   "seed": 13175507295681227780
   },
   {
    "i": 3,
@@ -50,12 +59,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Hawke"
     }
-   }
+   },
+   "seed": 18007771598357632795
   },
   {
    "i": 4,
@@ -64,12 +76,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Jess"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Jugger"
     }
-   }
+   },
+   "seed": 6628468268037644419
   },
   {
    "i": 5,
@@ -78,12 +93,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Jess"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Jugger"
     }
-   }
+   },
+   "seed": 2836855830429357081
   },
   {
    "i": 6,
@@ -92,12 +110,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Lash"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 4040316329702355417
   },
   {
    "i": 7,
@@ -106,12 +127,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Lash"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 3977996918500474500
   },
   {
    "i": 8,
@@ -120,12 +144,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Grit"
     }
-   }
+   },
+   "seed": 5392867602415509771
   },
   {
    "i": 9,
@@ -134,12 +161,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Grit"
     }
-   }
+   },
+   "seed": 14921604546295947305
   },
   {
    "i": 10,
@@ -148,12 +178,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Kindle"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 2102590992098283351
   },
   {
    "i": 11,
@@ -162,12 +195,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Kindle"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 2506436413700030376
   },
   {
    "i": 12,
@@ -176,12 +212,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 10946848594418471621
   },
   {
    "i": 13,
@@ -190,12 +229,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 11189445540893654122
   },
   {
    "i": 14,
@@ -204,12 +246,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 2448622790292863603
   },
   {
    "i": 15,
@@ -218,12 +263,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 16198552696274218194
   },
   {
    "i": 16,
@@ -232,12 +280,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Jake"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Drake"
     }
-   }
+   },
+   "seed": 642779910797382397
   },
   {
    "i": 17,
@@ -246,12 +297,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Jake"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Drake"
     }
-   }
+   },
+   "seed": 1500469089415228083
   },
   {
    "i": 18,
@@ -260,12 +314,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Hachi"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 69294753240495726
   },
   {
    "i": 19,
@@ -274,12 +331,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Hachi"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 1118860417704100546
   },
   {
    "i": 20,
@@ -288,12 +348,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sonja"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Lash"
     }
-   }
+   },
+   "seed": 4120709771484236787
   },
   {
    "i": 21,
@@ -302,12 +365,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sonja"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Lash"
     }
-   }
+   },
+   "seed": 7960242827611784982
   },
   {
    "i": 22,
@@ -316,12 +382,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sonja"
     }
-   }
+   },
+   "seed": 13761006984969888806
   },
   {
    "i": 23,
@@ -330,12 +399,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sonja"
     }
-   }
+   },
+   "seed": 6504046792450894482
   },
   {
    "i": 24,
@@ -344,12 +416,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Grimm"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Grimm"
     }
-   }
+   },
+   "seed": 13633004735553537365
   },
   {
    "i": 25,
@@ -358,12 +433,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Grimm"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Grimm"
     }
-   }
+   },
+   "seed": 8489433827654114548
   },
   {
    "i": 26,
@@ -372,12 +450,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Andy"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 2041708223252213423
   },
   {
    "i": 27,
@@ -386,12 +467,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Andy"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 10895374464791957947
   },
   {
    "i": 28,
@@ -400,12 +484,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Max"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 9036185958322534628
   },
   {
    "i": 29,
@@ -414,12 +501,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Max"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 8331465496536994543
   },
   {
    "i": 30,
@@ -428,12 +518,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Andy"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Adder"
     }
-   }
+   },
+   "seed": 14224017965040386024
   },
   {
    "i": 31,
@@ -442,12 +535,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Andy"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Adder"
     }
-   }
+   },
+   "seed": 11448110844159211630
   },
   {
    "i": 32,
@@ -456,12 +552,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 18441313796215764300
   },
   {
    "i": 33,
@@ -470,12 +569,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 10851445164313338760
   },
   {
    "i": 34,
@@ -484,12 +586,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 10788165273286610118
   },
   {
    "i": 35,
@@ -498,12 +603,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 11746872856606745060
   },
   {
    "i": 36,
@@ -512,12 +620,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sensei"
     }
-   }
+   },
+   "seed": 3937424226125265918
   },
   {
    "i": 37,
@@ -526,12 +637,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sensei"
     }
-   }
+   },
+   "seed": 17449757640688952369
   },
   {
    "i": 38,
@@ -540,12 +654,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 4915418085693712078
   },
   {
    "i": 39,
@@ -554,12 +671,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 565070070926005286
   },
   {
    "i": 40,
@@ -568,12 +688,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Colin"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 8648193396546229023
   },
   {
    "i": 41,
@@ -582,12 +705,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Colin"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 12668565299781669951
   },
   {
    "i": 42,
@@ -596,12 +722,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Javier"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 6954894779050146123
   },
   {
    "i": 43,
@@ -610,12 +739,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Javier"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 7588356485530359030
   },
   {
    "i": 44,
@@ -624,12 +756,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Koal"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Jess"
     }
-   }
+   },
+   "seed": 8066849324316114566
   },
   {
    "i": 45,
@@ -638,12 +773,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Koal"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Jess"
     }
-   }
+   },
+   "seed": 7513610452315049594
   },
   {
    "i": 46,
@@ -652,12 +790,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Colin"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 7771556336151770952
   },
   {
    "i": 47,
@@ -666,12 +807,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Colin"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 5334820756452173728
   },
   {
    "i": 48,
@@ -680,12 +824,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 10210999111211057145
   },
   {
    "i": 49,
@@ -694,12 +841,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 2428115386141154352
   },
   {
    "i": 50,
@@ -708,12 +858,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Grit"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sensei"
     }
-   }
+   },
+   "seed": 2217151097888183353
   },
   {
    "i": 51,
@@ -722,12 +875,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Grit"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Sensei"
     }
-   }
+   },
+   "seed": 12847750721387872689
   },
   {
    "i": 52,
@@ -736,12 +892,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Lash"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Jess"
     }
-   }
+   },
+   "seed": 12974399760436430212
   },
   {
    "i": 53,
@@ -750,12 +909,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Lash"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Jess"
     }
-   }
+   },
+   "seed": 3257975943307151465
   },
   {
    "i": 54,
@@ -764,12 +926,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sami"
     }
-   }
+   },
+   "seed": 6255033610596292924
   },
   {
    "i": 55,
@@ -778,12 +943,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Andy"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sami"
     }
-   }
+   },
+   "seed": 9094208562528275078
   },
   {
    "i": 56,
@@ -792,12 +960,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sami"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 6971103582410132497
   },
   {
    "i": 57,
@@ -806,12 +977,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sami"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 11778018457412352087
   },
   {
    "i": 58,
@@ -820,12 +994,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Lash"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 17048393410641080390
   },
   {
    "i": 59,
@@ -834,12 +1011,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Lash"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 12238585086694566971
   },
   {
    "i": 60,
@@ -848,12 +1028,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Grit"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sensei"
     }
-   }
+   },
+   "seed": 10743268338552602636
   },
   {
    "i": 61,
@@ -862,12 +1045,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Grit"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sensei"
     }
-   }
+   },
+   "seed": 4362836602525754215
   },
   {
    "i": 62,
@@ -876,12 +1062,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Eagle"
     }
-   }
+   },
+   "seed": 14177611111586522219
   },
   {
    "i": 63,
@@ -890,12 +1079,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Andy"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Eagle"
     }
-   }
+   },
+   "seed": 12783134811700656998
   },
   {
    "i": 64,
@@ -904,12 +1096,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Lash"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Lash"
     }
-   }
+   },
+   "seed": 9949014075623043537
   },
   {
    "i": 65,
@@ -918,12 +1113,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Lash"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Lash"
     }
-   }
+   },
+   "seed": 16720625959262091891
   },
   {
    "i": 66,
@@ -932,12 +1130,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Max"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 3914115467688942070
   },
   {
    "i": 67,
@@ -946,12 +1147,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Max"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 13498706089822280110
   },
   {
    "i": 68,
@@ -960,12 +1164,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Hawke"
     }
-   }
+   },
+   "seed": 7823026273362105912
   },
   {
    "i": 69,
@@ -974,12 +1181,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Hawke"
     }
-   }
+   },
+   "seed": 12954726179603486510
   },
   {
    "i": 70,
@@ -988,12 +1198,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Nell"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Grit"
     }
-   }
+   },
+   "seed": 11471164498345795658
   },
   {
    "i": 71,
@@ -1002,12 +1215,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Nell"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Grit"
     }
-   }
+   },
+   "seed": 767308000933041023
   },
   {
    "i": 72,
@@ -1016,12 +1232,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sami"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Andy"
     }
-   }
+   },
+   "seed": 956606120915724677
   },
   {
    "i": 73,
@@ -1030,12 +1249,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sami"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Andy"
     }
-   }
+   },
+   "seed": 6174018813272505998
   },
   {
    "i": 74,
@@ -1044,12 +1266,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Koal"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Jess"
     }
-   }
+   },
+   "seed": 17892314297315767366
   },
   {
    "i": 75,
@@ -1058,12 +1283,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Koal"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Jess"
     }
-   }
+   },
+   "seed": 15858767480205611175
   },
   {
    "i": 76,
@@ -1072,12 +1300,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Hachi"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Colin"
     }
-   }
+   },
+   "seed": 16773046504693731298
   },
   {
    "i": 77,
@@ -1086,12 +1317,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Hachi"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Colin"
     }
-   }
+   },
+   "seed": 2464018010918788958
   },
   {
    "i": 78,
@@ -1100,12 +1334,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 11961341393682923850
   },
   {
    "i": 79,
@@ -1114,12 +1351,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 12722870264118158162
   },
   {
    "i": 80,
@@ -1128,12 +1368,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 13440932733386145490
   },
   {
    "i": 81,
@@ -1142,12 +1385,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 6880783532800062046
   },
   {
    "i": 82,
@@ -1156,12 +1402,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Hawke"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 16197704131174274996
   },
   {
    "i": 83,
@@ -1170,12 +1419,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Hawke"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 13998180326432638346
   },
   {
    "i": 84,
@@ -1184,12 +1436,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Andy"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Eagle"
     }
-   }
+   },
+   "seed": 10772524959994861949
   },
   {
    "i": 85,
@@ -1198,12 +1453,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Eagle"
     }
-   }
+   },
+   "seed": 15218894188764233928
   },
   {
    "i": 86,
@@ -1212,12 +1470,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Olaf"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 4443585548037237182
   },
   {
    "i": 87,
@@ -1226,12 +1487,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Olaf"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 7540231869395619004
   },
   {
    "i": 88,
@@ -1240,12 +1504,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Colin"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 8798643643809564483
   },
   {
    "i": 89,
@@ -1254,12 +1521,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Colin"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 15715838246321470957
   },
   {
    "i": 90,
@@ -1268,12 +1538,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Max"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 7117054878823756937
   },
   {
    "i": 91,
@@ -1282,12 +1555,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Max"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 8286493584829488553
   },
   {
    "i": 92,
@@ -1296,12 +1572,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Colin"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 4184772876152999692
   },
   {
    "i": 93,
@@ -1310,12 +1589,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Colin"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 5232770326545352857
   },
   {
    "i": 94,
@@ -1324,12 +1606,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Nell"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 5082378205604563146
   },
   {
    "i": 95,
@@ -1338,12 +1623,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Nell"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 17835985204341516229
   },
   {
    "i": 96,
@@ -1352,12 +1640,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Grit"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 5931329584581494782
   },
   {
    "i": 97,
@@ -1366,12 +1657,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Grit"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 5793182706507277741
   },
   {
    "i": 98,
@@ -1380,12 +1674,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sturm"
     }
-   }
+   },
+   "seed": 10475385887275987195
   },
   {
    "i": 99,
@@ -1394,12 +1691,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sturm"
     }
-   }
+   },
+   "seed": 4299032318343402011
   },
   {
    "i": 100,
@@ -1408,12 +1708,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sturm"
     }
-   }
+   },
+   "seed": 2760611798050007167
   },
   {
    "i": 101,
@@ -1422,12 +1725,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sturm"
     }
-   }
+   },
+   "seed": 10775668967655313914
   },
   {
    "i": 102,
@@ -1436,12 +1742,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 3276364260565806957
   },
   {
    "i": 103,
@@ -1450,12 +1759,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 5767456103934892198
   },
   {
    "i": 104,
@@ -1464,12 +1776,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 14396022917428264215
   },
   {
    "i": 105,
@@ -1478,12 +1793,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 5149354000507495882
   },
   {
    "i": 106,
@@ -1492,12 +1810,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 9229109418505911164
   },
   {
    "i": 107,
@@ -1506,12 +1827,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 9708958204298562311
   },
   {
    "i": 108,
@@ -1520,12 +1844,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Kindle"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Max"
     }
-   }
+   },
+   "seed": 729289073075808435
   },
   {
    "i": 109,
@@ -1534,12 +1861,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Kindle"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Max"
     }
-   }
+   },
+   "seed": 6528214479898939975
   },
   {
    "i": 110,
@@ -1548,12 +1878,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Hawke"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Hawke"
     }
-   }
+   },
+   "seed": 11646015339837143172
   },
   {
    "i": 111,
@@ -1562,12 +1895,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Hawke"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Hawke"
     }
-   }
+   },
+   "seed": 13114889736640572857
   },
   {
    "i": 112,
@@ -1576,12 +1912,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Grit"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Hawke"
     }
-   }
+   },
+   "seed": 8514709759928069048
   },
   {
    "i": 113,
@@ -1590,12 +1929,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Grit"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Hawke"
     }
-   }
+   },
+   "seed": 6760657665033637321
   },
   {
    "i": 114,
@@ -1604,12 +1946,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Javier"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 6853010899064086682
   },
   {
    "i": 115,
@@ -1618,12 +1963,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Javier"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 5908070848358486674
   },
   {
    "i": 116,
@@ -1632,12 +1980,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Max"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 12418767456147120443
   },
   {
    "i": 117,
@@ -1646,12 +1997,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Max"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 14555040280295094669
   },
   {
    "i": 118,
@@ -1660,12 +2014,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 8887901141753687683
   },
   {
    "i": 119,
@@ -1674,12 +2031,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 9480592041755142534
   },
   {
    "i": 120,
@@ -1688,12 +2048,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Colin"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 13769475953712365693
   },
   {
    "i": 121,
@@ -1702,12 +2065,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Colin"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 9586085203924214877
   },
   {
    "i": 122,
@@ -1716,12 +2082,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 7646616431833830231
   },
   {
    "i": 123,
@@ -1730,12 +2099,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Von Bolt"
     }
-   }
+   },
+   "seed": 7499916085212441889
   },
   {
    "i": 124,
@@ -1744,12 +2116,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Hachi"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sturm"
     }
-   }
+   },
+   "seed": 7759607399518151009
   },
   {
    "i": 125,
@@ -1758,12 +2133,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Hachi"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sturm"
     }
-   }
+   },
+   "seed": 17322464805789880415
   },
   {
    "i": 126,
@@ -1772,12 +2150,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 2327672177815855666
   },
   {
    "i": 127,
@@ -1786,12 +2167,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 17202359529340373487
   },
   {
    "i": 128,
@@ -1800,12 +2184,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Jake"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sonja"
     }
-   }
+   },
+   "seed": 8858554943418175373
   },
   {
    "i": 129,
@@ -1814,12 +2201,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Jake"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Sonja"
     }
-   }
+   },
+   "seed": 966107680932268107
   },
   {
    "i": 130,
@@ -1828,12 +2218,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Javier"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 3485952020925788615
   },
   {
    "i": 131,
@@ -1842,12 +2235,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Javier"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 89500299163121217
   },
   {
    "i": 132,
@@ -1856,12 +2252,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Eagle"
     }
-   }
+   },
+   "seed": 3810299948874692428
   },
   {
    "i": 133,
@@ -1870,12 +2269,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Eagle"
     }
-   }
+   },
+   "seed": 15274552335389688605
   },
   {
    "i": 134,
@@ -1884,12 +2286,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Hawke"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 13153478758363532660
   },
   {
    "i": 135,
@@ -1898,12 +2303,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Hawke"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 9284261326216663274
   },
   {
    "i": 136,
@@ -1912,12 +2320,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Hachi"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 17408853635657760460
   },
   {
    "i": 137,
@@ -1926,12 +2337,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Hachi"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 5896323422148240606
   },
   {
    "i": 138,
@@ -1940,12 +2354,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Lash"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 8417476705682561148
   },
   {
    "i": 139,
@@ -1954,12 +2371,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Lash"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 12978875471773391268
   },
   {
    "i": 140,
@@ -1968,12 +2388,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 8205063328644731021
   },
   {
    "i": 141,
@@ -1982,12 +2405,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 11001178098966640971
   },
   {
    "i": 142,
@@ -1996,12 +2422,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 15273809315071629631
   },
   {
    "i": 143,
@@ -2010,12 +2439,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 18188061346366061428
   },
   {
    "i": 144,
@@ -2024,12 +2456,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Grit"
     }
-   }
+   },
+   "seed": 16384973377586154257
   },
   {
    "i": 145,
@@ -2038,12 +2473,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Grit"
     }
-   }
+   },
+   "seed": 15939247919477035524
   },
   {
    "i": 146,
@@ -2052,12 +2490,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 1867946361214825042
   },
   {
    "i": 147,
@@ -2066,12 +2507,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 8331982529438733717
   },
   {
    "i": 148,
@@ -2080,12 +2524,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Hawke"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 9272012913717970305
   },
   {
    "i": 149,
@@ -2094,12 +2541,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Hawke"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 8079500256214127384
   },
   {
    "i": 150,
@@ -2108,12 +2558,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sami"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 16630915787408486039
   },
   {
    "i": 151,
@@ -2122,12 +2575,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sami"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 167362633285237850
   },
   {
    "i": 152,
@@ -2136,12 +2592,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Drake"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Koal"
     }
-   }
+   },
+   "seed": 14114365530910916230
   },
   {
    "i": 153,
@@ -2150,12 +2609,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Drake"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Koal"
     }
-   }
+   },
+   "seed": 9722245596202711183
   },
   {
    "i": 154,
@@ -2164,12 +2626,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 1578872523471744295
   },
   {
    "i": 155,
@@ -2178,12 +2643,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sasha"
     }
-   }
+   },
+   "seed": 2113117488472340334
   },
   {
    "i": 156,
@@ -2192,12 +2660,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Hachi"
     }
-   }
+   },
+   "seed": 15816989586733539411
   },
   {
    "i": 157,
@@ -2206,12 +2677,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Hachi"
     }
-   }
+   },
+   "seed": 6734645438295580530
   },
   {
    "i": 158,
@@ -2220,12 +2694,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Max"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Max"
     }
-   }
+   },
+   "seed": 4232224102924576849
   },
   {
    "i": 159,
@@ -2234,12 +2711,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Max"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Max"
     }
-   }
+   },
+   "seed": 10097040972089324916
   },
   {
    "i": 160,
@@ -2248,12 +2728,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Grit"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 7693890128948975869
   },
   {
    "i": 161,
@@ -2262,12 +2745,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Grit"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 15594064253956488351
   },
   {
    "i": 162,
@@ -2276,12 +2762,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sonja"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Grimm"
     }
-   }
+   },
+   "seed": 2530733084110156633
   },
   {
    "i": 163,
@@ -2290,12 +2779,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sonja"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Grimm"
     }
-   }
+   },
+   "seed": 318191614091492838
   },
   {
    "i": 164,
@@ -2304,12 +2796,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sami"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Max"
     }
-   }
+   },
+   "seed": 8971587546303691435
   },
   {
    "i": 165,
@@ -2318,12 +2813,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sami"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Max"
     }
-   }
+   },
+   "seed": 9583215533811090709
   },
   {
    "i": 166,
@@ -2332,12 +2830,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 11778210625144250079
   },
   {
    "i": 167,
@@ -2346,12 +2847,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Von Bolt"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 12372804451131053134
   },
   {
    "i": 168,
@@ -2360,12 +2864,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Jugger"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Jake"
     }
-   }
+   },
+   "seed": 3839085907068835539
   },
   {
    "i": 169,
@@ -2374,12 +2881,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Jugger"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Jake"
     }
-   }
+   },
+   "seed": 11568573551195794643
   },
   {
    "i": 170,
@@ -2388,12 +2898,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Nell"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 1951235898816073364
   },
   {
    "i": 171,
@@ -2402,12 +2915,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Nell"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 8795296289059167140
   },
   {
    "i": 172,
@@ -2416,12 +2932,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Drake"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Lash"
     }
-   }
+   },
+   "seed": 10122190674568605609
   },
   {
    "i": 173,
@@ -2430,12 +2949,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Drake"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Lash"
     }
-   }
+   },
+   "seed": 11053110717703615578
   },
   {
    "i": 174,
@@ -2444,12 +2966,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Andy"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 4396229060645721026
   },
   {
    "i": 175,
@@ -2458,12 +2983,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Andy"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Kindle"
     }
-   }
+   },
+   "seed": 5220397261733875824
   },
   {
    "i": 176,
@@ -2472,12 +3000,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sonja"
     }
-   }
+   },
+   "seed": 5680001233606760918
   },
   {
    "i": 177,
@@ -2486,12 +3017,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Rachel"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Sonja"
     }
-   }
+   },
+   "seed": 5621028212850121776
   },
   {
    "i": 178,
@@ -2500,12 +3034,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 15164383020142240209
   },
   {
    "i": 179,
@@ -2514,12 +3051,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sensei"
     },
     "2": {
-     "bot": "search-ai"
+     "bot": "search-ai",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 14381789802129466832
   },
   {
    "i": 180,
@@ -2528,12 +3068,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Sami"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Andy"
     }
-   }
+   },
+   "seed": 15792286702498409349
   },
   {
    "i": 181,
@@ -2542,12 +3085,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sami"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
     }
-   }
+   },
+   "seed": 16506764826647266618
   },
   {
    "i": 182,
@@ -2556,12 +3102,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Kindle"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Max"
     }
-   }
+   },
+   "seed": 3283441957846892991
   },
   {
    "i": 183,
@@ -2570,12 +3119,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Kindle"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Max"
     }
-   }
+   },
+   "seed": 4856116561398996011
   },
   {
    "i": 184,
@@ -2584,12 +3136,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Drake"
     }
-   }
+   },
+   "seed": 17848705880036143372
   },
   {
    "i": 185,
@@ -2598,12 +3153,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Andy"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Drake"
     }
-   }
+   },
+   "seed": 11000097210057409050
   },
   {
    "i": 186,
@@ -2612,12 +3170,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Lash"
     }
-   }
+   },
+   "seed": 11982825480121821020
   },
   {
    "i": 187,
@@ -2626,12 +3187,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Andy"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Lash"
     }
-   }
+   },
+   "seed": 16186882840904170543
   },
   {
    "i": 188,
@@ -2640,12 +3204,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 8568529709729741826
   },
   {
    "i": 189,
@@ -2654,12 +3221,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Andy"
     },
     "2": {
-     "bot": "awbw-sim-greedy"
+     "bot": "awbw-sim-greedy",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 10656976953238157140
   },
   {
    "i": 190,
@@ -2668,12 +3238,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Adder"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Drake"
     }
-   }
+   },
+   "seed": 11025447301594029544
   },
   {
    "i": 191,
@@ -2682,12 +3255,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Adder"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Drake"
     }
-   }
+   },
+   "seed": 12697819708181192446
   },
   {
    "i": 192,
@@ -2696,12 +3272,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Adder"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Andy"
     }
-   }
+   },
+   "seed": 5885697552328460309
   },
   {
    "i": 193,
@@ -2710,12 +3289,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Adder"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Andy"
     }
-   }
+   },
+   "seed": 1858458284040262595
   },
   {
    "i": 194,
@@ -2724,12 +3306,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 5956404339538410331
   },
   {
    "i": 195,
@@ -2738,12 +3323,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Nell"
     }
-   }
+   },
+   "seed": 3779257358582480623
   },
   {
    "i": 196,
@@ -2752,12 +3340,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Colin"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 10511150253151400274
   },
   {
    "i": 197,
@@ -2766,12 +3357,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Colin"
     },
     "2": {
-     "bot": "baseline"
+     "bot": "baseline",
+     "co": "Kanbei"
     }
-   }
+   },
+   "seed": 4318842407825634251
   },
   {
    "i": 198,
@@ -2780,12 +3374,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Lash"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 4387287420123621349
   },
   {
    "i": 199,
@@ -2794,12 +3391,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Lash"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Rachel"
     }
-   }
+   },
+   "seed": 7629906734364034809
   },
   {
    "i": 200,
@@ -2808,12 +3408,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Nell"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 14960774078326262391
   },
   {
    "i": 201,
@@ -2822,12 +3425,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Nell"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 4823967936994050833
   },
   {
    "i": 202,
@@ -2836,12 +3442,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Grit"
     }
-   }
+   },
+   "seed": 200794517456142907
   },
   {
    "i": 203,
@@ -2850,12 +3459,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Kanbei"
     },
     "2": {
-     "bot": "hinted"
+     "bot": "hinted",
+     "co": "Grit"
     }
-   }
+   },
+   "seed": 11473936686493184088
   },
   {
    "i": 204,
@@ -2864,12 +3476,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 10903825612261342088
   },
   {
    "i": 205,
@@ -2878,12 +3493,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Eagle"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Olaf"
     }
-   }
+   },
+   "seed": 3502008491102636278
   },
   {
    "i": 206,
@@ -2892,12 +3510,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 15985585496373562113
   },
   {
    "i": 207,
@@ -2906,12 +3527,15 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Sasha"
     },
     "2": {
-     "bot": "greedy"
+     "bot": "greedy",
+     "co": "Javier"
     }
-   }
+   },
+   "seed": 7570914375218243613
   },
   {
    "i": 208,
@@ -2920,12 +3544,15 @@
    "leg": 1,
    "seats": {
     "1": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Jake"
     },
     "2": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Grimm"
     }
-   }
+   },
+   "seed": 8525850348458141642
   },
   {
    "i": 209,
@@ -2934,13 +3561,21 @@
    "leg": 2,
    "seats": {
     "1": {
-     "bot": "random"
+     "bot": "random",
+     "co": "Jake"
     },
     "2": {
-     "bot": "arena-example-bot"
+     "bot": "arena-example-bot",
+     "co": "Grimm"
     }
-   }
+   },
+   "seed": 4666111674711664664
   }
  ],
- "draw": null
+ "draw": {
+  "beacon": "drand quicknet",
+  "round": 34775873,
+  "randomness": "dd9015aa65be4c57e794626463b5dd6e96ac880ef2dc7a0be98a9e4fb5e605db",
+  "url": "https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/34775873"
+ }
 }
