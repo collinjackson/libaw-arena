@@ -10,6 +10,17 @@
 //!   arena check-turn --state STATE.json TURN.json [--out STATE.json]
 //!   arena spot-check GAME.json --seat ID --beacon ROUND:RANDOMNESS [--k N] --out DIR
 //!
+//!   arena rerun RECORD.json --transcript SEAT=TRANSCRIPT.json... [--jwks JWKS.json]
+//!               [--digest sha256:...] [--commitment HEX] [--verify BIN | --no-signatures]
+//!
+//! `rerun` replays a verified game from the referee's record (src/rerun.rs), recomputes every
+//! observation each verified seat should have been sent and checks it against the hash the seat
+//! signed, checks every action and state, and runs sealed/verify on each transcript for the
+//! signatures and their binding to the commitment, game and seat (`go run ./verify` in this
+//! checkout's sealed/, or --verify BIN, a built verify). Exit 0: every check passed; 1: a check
+//! failed (the report names the first divergence); 3: the replay passed but the signatures
+//! weren't checked (--no-signatures, or no verify found).
+//!
 //! `spot-check` picks N (default 1) of a seat's decisions with a drand round drawn after the
 //! game and writes each one's view (postcard, decision-J.view) and what its proof must show
 //! (decision-J.json: the move, the pick, the view's sha256), for the bot's owner to prove.
@@ -231,6 +242,7 @@ fn main() {
             }
             exit(if bad > 0 { 1 } else { 0 });
         }
+        "rerun" => exit(rerun_cmd(&args[1..])),
         "storyboards" => {
             let f = o.rest.first().unwrap_or_else(|| die("arena storyboards GAME.json --out DIR"));
             let dir = o.out.clone().unwrap_or_else(|| die("--out DIR"));
@@ -367,5 +379,111 @@ fn main() {
             }
         }
         _ => die("usage: arena play|verify|round-robin|start|turn|check-turn|spot-check ..."),
+    }
+}
+
+/// `arena rerun`: the replay (src/rerun.rs) and sealed/verify on each transcript.
+fn rerun_cmd(args: &[String]) -> i32 {
+    let usage = "arena rerun RECORD.json --transcript SEAT=FILE... [--jwks FILE] [--digest sha256:...] [--commitment HEX] [--verify BIN | --no-signatures]";
+    let (mut record, mut txs, mut jwks, mut digest, mut commitment, mut verify_bin, mut no_sigs) = (None, BTreeMap::new(), None, None, None, None, false);
+    let mut i = 0;
+    while i < args.len() {
+        let val = |i: usize| args.get(i + 1).cloned().unwrap_or_else(|| die(usage));
+        match args[i].as_str() {
+            "--transcript" => {
+                let v = val(i);
+                let (seat, f) = v.split_once('=').unwrap_or_else(|| die("--transcript SEAT=FILE"));
+                let seat: PlayerId = seat.parse().unwrap_or_else(|_| die("--transcript SEAT=FILE"));
+                txs.insert(seat, f.to_string());
+                i += 1;
+            }
+            "--jwks" => { jwks = Some(val(i)); i += 1; }
+            "--digest" => { digest = Some(val(i)); i += 1; }
+            "--commitment" => { commitment = Some(val(i)); i += 1; }
+            "--verify" => { verify_bin = Some(val(i)); i += 1; }
+            "--no-signatures" => no_sigs = true,
+            a if a.starts_with("--") => die(usage),
+            a => record = Some(a.to_string()),
+        }
+        i += 1;
+    }
+    let record = record.unwrap_or_else(|| die(usage));
+    let rec: Value = serde_json::from_slice(&read(&record)).unwrap_or_else(|e| die(&format!("{record}: {e}")));
+    let mut docs = BTreeMap::new();
+    for (seat, f) in &txs {
+        docs.insert(*seat, serde_json::from_slice::<Value>(&read(f)).unwrap_or_else(|e| die(&format!("{f}: {e}"))));
+    }
+    println!("rerun {record}");
+    let rep = arena::rerun::rerun(&rec, &docs);
+    for l in &rep.lines {
+        println!("{l}");
+    }
+    // The signatures: sealed/verify on each transcript.
+    let mut sigs = Some(true);
+    if no_sigs {
+        println!("note  signatures not checked (--no-signatures)");
+        sigs = None;
+    }
+    for (seat, f) in txs.iter().filter(|_| !no_sigs) {
+        let abs = |p: &str| std::fs::canonicalize(p).unwrap_or_else(|e| die(&format!("{p}: {e}"))).to_string_lossy().into_owned();
+        let mut flags: Vec<String> = vec![];
+        if let Some(j) = &jwks { flags.extend(["-jwks".into(), abs(j)]); }
+        if let Some(d) = &digest { flags.extend(["-digest".into(), d.clone()]); }
+        if let Some(c) = &commitment { flags.extend(["-commitment".into(), c.trim_start_matches("sha256:").to_string()]); }
+        flags.push(abs(f));
+        let out = match (&verify_bin, sealed_dir()) {
+            (Some(b), _) => std::process::Command::new(b).args(&flags).output(),
+            (None, Some(dir)) => std::process::Command::new("go").arg("run").arg("./verify").args(&flags).current_dir(dir).output(),
+            (None, None) => {
+                println!("note  seat {seat}: signatures not checked: no sealed/verify in this checkout (give --verify BIN)");
+                sigs = sigs.filter(|ok| !ok);
+                continue;
+            }
+        };
+        match out {
+            Ok(o) => {
+                let text = String::from_utf8_lossy(&o.stdout);
+                for l in text.lines() {
+                    println!("      verify seat {seat}: {l}");
+                }
+                let good = o.status.success() && text.lines().last() == Some("RESULT: OK");
+                println!("{}  seat {seat}: sealed/verify: signatures, the seat token and its binding to the commitment, game and seat", if good { "ok  " } else { "FAIL" });
+                if !good {
+                    sigs = Some(false);
+                }
+            }
+            Err(e) => {
+                println!("note  seat {seat}: signatures not checked: couldn't run verify ({e})");
+                sigs = sigs.filter(|ok| !ok);
+            }
+        }
+    }
+    let code = match (rep.ok(), sigs) {
+        (false, _) | (_, Some(false)) => 1,
+        (true, Some(true)) => 0,
+        (true, None) => 3,
+    };
+    match (&rep.first_divergence, code) {
+        (Some(d), _) => println!("RESULT: FAIL (first divergence: {d})"),
+        (None, 1) => println!("RESULT: FAIL (a transcript's signatures don't verify)"),
+        (None, 3) => println!("RESULT: INCOMPLETE (the replay passed; the signatures weren't checked)"),
+        _ => println!("RESULT: OK"),
+    }
+    code
+}
+
+/// This checkout's sealed/ (holding verify/), found from the current directory upward.
+fn sealed_dir() -> Option<std::path::PathBuf> {
+    let mut d = std::env::current_dir().ok()?;
+    loop {
+        if d.join("sealed/verify/main.go").exists() {
+            return Some(d.join("sealed"));
+        }
+        if d.join("verify/main.go").exists() && d.join("LOADERS").exists() {
+            return Some(d);
+        }
+        if !d.pop() {
+            return None;
+        }
     }
 }

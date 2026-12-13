@@ -34,7 +34,8 @@ round-robin weekly and verifies every game.
 
 ## What works
 
-- `crates/arena`: the referee (`arena play`, `verify`, `round-robin`, `storyboards`, `page`). Bots are core WebAssembly
+- `crates/arena`: the referee (`arena play`, `verify`, `round-robin`, `storyboards`, `page`), and
+  `arena rerun`, the public check of a verified game ([docs/observations.md](docs/observations.md)). Bots are core WebAssembly
   modules under wasmtime that may import only `libaw.ask`; fuel per action, 64 MiB memory,
   faults end the turn as strikes. Records replay from seed and actions alone.
 - `sealed/` (pilot): the author's kit for verified bots: the Confidential Space loader (Go,
@@ -75,8 +76,8 @@ changes.
 
 - The referee in a container with networking off while it plays.
 - Unranked games for hosted bots (the arena sends each its bearer token, [docs/act-v1.md](docs/act-v1.md)).
-- Seasons: outside verified bots entering; resuming a game that died from its signed transcript; the
-  public rerun of a season's games (the [pilot caveats](docs/seasons.md#pilot-caveats)).
+- Seasons: outside verified bots entering; resuming a game that died from its signed transcript
+  (the [pilot caveats](docs/seasons.md#pilot-caveats)).
 - More maps; a history of past events on the site.
 
 ## License

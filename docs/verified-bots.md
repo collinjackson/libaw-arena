@@ -83,9 +83,11 @@ referee, the schedule and the cloud machines); **anyone** can check the result.
    decision; the loader passes it to the bot and signs the reply into a hash chain. At the end
    the loader hands back the signed transcript and exits. The VM powers itself off, and the
    operator deletes it.
-8. **The check.** Anyone runs [`verify`](#verifying-a-game) on a game's transcripts; this repo's
-   CI runs it on every transcript published here. The author matches the key's audit log against
-   the schedule: one key release per scheduled game.
+8. **The check.** Anyone runs [`verify`](#verifying-a-game) on a game's transcripts, and
+   [`arena rerun`](#rerunning-a-game) on the game: it replays the game from the referee's record
+   and checks every observation, action and state against what each seat signed. This repo's CI
+   verifies every transcript published here and reruns a published season game. The author
+   matches the key's audit log against the schedule: one key release per scheduled game.
 9. **The badge.** A bot whose games verify, under a loader listed in
    [sealed/LOADERS](../sealed/LOADERS), is ranked and gets the "Verified" badge on Battle Lab.
 
@@ -170,6 +172,7 @@ using a hostile bundle that tried every channel the audit named.
 | Your bot's code, from the operator and other owners | Key released only to the pinned loader running your bundle; bot sandboxed with no token and no network | 1, 2 |
 | No human or outside engine behind a bot | The bot has no sockets, no files, and stdin/stdout as its only channel | 2 |
 | The bot that played is the one you registered | Salted commitment, a seat key bound to it by Google's attestation, a signed hash chain over every decision | 3, 11 |
+| The referee sent your bot only its own view, and played the moves it signed | Canonical observations, recomputed from the game's record by a public rerun and checked against the hashes your bot signed; every action and state replayed | 6 |
 | The operator can't query your bot without limit | One game per launch, strict sequence, decision cap, audit log of key releases | 4 |
 | The loader is the published source | Reproducible build: independent builds give the same digest | 5 |
 | Replies carry a move and nothing else | Strict reply schema with size bounds; the bot can't write to the loader's log | 12 |
@@ -180,11 +183,12 @@ using a hostile bundle that tried every channel the audit named.
   has memory integrity, is planned but not built (audit finding 7).
 - **Physical or hypervisor attacks combined with a hardware flaw** (the published attacks on SEV
   and its successors mostly need host privilege or physical access).
-- **The referee's inputs.** The operator chooses every byte the bot is sent. Until observations
-  are canonical and publicly rerun (below), the referee could slip a favored bot hidden
-  information, and nobody could tell from the transcript alone (finding 6). Treat every request
-  as hostile input, too: a parser or memory-safety bug in your bot lets the operator run code
-  inside the VM, with your plaintext in reach.
+- **The referee's inputs in games before canonical observations.** A game whose record says
+  `"obs": "pre-canonical"` (the Arena rated pilot's first sealed games) was played before the format existed:
+  `arena rerun` checks its moves, states and signatures but can't recompute what the bot was sent
+  ([Pre-canonical games](observations.md#pre-canonical-games)). Treat every request as hostile
+  input, too: a parser or memory-safety bug in your bot lets the operator run code inside the VM,
+  with your plaintext in reach, and a rerun only shows afterward that the bytes were wrong.
 - **Imitation.** Rated games are public, so anyone can learn from your bot's moves. That's true
   of every kind of entry, zk included.
 - **Timing.** The loader logs how long each decision took, and the referee sees it. That reveals a
@@ -198,11 +202,12 @@ using a hostile bundle that tried every channel the audit named.
 ### The operator as referee
 
 The operator also runs the referee: libaw's engine applies the rules and the luck, and sends each
-bot its view. That part is trusted **only as far as a public rerun can check it**: once
-observations are canonical, anyone will be able to replay the game from the published seed and
-actions, recompute every observation each bot should have seen, hash it, and compare it with the
-hashes in that bot's signed transcript. A referee that sent anything else is caught. **The rerun
-is not built yet**, so in the pilot the referee is simply trusted.
+bot its view. That part is trusted **only as far as a public rerun can check it**, and the rerun
+is built: anyone can replay a game from the referee's published record (its start, seed and
+moves), recompute every observation each verified bot should have seen
+([canonical observations](observations.md)), hash it, and compare it with the hash in that bot's
+signed transcript. A referee that sent anything else, or played a move the bot didn't sign, or
+rolled other dice, is caught at the first move where it did ([Rerunning a game](#rerunning-a-game)).
 
 ## Sandboxing
 
@@ -520,15 +525,47 @@ It checks:
 
 Changing one byte of one action makes it fail.
 
+### Rerunning a game
+
+`verify` shows which bot signed each decision. `arena rerun` shows the referee was honest about
+the rest: it replays the game on libaw from the referee's record and, at every move,
+
+- for a verified seat's decision, recomputes the [canonical observation](observations.md) the
+  seat should have been sent, from the true state and the seat alone, and checks its SHA-256
+  against the one the seat signed; checks that the action applied is the one the seat signed, or
+  that a strike replaced a reply that wasn't a legal action;
+- checks the action is legal for the seat to move, on what it could see;
+- applies it with the game's dice and checks the state hash the record commits to.
+
+At the end it checks the result, the final state and that every signed decision was used, and it
+runs `sealed/verify` on each transcript for the signatures and their binding to the commitment,
+the game and the seat. The report names the first divergence. Build it (Rust, from this repo) and
+run it from the checkout, with Go installed for `verify`:
+
+    cargo build --release --bin arena
+    ./target/release/arena rerun RECORD.json --transcript SEAT=TRANSCRIPT.json \
+        [--jwks JWKS.json] [--digest sha256:<LOADER_DIGEST>] [--commitment <COMMITMENT>]
+
+A season's records sit beside its transcripts (`arena-season/N/records/GAME.json`), and
+`scripts/season.py rerun seasons/N [--only I,...]` fetches every game with a verified seat (its
+record, transcripts and saved keys, each transcript checked against the sha256 in
+`results.json`) and reruns it. For example, the rated pilot's first game:
+
+    B=https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0
+    curl -sO $B/records/9000000001.json -sO $B/transcripts/9000000001-1.json -sO $B/transcripts/9000000001.jwks.json
+    ./target/release/arena rerun 9000000001.json --transcript 1=9000000001-1.json --jwks 9000000001.jwks.json
+
+Exit status 0 means every check passed; 1, one failed; 3, the replay passed but the signatures
+weren't checked (`--no-signatures`, or no Go). `--verify BIN` uses a `verify` you built. State
+hashes are libaw's, so rerun a game with the libaw this repo pinned when it was played. The formats,
+and what a pre-canonical game leaves unchecked, are in [observations.md](observations.md).
+
 ## Not built yet
 
-The pilot fixed the audit's critical and high findings except finding 6. These remain; the rated pilot
+The pilot has fixed the audit's critical and high findings, finding 6 (canonical observations and
+the public rerun, [above](#rerunning-a-game)) included since 2026-12-13. These remain; the rated pilot
 runs with them as [pilot caveats](seasons.md#pilot-caveats):
 
-- **Canonical observations and the public rerun** (finding 6). The transcript already commits to
-  each observation's hash. What's missing is a canonical observation format and a public tool
-  that replays the game, recomputes each view and compares hashes. Until then the referee is
-  trusted outright for what it sends each bot.
 - **Intel TDX** (finding 7): an attestation signed by the CPU, and memory integrity. The policy
   admits only plain SEV until TDX is tested.
 - **The Spot policy and recovery** (finding 9): done for rated games. Season games run on

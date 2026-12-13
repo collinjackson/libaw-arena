@@ -1,7 +1,8 @@
 # The verified-bots check (docs/verified-bots.md): on every change, the sealed toolchain's tests
 # pass, an independent builder (GitHub's amd64 runner) rebuilds the loader with the published
 # recipe and gets a digest approved in sealed/LOADERS, every verified entry in bots.json names an
-# approved loader, and every published transcript verifies.
+# approved loader, every published transcript verifies, and a published rated game reruns
+# (arena rerun: every observation, action and state against what the verified seat signed).
 #
 # No secrets and a read-only token: nothing here talks to Google Cloud except verify fetching
 # Google's public attestation keys.
@@ -10,7 +11,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: ["sealed/**", "bots.json", "scripts/**", ".github/workflows/verified.yml"]
+    paths: ["sealed/**", "bots.json", "scripts/**", "crates/**", "Cargo.lock", ".github/workflows/verified.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -110,3 +111,59 @@ jobs:
             /tmp/verify -loaders LOADERS ${J[@]+"${J[@]}"} "$t" || fail=1
           done
           exit $fail
+
+  rerun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # A rated pilot game with a verified seat: its referee record, the seat's signed transcript and
+      # Google's keys saved with it, as the season publishes them (docs/verified-bots.md, Rerunning
+      # a game). The record holds the map, so it is fetched, never committed.
+      SEASON: https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0
+      GAME: "9000000001"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: sealed/go.mod
+          cache: false
+      - name: Rust (the pinned toolchain in rust-toolchain.toml)
+        run: rustup toolchain install
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: rerun-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Build arena; the rerun tests (an honest game, then a fog peek, an unsigned action, a wrong state, a cut transcript)
+        run: |
+          cargo build --release --locked --bin arena
+          cargo test --release --locked -p libaw-arena --test rerun
+      - uses: actions/cache@v6
+        with:
+          path: rerun-data
+          key: rerun-data-${{ env.GAME }}
+      - name: Fetch the game (once; cached)
+        id: fetch
+        run: |
+          mkdir -p rerun-data
+          cd rerun-data
+          for f in records/$GAME.json transcripts/$GAME-1.json transcripts/$GAME.jwks.json; do
+            [ -s "$(basename "$f")" ] && continue
+            code=$(curl -sS --retry 3 -o "$(basename "$f")" -w '%{http_code}' "$SEASON/$f")
+            if [ "$f" = "records/$GAME.json" ] && [ "$code" = 404 ]; then
+              # Until the Battle Lab relay serving records/ (battle-lab 5b48814) is deployed.
+              rm -f "$(basename "$f")"
+              echo "::warning::$SEASON/$f isn't served yet (the relay predates records/); only the rerun tests ran"
+              echo "skip=1" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            [ "$code" = 200 ] || { echo "::error::$SEASON/$f: HTTP $code"; exit 1; }
+          done
+      - name: Rerun it
+        if: steps.fetch.outputs.skip != '1'
+        run: |
+          (cd sealed && go build -o /tmp/verify ./verify)
+          ./target/release/arena rerun rerun-data/$GAME.json --transcript 1=rerun-data/$GAME-1.json \
+            --jwks rerun-data/$GAME.jwks.json --verify /tmp/verify

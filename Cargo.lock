@@ -510,7 +510,7 @@ checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
 [[package]]
 name = "libaw"
 version = "0.1.0"
-source = "git+https://github.com/collinjackson/libaw#1143d275c29e2f250f011c5f3093d6845aed633c"
+source = "git+https://github.com/collinjackson/libaw#5bc915663174414a5d0bb53558d98351afa5997d"
 dependencies = [
  "hashbrown 0.15.5",
  "libm",

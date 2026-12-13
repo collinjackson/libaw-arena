@@ -19,8 +19,13 @@ Usage:
   scripts/season.py verify seasons/0 [--only I,...]
                                                   fetch each sealed seat's signed transcript, check its
                                                   sha256 against results.json and run sealed/verify on it
+  scripts/season.py rerun seasons/0 [--only I,...] [--arena BIN]
+                                                  fetch each game's referee record and its sealed seats'
+                                                  transcripts and rerun it (`arena rerun`, docs/observations.md):
+                                                  every observation, action and state, and the signatures
 
-Only the Python standard library (and Go, for `verify`).
+Only the Python standard library (and Go, for `verify` and `rerun`; the arena binary for `rerun`:
+cargo build --release --bin arena).
 """
 import argparse, hashlib, json, math, os, random, subprocess, sys, tempfile, time, urllib.request
 
@@ -302,12 +307,69 @@ def verify(season, results, only=None):
     return bad
 
 
+def record_url(g):
+    """A game's referee record: its `record` link, else beside its transcripts
+    (.../transcripts/GAME-SEAT.json -> .../records/GAME.json)."""
+    if g.get("record"):
+        return g["record"]
+    for t in (g.get("transcripts") or {}).values():
+        if t.get("url") and "/transcripts/" in t["url"]:
+            return t["url"].rsplit("/transcripts/", 1)[0] + f"/records/{g['game']}.json"
+    return None
+
+
+def rerun(results, only=None, arena=None):
+    """Each game with a sealed seat: its referee record and transcripts fetched (each transcript's
+    sha256 checked against results.json), then `arena rerun` with sealed/verify. Returns the
+    number of failures."""
+    arena = arena or os.path.join(ROOT, "target", "release", "arena")
+    bad = 0
+    for g in results.get("games", []):
+        if (only and g["i"] not in only) or not g.get("transcripts"):
+            continue
+        name = f"game {g['i']} ({g['game']})"
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                url = record_url(g)
+                if not url:
+                    raise ValueError("no referee record")
+                rec = os.path.join(d, "record.json")
+                open(rec, "wb").write(get(url))
+                args = [arena, "rerun", rec]
+                for seat, t in g["transcripts"].items():
+                    body = get(t["url"])
+                    if hashlib.sha256(body).hexdigest() != t["sha256"]:
+                        raise ValueError(f"seat {seat}: transcript sha256 differs from results.json")
+                    tx = os.path.join(d, f"t{seat}.json")
+                    open(tx, "wb").write(body)
+                    args += ["--transcript", f"{seat}={tx}"]
+                    if t.get("loader"):
+                        args += ["--digest", t["loader"]]
+                    if t.get("commitment"):
+                        args += ["--commitment", t["commitment"]]
+                    if t.get("jwks") and "--jwks" not in args:
+                        j = os.path.join(d, "jwks.json")
+                        open(j, "wb").write(get(t["jwks"]))
+                        args += ["--jwks", j]
+                r = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
+                last = (r.stdout.strip().splitlines() or [""])[-1]
+                print(f"{name}: {last}")
+                if r.returncode != 0:
+                    print(r.stdout + r.stderr)
+                    bad += 1
+            except Exception as e:
+                print(f"{name}: FAIL {e}")
+                bad += 1
+    return bad
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["schedule", "draw", "standings", "check", "verify"])
+    ap.add_argument("cmd", choices=["schedule", "draw", "standings", "check", "verify", "rerun"])
     ap.add_argument("dir")
     ap.add_argument("--round", type=int)
     ap.add_argument("--only")
+    ap.add_argument("--arena", help="the arena binary for rerun (default target/release/arena)")
     a = ap.parse_args(argv)
     season = load(a.dir, "season.json")
     if a.cmd == "schedule":
@@ -333,6 +395,9 @@ def main(argv=None):
     elif a.cmd == "verify":
         only = {int(x) for x in a.only.split(",")} if a.only else None
         sys.exit(1 if verify(season, load(a.dir, "results.json"), only) else 0)
+    elif a.cmd == "rerun":
+        only = {int(x) for x in a.only.split(",")} if a.only else None
+        sys.exit(1 if rerun(load(a.dir, "results.json"), only, a.arena) else 0)
 
 
 if __name__ == "__main__":

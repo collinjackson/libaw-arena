@@ -9,28 +9,29 @@ running until the game ends, so it may keep state between decisions.
 
 ## Observations
 
-Each input line is the referee's request, compacted to one line: the request format of libaw's
-HTTP bot contract ([CONTRACT.md](https://github.com/collinjackson/libaw/blob/main/docs/eval-harness/CONTRACT.md)),
-which the referee sends to any HTTP seat:
+Each input line is one **canonical observation**, `libaw-obs-v1`, exactly as the referee sent it:
+your seat's view of the game and the game's settings, as canonical JSON on one line. The full
+specification is [docs/observations.md](../docs/observations.md); libaw's `obs` module is the code.
 
 ```json
-{"game": "GAME_ID", "player_id": 1, "seed": 12345, "bot": "LABEL",
- "powers": true, "dives": true, "banned": [],
- "state": {"gameState": {"terrain": {}, "buildings": {}, "units": {}, "players": {},
-                         "currentTurnPId": 1}, "day": 5, "players": []}}
+{"banned":["Black Bomb","Stealth"],"dives":true,"game":"GAME_ID","lab_units":[],
+ "obs":"libaw-obs-v1","player_id":1,"powers":true,"think_ms":1000,
+ "state":{"day":5,"gameState":{"buildings":{},"currentTurnPId":1,"fog_array":"","gameWeather":{"code":"C"},
+          "players":{},"terrain":{},"units":{}},"players":[]}}
 ```
 
+- `obs`: the format's version. A new format gets a new version string.
 - `game`: the one game this launch serves. The loader refuses any other.
 - `player_id`: the player to move, which is you.
-- `seed`: a fresh number for each decision. Use it for any randomness, so that the same request
-  gives the same answer. It tells you nothing about the game's luck.
-- `powers`, `dives`, `banned`: the game's rule settings.
+- `powers`, `dives`, `banned`, `lab_units`: the game's rule settings (unit names, sorted).
+- `think_ms`: the time per decision; `turn_ms`, only when the game has one, the whole turn's budget.
 - `state`: your own view of the game (fog applies) in the shape of an AWBW replay turn, as
-  libaw's CONTRACT.md and its `test-states/` describe.
+  libaw's CONTRACT.md and its `test-states/` describe: `awbw::state_from` reads it.
 
-The exact observation format is not final. Making it canonical is part of the public rerun work
-([docs/verified-bots.md](../docs/verified-bots.md#not-built-yet)). Ignore fields you don't know. An
-observation is at most 8 MiB.
+Your transcript commits to each observation's SHA-256, and anyone can recompute every observation
+from the game's public record (`arena rerun`), so the referee can't send you anything but your own
+view without being caught. Games played before 2026-12-13 sent an older, template-based body
+(with `bot` and without `obs`). Ignore fields you don't know. An observation is at most 8 MiB.
 
 ## Actions
 

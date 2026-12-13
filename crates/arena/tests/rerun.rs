@@ -1,0 +1,119 @@
+//! `arena rerun` (src/rerun.rs) on games made here by a small honest referee, then on the same
+//! games with one thing changed: an observation the verified seat wasn't owed (a peek through
+//! the fog), an action other than the one it signed, a state the moves don't lead to.
+use arena::rerun::{chain_next, outcome, rerun, Xorshift, RECORD_FORMAT};
+use libaw::actions::Action;
+use libaw::awbw::action_to_contract;
+use libaw::obs::{canonical_json, observation_bytes, ObsSettings, OBS_VERSION};
+use libaw::{fog, sim, view};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+
+const GAME: &str = "test-1";
+const MAX_DAYS: u32 = 8;
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+/// Plays a short game: seat 1 verified (its observations hashed, its actions signed into a
+/// transcript chain; no real signatures), seat 2 open, both the engine's greedy baseline. `peek`:
+/// the referee shows seat 1 the whole board at its decision `peek` (fog games).
+fn game(fog_on: bool, peek: Option<usize>) -> (Value, Value) {
+    let mut s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
+    s.fog = fog_on;
+    let start = serde_json::to_value(&s).unwrap();
+    let (p1, p2) = (s.players[0].id, s.players[1].id);
+    let set = ObsSettings { game: GAME.into(), think_ms: 1000, turn_ms: None };
+    let mut dice = Xorshift::new(42);
+    let (mut moves, mut entries, mut prev) = (vec![], vec![], vec![0u8; 32]);
+    let mut in_turn = 0;
+    while outcome(&s, MAX_DAYS).is_none() {
+        let me = s.current;
+        let v = fog::player_view(&s, me);
+        let a = if in_turn >= 20 { Action::EndTurn } else { libaw::baseline::ranked(&v).first().map(|x| x.1.clone()).unwrap_or(Action::EndTurn) };
+        let mut m = json!({"seat": me, "action": action_to_contract(&a)});
+        if me == p1 {
+            let i = entries.len();
+            let mut shown = s.clone();
+            if peek == Some(i) {
+                shown.fog = false;
+            }
+            let obs = Sha256::digest(observation_bytes(&shown, me, &set));
+            let act = canonical_json(&action_to_contract(&a)).unwrap();
+            let head = chain_next(&prev, i as u64, &obs, act.as_bytes());
+            entries.push(json!({"i": i, "obs_sha256": hex(&obs), "action": act, "chain": hex(&head), "sig": ""}));
+            prev = head.to_vec();
+            m["decision"] = json!(i);
+        }
+        sim::step(&mut s, &a, &mut |l, h| dice.roll(l, h)).unwrap();
+        in_turn = if s.current != me { 0 } else { in_turn + 1 };
+        m["state"] = json!(view::state_hash(&s));
+        moves.push(m);
+    }
+    let rec = json!({
+        "format": RECORD_FORMAT, "version": 1, "game": GAME, "obs": OBS_VERSION, "think_ms": 1000, "turn_ms": null,
+        "seed": 42, "luck": "xorshift64*", "max_days": MAX_DAYS, "day_limit": "most-properties",
+        "seats": {p1.to_string(): {"kind": "verified", "name": "A"}, p2.to_string(): {"kind": "open", "name": "B"}},
+        "start": start, "moves": moves, "result": outcome(&s, MAX_DAYS), "final_state": view::state_hash(&s),
+    });
+    let tx = json!({"version": "awbw-cs-transcript-v1", "game": GAME, "seat": p1.to_string(), "entries": entries, "chain": hex(&prev), "end": "finish"});
+    (rec, tx)
+}
+
+fn run(rec: &Value, tx: &Value) -> arena::rerun::Report {
+    let seat = tx["seat"].as_str().unwrap().parse().unwrap();
+    rerun(rec, &BTreeMap::from([(seat, tx.clone())]))
+}
+
+#[test]
+fn an_honest_game_reruns() {
+    for fog_on in [false, true] {
+        let (rec, tx) = game(fog_on, None);
+        let r = run(&rec, &tx);
+        assert!(r.ok(), "fog {fog_on}: {:#?}", r.lines);
+        assert!(r.observations_checked > 10);
+        assert_eq!(r.observations_checked, tx["entries"].as_array().unwrap().len());
+        assert!(r.moves > 20, "{} moves: {:?}", r.moves, rec["moves"].as_array().unwrap().iter().map(|m| m["action"]["type"].clone()).collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn a_peek_through_the_fog_is_caught() {
+    let (rec, tx) = game(true, Some(3));
+    let r = run(&rec, &tx);
+    let d = r.first_divergence.expect("caught");
+    assert!(d.contains("decision 3") && d.contains("observation"), "{d}");
+}
+
+#[test]
+fn an_action_the_seat_didnt_sign_is_caught() {
+    let (mut rec, tx) = game(false, None);
+    // The referee plays seat 1's first decision as an end of turn instead of what it signed.
+    let k = rec["moves"].as_array().unwrap().iter().position(|m| m["decision"] == 0).unwrap();
+    assert_ne!(rec["moves"][k]["action"], json!({"type": "end_turn"}));
+    rec["moves"][k]["action"] = json!({"type": "end_turn"});
+    let d = run(&rec, &tx).first_divergence.expect("caught");
+    assert!(d.contains("signed"), "{d}");
+}
+
+#[test]
+fn a_wrong_state_or_result_is_caught() {
+    let (mut rec, tx) = game(false, None);
+    rec["moves"][5]["state"] = json!("0000000000000000");
+    assert!(run(&rec, &tx).first_divergence.unwrap().contains("move 5"));
+    let (mut rec, tx) = game(false, None);
+    rec["result"]["winners"] = json!(["9"]);
+    assert!(run(&rec, &tx).first_divergence.unwrap().contains("result"));
+}
+
+#[test]
+fn a_cut_or_spliced_transcript_is_caught() {
+    let (rec, mut tx) = game(false, None);
+    tx["entries"][2]["obs_sha256"] = json!("00".repeat(32));
+    assert!(run(&rec, &tx).first_divergence.unwrap().contains("chain"));
+    let (rec, mut tx) = game(false, None);
+    tx["entries"].as_array_mut().unwrap().pop();
+    assert!(!run(&rec, &tx).ok());
+}

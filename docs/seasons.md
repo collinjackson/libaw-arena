@@ -24,6 +24,9 @@ does everything that doesn't need the operator's cloud:
 per game, every void with its reason). `season.py verify seasons/N` fetches every sealed seat's
 signed transcript, checks it against the sha256 in `results.json` and runs
 [`sealed/verify`](../sealed/verify) on it with the attestation keys saved with the game.
+`season.py rerun seasons/N` fetches each game's referee record with its transcripts and reruns it
+([verified-bots.md](verified-bots.md#rerunning-a-game)): every observation each verified seat was
+sent, every action and state, the result, and the signatures.
 
 Battle Lab's Arena page shows the current standings (the **Ratings** tab), with a replay
 and the signed transcripts of each game.
@@ -79,17 +82,24 @@ These formats are stable for the pilot; a change gets a new version string and a
   `think_ms`, `seats` (`"1"`, `"2"`: `bot`, `co`, `kind` (`open` or `verified`), an open bot's
   module `sha256`, a sealed seat's `machine`), `status` (`played`, `forfeit` or `void`), `winner`
   (`"1"`, `"2"` or null for a draw), `forfeited`, `reason` (a void's), `end`, `days`, `strikes`,
-  `ranked`, `replay` and `game_record` (URLs), and for each sealed seat `transcripts.SEAT`:
+  `ranked`, `replay` and `game_record` (URLs), `record` (the referee record's URL, for a game with a
+  sealed seat; older games' records are at the same place, `records/GAME.json`), and for each sealed seat `transcripts.SEAT`:
   `url`, `jwks` (Google's keys saved at the time), `sha256` (of the transcript's bytes),
   `decisions`, `end`, `verify`, `loader`, `commitment`, `cpu`, `cores`.
 - **Transcripts** are the loader's own format, unchanged: `awbw-cs-transcript-v1`
   ([sealed/transcript](../sealed/transcript/transcript.go)). Each entry signs the decision's index,
   the sha256 of the observation (the referee's raw request body, byte for byte) and the exact reply.
-- **Observations** are the referee's request bodies to the seat (the eval contract's act request:
-  the seat's view as an AWBW-format turn in `state`, plus `bot`, `powers`, `dives`, `turn_ms`,
-  `lab_units`, `think_ms`, `banned` and `game`). The pilot doesn't publish them, and their exact
-  byte form isn't specified yet: that is the canonical observation format the public rerun needs
-  (finding 6).
+- **Observations** are the referee's request bodies to the seat. Since 2026-12-13 a verified seat
+  gets the canonical observation, `libaw-obs-v1` ([observations.md](observations.md)): its own
+  view and the game's settings, as canonical JSON, computed from the game state alone, so anyone
+  can recompute it. Games before that sent the eval contract's act request built on the map's
+  AWBW template, which can't be recomputed from public data (their records say
+  `"obs": "pre-canonical"`).
+- **Referee records** (`arena-season/N/records/GAME.json`, beside the transcripts): the start, the
+  seed, every move with the transcript decision it answers and the state hash after it, and the
+  result (`libaw-arena-referee-record`, [observations.md](observations.md#the-referee-record-libaw-arena-referee-record-v1)).
+  `arena rerun` replays a game from it. The pilot's games played before records existed have
+  records rebuilt afterward from each game's seed, transcripts and deterministic open bot.
 - **Game records** (`game_record`, also what `replay` plays): a libaw game storyboard,
   `{"format": "libaw-game", "turns": [each turn's last board], "meta": {game, map, season, i,
   players, day, over}}`, served gzipped. Each board carries the turn's starting state and its steps.
@@ -122,11 +132,12 @@ ratings:
 
 - **Only our own bots and the open example bots entered.** Search AI is the only verified bot, and
   the arena's operator is its author.
-- **The referee is trusted.** Each transcript commits to the hash of every observation the bot
-  got, but there is no canonical observation format and no public tool that replays a game and
-  recomputes each view yet ([verified-bots.md](verified-bots.md#not-built-yet), finding 6). The
-  referee's own game records aren't published in a form `arena verify` replays; the replays on
-  Battle Lab are its storyboards.
+- **The first sealed games' observations can't be rerun.** Every game with a verified seat has a
+  referee record, and `arena rerun` checks its moves, states, result and signatures. But the games
+  played before 2026-12-13 sent their observations in the old, template-based format, so the
+  rerun can't recompute what the bot was sent in them ([observations.md](observations.md#pre-canonical-games));
+  the operator rechecked those privately and each matched the signed hash, which is only the
+  operator's word. Games with canonical observations are checked in full.
 - **AMD SEV, not TDX.** The attestation comes from a virtual TPM in Google's hypervisor, without
   memory integrity. Intel TDX is untested (finding 7).
 - **No outside rebuild yet.** The loader digest has been rebuilt the same on three of the

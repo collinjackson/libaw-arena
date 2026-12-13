@@ -1,0 +1,372 @@
+//! The public rerun of a verified game (docs/verified-bots.md, "Verifying a game"; the formats are
+//! in docs/observations.md). Given the referee's record of a game and the signed transcript of
+//! each verified seat, it replays the game on libaw and, at every move:
+//!
+//! - for a verified seat's decision, recomputes the canonical observation the seat should have been
+//!   sent (libaw::obs) and checks its SHA-256 against the one the seat signed, and checks that the
+//!   action the referee applied is the one the seat signed (or that a strike was a strike);
+//! - checks the action is legal for the seat to move, on what it could see;
+//! - applies it with the game's dice and checks the state hash the record commits to.
+//!
+//! At the end it checks the result and the final state, and that every signed decision was used.
+//! The transcripts' signatures and their binding to the commitment, the game and the seat are
+//! `sealed/verify`'s job; `arena rerun` runs it on each transcript (see main.rs), and here checks
+//! only that each entry's hash chain link is what the signed head covers.
+
+use libaw::actions::Action;
+use libaw::awbw::action_from_contract;
+use libaw::obs::{observation_bytes, ObsSettings, OBS_VERSION};
+use libaw::{fog, sim, view, PlayerId, State};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+
+pub const RECORD_FORMAT: &str = "libaw-arena-referee-record";
+pub const RECORD_VERSION: u64 = 1;
+/// A record whose observations were made before the canonical format: everything but the
+/// observation hashes can be checked.
+pub const PRE_CANONICAL: &str = "pre-canonical";
+pub const TRANSCRIPT_VERSION: &str = "awbw-cs-transcript-v1";
+
+/// The referee's dice for records with `"luck": "xorshift64*"`: xorshift64* from the game's seed
+/// (0 is taken as 1), and a roll in lo..=hi is lo + next() mod (hi - lo + 1).
+pub struct Xorshift(u64);
+impl Xorshift {
+    pub fn new(seed: u64) -> Xorshift {
+        Xorshift(seed.max(1))
+    }
+    pub fn next_u64(&mut self) -> u64 {
+        self.0 ^= self.0 >> 12;
+        self.0 ^= self.0 << 25;
+        self.0 ^= self.0 >> 27;
+        self.0.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+    pub fn roll(&mut self, lo: i32, hi: i32) -> i32 {
+        lo + (self.next_u64() % ((hi - lo + 1).max(1) as u64)) as i32
+    }
+}
+
+/// sealed/transcript's ChainNext: SHA-256("awbw-cs-tx-v1" || prev || i (8 bytes, big-endian) ||
+/// SHA-256(observation) || SHA-256(action)).
+pub fn chain_next(prev: &[u8], i: u64, obs: &[u8], action: &[u8]) -> [u8; 32] {
+    let mut h = Sha256::new();
+    h.update(b"awbw-cs-tx-v1");
+    h.update(prev);
+    h.update(i.to_be_bytes());
+    h.update(obs);
+    h.update(Sha256::digest(action));
+    h.finalize().into()
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn unhex(s: &str) -> Option<Vec<u8>> {
+    if !s.len().is_multiple_of(2) {
+        return None;
+    }
+    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok()).collect()
+}
+
+/// What the rerun found: one line per check (`ok`, `FAIL`, `note`, `info`), and the first place
+/// the record and the replay part ways.
+#[derive(Default, Debug)]
+pub struct Report {
+    pub lines: Vec<String>,
+    pub first_divergence: Option<String>,
+    pub moves: usize,
+    pub observations_checked: usize,
+}
+
+impl Report {
+    pub fn ok(&self) -> bool {
+        self.first_divergence.is_none()
+    }
+    fn check(&mut self, ok: bool, what: String) {
+        self.lines.push(format!("{}  {what}", if ok { "ok  " } else { "FAIL" }));
+        if !ok && self.first_divergence.is_none() {
+            self.first_divergence = Some(what);
+        }
+    }
+    fn fail(&mut self, what: String) {
+        self.check(false, what)
+    }
+    fn note(&mut self, what: String) {
+        self.lines.push(format!("note  {what}"));
+    }
+    fn info(&mut self, what: String) {
+        self.lines.push(format!("info  {what}"));
+    }
+}
+
+struct Entry {
+    obs: String,
+    action: String,
+}
+
+/// Reads one seat's transcript and checks the parts that need no signature check: the version, the
+/// game and seat, the indices and every chain link up to the signed head.
+fn read_transcript(r: &mut Report, seat: PlayerId, game: &str, tx: &Value) -> Option<Vec<Entry>> {
+    let who = format!("seat {seat} transcript");
+    if tx["version"] != TRANSCRIPT_VERSION {
+        r.fail(format!("{who}: version {} isn't {TRANSCRIPT_VERSION}", tx["version"]));
+        return None;
+    }
+    r.check(tx["game"] == game, format!("{who}: game {} (the record's is {game:?})", tx["game"]));
+    r.check(tx["seat"].as_str() == Some(seat.to_string().as_str()), format!("{who}: seat {}", tx["seat"]));
+    let mut prev = vec![0u8; 32];
+    let mut out = vec![];
+    let mut bad = None;
+    for (k, e) in tx["entries"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().enumerate() {
+        let (Some(obs), Some(action)) = (e["obs_sha256"].as_str(), e["action"].as_str()) else {
+            bad.get_or_insert(format!("entry {k}: no obs_sha256 or action"));
+            continue;
+        };
+        let head = unhex(obs).filter(|o| o.len() == 32).map(|o| chain_next(&prev, k as u64, &o, action.as_bytes()));
+        match head {
+            Some(h) if e["i"] == k && e["chain"] == hex(&h) => prev = h.to_vec(),
+            _ => {
+                bad.get_or_insert(format!("entry {k}: index or chain link doesn't match"));
+            }
+        }
+        out.push(Entry { obs: obs.to_string(), action: action.to_string() });
+    }
+    match bad {
+        Some(b) => r.fail(format!("{who}: {b}")),
+        None => r.check(tx["chain"] == hex(&prev), format!("{who}: {} entries, every chain link up to the signed head {}", out.len(), tx["chain"].as_str().unwrap_or("?"))),
+    }
+    Some(out)
+}
+
+/// How the game stands after a move: the record's `result` shape, or None while it goes on.
+pub fn outcome(s: &State, max_days: u32) -> Option<Value> {
+    let ids = |team: &dyn Fn(&str) -> bool| -> Vec<String> {
+        s.players.iter().filter(|p| team(&p.team)).map(|p| p.id.to_string()).collect()
+    };
+    if let Some(w) = sim::winner(s) {
+        return Some(json!({"winners": ids(&|t| t == w), "losers": ids(&|t| t != w), "reason": "rout or HQ", "day": s.day}));
+    }
+    if s.day > max_days {
+        // The day limit: the team with the most properties wins; a tie is a draw.
+        let mut count: BTreeMap<String, usize> = BTreeMap::new();
+        for b in s.buildings.values() {
+            if let Some(p) = b.owner.and_then(|o| s.player(o)) {
+                *count.entry(p.team.clone()).or_default() += 1;
+            }
+        }
+        let best = count.values().copied().max().unwrap_or(0);
+        let top: Vec<&String> = count.iter().filter(|(_, &n)| n == best).map(|(t, _)| t).collect();
+        let (w, l) = if top.len() == 1 {
+            (ids(&|t| t == top[0].as_str()), ids(&|t| t != top[0].as_str()))
+        } else {
+            (vec![], ids(&|_| true))
+        };
+        return Some(json!({"winners": w, "losers": l, "reason": "day limit", "day": max_days}));
+    }
+    None
+}
+
+/// Replays `rec` (a referee record) against the verified seats' transcripts (`txs`, by seat).
+pub fn rerun(rec: &Value, txs: &BTreeMap<PlayerId, Value>) -> Report {
+    let mut r = Report::default();
+    if rec["format"] != RECORD_FORMAT || rec["version"] != RECORD_VERSION {
+        r.fail(format!("not a {RECORD_FORMAT} v{RECORD_VERSION} record (format {}, version {})", rec["format"], rec["version"]));
+        return r;
+    }
+    let game = rec["game"].as_str().unwrap_or("").to_string();
+    let obs_version = rec["obs"].as_str().unwrap_or("");
+    let check_obs = match obs_version {
+        OBS_VERSION => true,
+        PRE_CANONICAL => {
+            r.note("observations: pre-canonical (the game was played before canonical observations), so their hashes can't be recomputed; everything else is checked".into());
+            false
+        }
+        o => {
+            r.fail(format!("observations: unknown format {o:?} (this rerun knows {OBS_VERSION})"));
+            return r;
+        }
+    };
+    if rec["luck"] != "xorshift64*" {
+        r.fail(format!("luck {} isn't one this rerun knows (xorshift64*)", rec["luck"]));
+        return r;
+    }
+    let mut s: State = match serde_json::from_value(rec["start"].clone()) {
+        Ok(s) => s,
+        Err(e) => {
+            r.fail(format!("start: {e}"));
+            return r;
+        }
+    };
+    let Some(seed) = rec["seed"].as_u64() else {
+        r.fail("no seed".into());
+        return r;
+    };
+    let max_days = rec["max_days"].as_u64().unwrap_or(30) as u32;
+    let set = ObsSettings { game: game.clone(), think_ms: rec["think_ms"].as_u64().unwrap_or(0), turn_ms: rec["turn_ms"].as_u64() };
+    r.info(format!("game {game}, seed {seed}, day limit {max_days}, observations {obs_version}, think_ms {}", set.think_ms));
+
+    let seats = rec["seats"].as_object().cloned().unwrap_or_default();
+    let verified: Vec<PlayerId> = seats.iter().filter(|(_, v)| v["kind"] == "verified").filter_map(|(k, _)| k.parse().ok()).collect();
+    let mut entries: BTreeMap<PlayerId, Vec<Entry>> = BTreeMap::new();
+    for &p in &verified {
+        match txs.get(&p) {
+            Some(tx) => {
+                if let Some(e) = read_transcript(&mut r, p, &game, tx) {
+                    entries.insert(p, e);
+                }
+            }
+            None => r.fail(format!("seat {p} is verified, but no transcript was given for it")),
+        }
+    }
+    for p in txs.keys().filter(|p| !verified.contains(p)) {
+        r.fail(format!("a transcript was given for seat {p}, which the record doesn't list as verified"));
+    }
+
+    let mut dice = Xorshift::new(seed);
+    let mut next_decision: BTreeMap<PlayerId, u64> = BTreeMap::new();
+    let mut in_turn = 0u32;
+    let mut over: Option<Value> = None;
+    let moves = rec["moves"].as_array().cloned().unwrap_or_default();
+    let mut late_strikes = 0;
+    for (k, m) in moves.iter().enumerate() {
+        let me = s.current;
+        let at = format!("move {k} (day {}, seat {me})", s.day);
+        if over.is_some() {
+            r.fail(format!("{at}: comes after the game ended"));
+            break;
+        }
+        if m["seat"].as_u64() != Some(me as u64) {
+            r.fail(format!("{at}: the record says seat {} moved on seat {me}'s turn", m["seat"]));
+            break;
+        }
+        let view = fog::player_view(&s, me);
+        let forced = m.get("forced").is_some_and(|f| !f.is_null());
+        let strike = m["strike"].as_str();
+        let a = match action_from_contract(&view, &m["action"]) {
+            Ok(a) => a,
+            Err(e) => {
+                r.fail(format!("{at}: the applied action {} isn't legal for the seat on what it could see: {e}", m["action"]));
+                break;
+            }
+        };
+        if (forced || strike.is_some()) && a != Action::EndTurn {
+            r.fail(format!("{at}: a forced or struck move must be the end of the turn, not {}", m["action"]));
+            break;
+        }
+        if verified.contains(&me) && !forced {
+            let want = next_decision.entry(me).or_default();
+            let Some(i) = m["decision"].as_u64() else {
+                r.fail(format!("{at}: a verified seat's move without a decision"));
+                break;
+            };
+            if i != *want {
+                r.fail(format!("{at}: decision {i}, expected decision {want} (each request is one decision, in order)"));
+                break;
+            }
+            *want += 1;
+            let at = format!("{at}, decision {i}");
+            if let Some(es) = entries.get(&me) {
+                match es.get(i as usize) {
+                    None if strike.is_some() => r.note(format!("{at}: no signed reply (the referee's strike: {})", strike.unwrap_or(""))),
+                    None => {
+                        r.fail(format!("{at}: the transcript has no decision {i}"));
+                        break;
+                    }
+                    Some(e) => {
+                        if check_obs {
+                            let h = hex(&Sha256::digest(observation_bytes(&s, me, &set)));
+                            r.observations_checked += 1;
+                            if h != e.obs {
+                                r.fail(format!("{at}: the observation the seat signed ({}) isn't the one recomputed from the game ({h})", e.obs));
+                                break;
+                            }
+                        }
+                        let signed = serde_json::from_str::<Value>(&e.action).map_err(|x| x.to_string()).and_then(|v| action_from_contract(&view, &v));
+                        match (strike, signed) {
+                            (None, Ok(b)) if b == a => {}
+                            (None, Ok(_)) | (None, Err(_)) => {
+                                r.fail(format!("{at}: the referee applied {} but the seat signed {}", m["action"], e.action));
+                                break;
+                            }
+                            (Some(_), Err(_)) | (Some(_), Ok(Action::EndTurn)) => {}
+                            (Some(w), Ok(_)) => {
+                                // Only lateness justifies striking a legal reply, and the transcript can't show time.
+                                late_strikes += 1;
+                                r.note(format!("{at}: struck a legal reply {} (the referee's reason: {w})", e.action));
+                            }
+                        }
+                    }
+                }
+            }
+        } else if m.get("decision").is_some_and(|d| !d.is_null()) && !verified.contains(&me) {
+            r.fail(format!("{at}: a decision index on a seat that isn't verified"));
+            break;
+        }
+        // Apply it as the referee does.
+        let refused = m.get("refused").is_some_and(|x| !x.is_null());
+        let res = if forced {
+            if in_turn != 400 {
+                r.fail(format!("{at}: a forced end of the turn after {in_turn} actions (the limit is 400)"));
+                break;
+            }
+            sim::step(&mut s, &Action::EndTurn, &mut |l: i32, _| l)
+        } else {
+            sim::step(&mut s, &a, &mut |l, h| dice.roll(l, h))
+        };
+        in_turn += 1;
+        match (res, refused) {
+            (Ok(()), false) => {}
+            (Err(_), true) if forced => {}
+            (Err(_), true) => {
+                if a != Action::EndTurn {
+                    let _ = sim::step(&mut s, &Action::EndTurn, &mut |l: i32, _| l);
+                }
+            }
+            (Ok(()), true) => {
+                r.fail(format!("{at}: the record says the engine refused {}, but it applies", m["action"]));
+                break;
+            }
+            (Err(e), false) => {
+                r.fail(format!("{at}: the engine refuses {}: {e}", m["action"]));
+                break;
+            }
+        }
+        if s.current != me || s.day != view.day {
+            in_turn = 0;
+        }
+        let h = view::state_hash(&s);
+        if m["state"] != h.as_str() {
+            r.fail(format!("{at}: the state after {} is {h}, not the record's {}", m["action"], m["state"]));
+            break;
+        }
+        r.moves += 1;
+        over = outcome(&s, max_days);
+        if refused && a == Action::EndTurn {
+            break;
+        }
+    }
+    if r.ok() {
+        r.check(true, format!("{} moves replayed: each legal for its seat, the same state hash after each", r.moves));
+        if check_obs {
+            r.check(true, format!("{} observations recomputed, each the one its seat signed", r.observations_checked));
+        }
+        for (&p, es) in &entries {
+            let used = next_decision.get(&p).copied().unwrap_or(0) as usize;
+            r.check(used == es.len(), format!("seat {p}: {used} decisions in the record, {} signed", es.len()));
+        }
+        if late_strikes > 0 {
+            r.note(format!("{late_strikes} legal replies struck: only lateness justifies that, which the transcript can't show"));
+        }
+        match &over {
+            Some(o) => {
+                let same = o["winners"] == rec["result"]["winners"] && o["reason"] == rec["result"]["reason"] && o["day"] == rec["result"]["day"];
+                r.check(same, format!("result: winners {} ({}, day {}); the record says {}", o["winners"], o["reason"], o["day"], rec["result"]));
+            }
+            None => r.fail(format!("the moves end before the game does (the record says {})", rec["result"])),
+        }
+        let h = view::state_hash(&s);
+        r.check(rec["final_state"] == h.as_str(), format!("final state {h}"));
+    }
+    r
+}

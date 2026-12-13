@@ -1,0 +1,114 @@
+# Canonical observations and the referee record
+
+A verified seat's transcript commits to the SHA-256 of every observation the referee sent it
+([verified-bots.md](verified-bots.md#verifying-a-game)). This page fixes what those bytes are, so
+anyone can recompute them, and what the referee publishes so they can: the **canonical observation**
+(`libaw-obs-v1`) and the **referee record** (`libaw-arena-referee-record` v1). `arena rerun` checks
+a game with both ([Rerunning a game](verified-bots.md#rerunning-a-game)).
+
+## The canonical observation, `libaw-obs-v1`
+
+An observation is a function of the true game state, the seat, and three settings the referee
+announces. Nothing else goes in: no map template, no usernames, no referee labels. The code is
+libaw's [`obs` module](https://github.com/collinjackson/libaw/blob/main/crates/engine/src/obs.rs)
+(`observation_bytes`). The referee sends these bytes as the request body, and the transcript
+commits to their SHA-256.
+
+The object:
+
+| Field | Value |
+|---|---|
+| `obs` | `"libaw-obs-v1"` |
+| `game` | the game id the seat was launched for (the loader refuses any other) |
+| `player_id` | the seat, which is the player to move |
+| `powers`, `dives` | the game's rules: CO powers on, Subs dive and Stealths hide |
+| `banned`, `lab_units` | unit names, sorted, no repeats |
+| `think_ms` | the time per decision, in milliseconds |
+| `turn_ms` | the whole-turn budget in milliseconds, only when the game has one (absent otherwise) |
+| `state` | the seat's view as an AWBW-style turn: libaw's `awbw::to_turn_json` of `fog::player_view(state, seat)`, with an empty template |
+
+What the view leaves out, as `fog::player_view` defines it:
+
+- **Fog of war:** enemy units outside the seat's vision, enemy cargo, enemy funds (shown as 0), and
+  who holds a property out of sight and any capture under way on it (only an HQ keeps its owner).
+- **Always:** dived Subs and hidden Stealths the seat can't see, an enemy Sonja's units' HP, and
+  tomorrow's random weather.
+
+In `state`, `gameState.terrain` is written from the view (columns of `{tiles_x, tiles_y,
+terrain_id, terrain_name}`), `countries_code` is `""`, and `gameState.fog_array` is `[]` when the
+view is partial (fog of war, or a concealed unit left out) and `""` otherwise. Reading the
+observation back with libaw's `awbw::state_from` gives the view again; libaw's `tests/obs.rs`
+checks it.
+
+**Serialization: canonical JSON.** RFC 8259 JSON with:
+
+- no whitespace between tokens;
+- object members sorted by the UTF-8 bytes of their keys;
+- integers only: decimal, no `+`, no leading zeros, no fraction or exponent (an observation
+  holds no fractional numbers, and the encoder refuses one);
+- strings escaped minimally: `\"` and `\\`, the short forms `\b \t \n \f \r`, `\u00xx` with
+  lowercase hex for the other characters below U+0020, and every other character as its UTF-8
+  bytes.
+
+These are the rules of RFC 8785 (JCS) for documents without fractional numbers. An observation
+is one line, and the loader passes it to the bot as it came.
+
+A new version gets a new `obs` string; `arena rerun` refuses one it doesn't know.
+
+## The referee record, `libaw-arena-referee-record` v1
+
+For every game with a verified seat, the referee publishes a record next to the seats'
+transcripts (a season's are at `arena-season/N/records/GAME.json` beside
+`arena-season/N/transcripts/`). It is a claim: `arena rerun` trusts none of it, and checks every
+part against the engine, the dice and the transcripts.
+
+| Field | What |
+|---|---|
+| `format`, `version` | `"libaw-arena-referee-record"`, `1` |
+| `game` | the game id, as in the seats' transcripts and launch settings |
+| `obs` | `"libaw-obs-v1"`, or `"pre-canonical"` for a game played before canonical observations (below) |
+| `think_ms`, `turn_ms` | the settings each observation announces |
+| `seed`, `luck` | the game's seed (a season's comes from its drand draw) and the dice: `"xorshift64*"` |
+| `max_days`, `day_limit` | the day limit and its rule: `"most-properties"` (after the last day, the team holding the most properties wins; a tie is a draw) |
+| `seats` | by player id: `kind` (`verified`, `open` or `other`), the public `name`, the registry name |
+| `start` | the start position as a libaw `State` (JSON), with the game's COs and rules applied |
+| `moves` | every action applied, in order (below) |
+| `result` | `winners` and `losers` (player ids), `reason` (`rout or HQ` or `day limit`), `day` |
+| `final_state` | libaw's `view::state_hash` of the final state |
+
+Each move:
+
+| Field | What |
+|---|---|
+| `seat` | the player who moved: must be the player to move |
+| `action` | the action applied, in the contract's action format |
+| `decision` | for a verified seat, which of its requests this answers: its transcript entry. Requests are numbered from 0, one per action asked for, in order |
+| `strike` | present when the seat's answer was replaced by the end of its turn: why (an illegal reply, a reply the referee never got, a late one) |
+| `forced` | present when the referee ended a turn that reached 400 actions |
+| `refused` | present when the engine refused an action the seat's view allowed; the referee then ended the turn |
+| `state` | `view::state_hash` of the state after the move |
+
+**The dice.** xorshift64* seeded with the game's seed (0 counts as 1): `x ^= x >> 12; x ^= x << 25;
+x ^= x >> 27; next = x * 0x2545F4914F6CDD1D` (64-bit). A roll in lo..=hi is `lo + next mod (hi - lo
++ 1)`. Every applied action rolls with these dice, except a forced end of turn and the end of turn
+after a refused action, which take the low end of every range.
+
+**State hashes** are libaw's `view::state_hash`, over libaw's serialization of its `State`. They
+locate the first divergence; they are tied to the libaw version the referee ran, so rerun a game
+with the libaw this repository pins in `Cargo.lock` at the time of the game.
+
+## Pre-canonical games
+
+The Arena rated pilot's games with a verified seat that were played before canonical observations sent each seat the body
+every HTTP seat got then: an AWBW turn file built on the map's AWBW template (fields the engine
+doesn't model, carried along from the template) plus referee-side fields. That body can't be
+recomputed from public data, which is why the canonical format replaced it. Their records say
+`"obs": "pre-canonical"`, and `arena rerun` checks everything about them except the observation
+hashes: every action against the signed one, its legality, every state, the result, and the
+signatures.
+
+Their records were rebuilt after the games, by replaying each one from its seed, the seat's signed
+transcript and its open opponent, whose WebAssembly bot is deterministic. Every rebuilt game
+reached the published result. The operator also recomputed every pre-canonical observation with
+the old format and its private template: each one hashed to what the seat signed. That last check
+is the operator's word, not something you can rerun.
