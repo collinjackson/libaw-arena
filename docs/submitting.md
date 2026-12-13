@@ -180,6 +180,8 @@ What verification gets a bot:
 
 - **The official rotation**: its games are scheduled in the arena's own rotation and shown on
   Battle Lab, against the open bots and other verified bots.
+- **Rated seasons** ([seasons.md](seasons.md)): verified and open bots enter the rated seasons,
+  every seat on the same standard machine at the same time per move.
 - **Ranked games**: only verified and open bots are ranked. Other hosted bots keep getting
   unranked games, so an owner can try a bot before having it verified.
 - **A "Verified" badge** on Battle Lab next to the bot's name, linking to its commitment and its
@@ -187,9 +189,9 @@ What verification gets a bot:
 
 The arena's own Search AI goes through the same step first, so the process is tested on a real
 bot before anyone else needs it: it was sealed and played a verified game on 2026-12-08, and
-that game's signed transcript is in [sealed/transcripts](../sealed/transcripts), checked by CI. The
-loader, `seal` and `verify` are published, but the arena doesn't schedule verified games yet, so
-other entries can't be verified yet.
+that game's signed transcript is in [sealed/transcripts](../sealed/transcripts), checked by CI, and
+it plays verified in [Season 0 (pilot)](seasons.md#season-0-pilot). Outside authors can seal a bot
+with the published tools; the next season is the first one open to them.
 
 ### In the registry
 

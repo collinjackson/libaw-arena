@@ -1,0 +1,3868 @@
+{
+ "season": "0",
+ "title": "Season 0 (pilot)",
+ "status": "pilot",
+ "rating": "Bradley-Terry, Elo scale (reference 1500), \u00b1 two standard errors",
+ "counted": 162,
+ "void": 0,
+ "scheduled": 210,
+ "updated": "2026-12-13T03:27:20Z",
+ "rows": [
+  {
+   "name": "search-ai",
+   "title": "Search AI",
+   "kind": "verified",
+   "rating": 1973,
+   "pm": 508,
+   "games": 12,
+   "wins": 11,
+   "draws": 0,
+   "losses": 1,
+   "forfeits": 0,
+   "points": 22,
+   "rank": 1
+  },
+  {
+   "name": "awbw-sim-greedy",
+   "title": "Greedy",
+   "kind": "open",
+   "rating": 1965,
+   "pm": 426,
+   "games": 52,
+   "wins": 49,
+   "draws": 0,
+   "losses": 3,
+   "forfeits": 0,
+   "points": 98,
+   "rank": 2
+  },
+  {
+   "name": "hinted",
+   "title": "Hinted",
+   "kind": "open",
+   "rating": 1593,
+   "pm": 391,
+   "games": 52,
+   "wins": 34,
+   "draws": 0,
+   "losses": 18,
+   "forfeits": 0,
+   "points": 68,
+   "rank": 3
+  },
+  {
+   "name": "greedy",
+   "title": "Example Greedy",
+   "kind": "open",
+   "rating": 1583,
+   "pm": 391,
+   "games": 52,
+   "wins": 33,
+   "draws": 1,
+   "losses": 18,
+   "forfeits": 0,
+   "points": 67,
+   "rank": 4
+  },
+  {
+   "name": "arena-example-bot",
+   "title": "Example Bot",
+   "kind": "open",
+   "rating": 1380,
+   "pm": 395,
+   "games": 52,
+   "wins": 24,
+   "draws": 0,
+   "losses": 28,
+   "forfeits": 0,
+   "points": 48,
+   "rank": 5
+  },
+  {
+   "name": "random",
+   "title": "Random",
+   "kind": "open",
+   "rating": 878,
+   "pm": 476,
+   "games": 52,
+   "wins": 3,
+   "draws": 7,
+   "losses": 42,
+   "forfeits": 0,
+   "points": 13,
+   "rank": 6
+  },
+  {
+   "name": "baseline",
+   "title": "Baseline",
+   "kind": "open",
+   "rating": 801,
+   "pm": 485,
+   "games": 52,
+   "wins": 0,
+   "draws": 8,
+   "losses": 44,
+   "forfeits": 0,
+   "points": 8,
+   "rank": 7
+  }
+ ],
+ "played": 162,
+ "links": {
+  "results": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/results.json",
+  "rules": "https://github.com/collinjackson/libaw-arena/blob/main/docs/seasons.md",
+  "season": "https://github.com/collinjackson/libaw-arena/tree/main/seasons/0"
+ },
+ "games": [
+  {
+   "i": 0,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Kindle"
+    }
+   },
+   "winner": "2",
+   "days": 17,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000001.json",
+   "transcripts": {
+    "1": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000001-1.json"
+   }
+  },
+  {
+   "i": 1,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Kindle"
+    }
+   },
+   "winner": "2",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000011.json",
+   "transcripts": {
+    "2": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000011-2.json"
+   }
+  },
+  {
+   "i": 2,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Hawke"
+    }
+   },
+   "winner": "1",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000021.json",
+   "transcripts": {
+    "1": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000021-1.json"
+   }
+  },
+  {
+   "i": 3,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Hawke"
+    }
+   },
+   "winner": "2",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000031.json",
+   "transcripts": {
+    "2": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000031-2.json"
+   }
+  },
+  {
+   "i": 4,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Jess"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Jugger"
+    }
+   },
+   "winner": "1",
+   "days": 11,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000041.json",
+   "transcripts": {
+    "1": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000041-1.json"
+   }
+  },
+  {
+   "i": 5,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Jess"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Jugger"
+    }
+   },
+   "winner": "2",
+   "days": 11,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000051.json",
+   "transcripts": {
+    "2": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000051-2.json"
+   }
+  },
+  {
+   "i": 6,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Kindle"
+    }
+   },
+   "winner": "1",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000061.json",
+   "transcripts": {
+    "1": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000061-1.json"
+   }
+  },
+  {
+   "i": 7,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Kindle"
+    }
+   },
+   "winner": "2",
+   "days": 13,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000071.json",
+   "transcripts": {
+    "2": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000071-2.json"
+   }
+  },
+  {
+   "i": 8,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Grit"
+    }
+   },
+   "winner": "1",
+   "days": 13,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000081.json",
+   "transcripts": {
+    "1": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000081-1.json"
+   }
+  },
+  {
+   "i": 9,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Grit"
+    }
+   },
+   "winner": "2",
+   "days": 13,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000091.json",
+   "transcripts": {
+    "2": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000091-2.json"
+   }
+  },
+  {
+   "i": 10,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Kindle"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Olaf"
+    }
+   },
+   "winner": "1",
+   "days": 11,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000101.json",
+   "transcripts": {
+    "1": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000101-1.json"
+   }
+  },
+  {
+   "i": 11,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Kindle"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Olaf"
+    }
+   },
+   "winner": "2",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000111.json",
+   "transcripts": {
+    "2": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000111-2.json"
+   }
+  },
+  {
+   "i": 12,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sensei"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Nell"
+    }
+   },
+   "winner": "1",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000121.json",
+   "transcripts": {}
+  },
+  {
+   "i": 13,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Sensei"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Nell"
+    }
+   },
+   "winner": "2",
+   "days": 9,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000131.json",
+   "transcripts": {}
+  },
+  {
+   "i": 14,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Eagle"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "1",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000141.json",
+   "transcripts": {}
+  },
+  {
+   "i": 15,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Eagle"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "2",
+   "days": 13,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000151.json",
+   "transcripts": {}
+  },
+  {
+   "i": 16,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Jake"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Drake"
+    }
+   },
+   "winner": "1",
+   "days": 15,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000161.json",
+   "transcripts": {}
+  },
+  {
+   "i": 17,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Jake"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Drake"
+    }
+   },
+   "winner": "2",
+   "days": 15,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000171.json",
+   "transcripts": {}
+  },
+  {
+   "i": 18,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Hachi"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Sasha"
+    }
+   },
+   "winner": "1",
+   "days": 13,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000181.json",
+   "transcripts": {}
+  },
+  {
+   "i": 19,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Hachi"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
+    }
+   },
+   "winner": "2",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000191.json",
+   "transcripts": {}
+  },
+  {
+   "i": 20,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sonja"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Lash"
+    }
+   },
+   "winner": "1",
+   "days": 12,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000201.json",
+   "transcripts": {}
+  },
+  {
+   "i": 21,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Sonja"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Lash"
+    }
+   },
+   "winner": "2",
+   "days": 9,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000211.json",
+   "transcripts": {}
+  },
+  {
+   "i": 22,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Rachel"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Sonja"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000221.json",
+   "transcripts": {}
+  },
+  {
+   "i": 23,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Rachel"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Sonja"
+    }
+   },
+   "winner": "1",
+   "days": 11,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000231.json",
+   "transcripts": {}
+  },
+  {
+   "i": 24,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Grimm"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Grimm"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000241.json",
+   "transcripts": {}
+  },
+  {
+   "i": 25,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Grimm"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Grimm"
+    }
+   },
+   "winner": "1",
+   "days": 8,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000251.json",
+   "transcripts": {}
+  },
+  {
+   "i": 26,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Kindle"
+    }
+   },
+   "winner": "2",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000261.json",
+   "transcripts": {}
+  },
+  {
+   "i": 27,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Kindle"
+    }
+   },
+   "winner": "1",
+   "days": 17,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000271.json",
+   "transcripts": {}
+  },
+  {
+   "i": 28,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Olaf"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000281.json",
+   "transcripts": {}
+  },
+  {
+   "i": 29,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Olaf"
+    }
+   },
+   "winner": null,
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000291.json",
+   "transcripts": {}
+  },
+  {
+   "i": 30,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Adder"
+    }
+   },
+   "winner": "2",
+   "days": 29,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000301.json",
+   "transcripts": {}
+  },
+  {
+   "i": 31,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Adder"
+    }
+   },
+   "winner": "2",
+   "days": 24,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000311.json",
+   "transcripts": {}
+  },
+  {
+   "i": 32,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Rachel"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Olaf"
+    }
+   },
+   "winner": "1",
+   "days": 26,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000321.json",
+   "transcripts": {}
+  },
+  {
+   "i": 33,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Rachel"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Olaf"
+    }
+   },
+   "winner": "2",
+   "days": 19,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000331.json",
+   "transcripts": {}
+  },
+  {
+   "i": 34,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Sasha"
+    }
+   },
+   "winner": "1",
+   "days": 20,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000341.json",
+   "transcripts": {}
+  },
+  {
+   "i": 35,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Sasha"
+    }
+   },
+   "winner": "2",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000351.json",
+   "transcripts": {}
+  },
+  {
+   "i": 36,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Sensei"
+    }
+   },
+   "winner": "1",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000361.json",
+   "transcripts": {}
+  },
+  {
+   "i": 37,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Sensei"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000371.json",
+   "transcripts": {}
+  },
+  {
+   "i": 38,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Sensei"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Kanbei"
+    }
+   },
+   "winner": "1",
+   "days": 19,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000381.json",
+   "transcripts": {}
+  },
+  {
+   "i": 39,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Sensei"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Kanbei"
+    }
+   },
+   "winner": "2",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000391.json",
+   "transcripts": {}
+  },
+  {
+   "i": 40,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Colin"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000401.json",
+   "transcripts": {}
+  },
+  {
+   "i": 41,
+   "attempt": 1,
+   "map": "Caustic Finale",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Colin"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "2",
+   "days": 26,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000411.json",
+   "transcripts": {}
+  },
+  {
+   "i": 54,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Sami"
+    }
+   },
+   "winner": "1",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000541.json",
+   "transcripts": {}
+  },
+  {
+   "i": 55,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sami"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000551.json",
+   "transcripts": {}
+  },
+  {
+   "i": 56,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Sasha"
+    }
+   },
+   "winner": "1",
+   "days": 23,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000561.json",
+   "transcripts": {}
+  },
+  {
+   "i": 57,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
+    }
+   },
+   "winner": "2",
+   "days": 15,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000571.json",
+   "transcripts": {}
+  },
+  {
+   "i": 58,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Rachel"
+    }
+   },
+   "winner": "1",
+   "days": 19,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000581.json",
+   "transcripts": {}
+  },
+  {
+   "i": 59,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Rachel"
+    }
+   },
+   "winner": "2",
+   "days": 20,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000591.json",
+   "transcripts": {}
+  },
+  {
+   "i": 60,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Grit"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Sensei"
+    }
+   },
+   "winner": "1",
+   "days": 18,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000601.json",
+   "transcripts": {}
+  },
+  {
+   "i": 61,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Grit"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sensei"
+    }
+   },
+   "winner": "2",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000611.json",
+   "transcripts": {}
+  },
+  {
+   "i": 62,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Eagle"
+    }
+   },
+   "winner": "1",
+   "days": 19,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000621.json",
+   "transcripts": {}
+  },
+  {
+   "i": 63,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Eagle"
+    }
+   },
+   "winner": "2",
+   "days": 17,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000631.json",
+   "transcripts": {}
+  },
+  {
+   "i": 64,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Lash"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000641.json",
+   "transcripts": {}
+  },
+  {
+   "i": 65,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Lash"
+    }
+   },
+   "winner": "1",
+   "days": 12,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000651.json",
+   "transcripts": {}
+  },
+  {
+   "i": 66,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Olaf"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000661.json",
+   "transcripts": {}
+  },
+  {
+   "i": 67,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Olaf"
+    }
+   },
+   "winner": "1",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000671.json",
+   "transcripts": {}
+  },
+  {
+   "i": 68,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Hawke"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000681.json",
+   "transcripts": {}
+  },
+  {
+   "i": 69,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Hawke"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000691.json",
+   "transcripts": {}
+  },
+  {
+   "i": 70,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Nell"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Grit"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000701.json",
+   "transcripts": {}
+  },
+  {
+   "i": 71,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Nell"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Grit"
+    }
+   },
+   "winner": null,
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000711.json",
+   "transcripts": {}
+  },
+  {
+   "i": 72,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Andy"
+    }
+   },
+   "winner": "2",
+   "days": 23,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000721.json",
+   "transcripts": {}
+  },
+  {
+   "i": 73,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Andy"
+    }
+   },
+   "winner": "1",
+   "days": 26,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000731.json",
+   "transcripts": {}
+  },
+  {
+   "i": 74,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Koal"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Jess"
+    }
+   },
+   "winner": "1",
+   "days": 28,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000741.json",
+   "transcripts": {}
+  },
+  {
+   "i": 75,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Koal"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Jess"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000751.json",
+   "transcripts": {}
+  },
+  {
+   "i": 76,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Hachi"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Colin"
+    }
+   },
+   "winner": "1",
+   "days": 22,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000761.json",
+   "transcripts": {}
+  },
+  {
+   "i": 77,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Hachi"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Colin"
+    }
+   },
+   "winner": "2",
+   "days": 22,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000771.json",
+   "transcripts": {}
+  },
+  {
+   "i": 78,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Eagle"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Nell"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000781.json",
+   "transcripts": {}
+  },
+  {
+   "i": 79,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Eagle"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Nell"
+    }
+   },
+   "winner": "2",
+   "days": 19,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000791.json",
+   "transcripts": {}
+  },
+  {
+   "i": 80,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Rachel"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Rachel"
+    }
+   },
+   "winner": "1",
+   "days": 22,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000801.json",
+   "transcripts": {}
+  },
+  {
+   "i": 81,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Rachel"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Rachel"
+    }
+   },
+   "winner": "2",
+   "days": 17,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000811.json",
+   "transcripts": {}
+  },
+  {
+   "i": 82,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Hawke"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Sasha"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000821.json",
+   "transcripts": {}
+  },
+  {
+   "i": 83,
+   "attempt": 1,
+   "map": "A Hope Forlorn",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Hawke"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Sasha"
+    }
+   },
+   "winner": "2",
+   "days": 19,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000831.json",
+   "transcripts": {}
+  },
+  {
+   "i": 96,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Grit"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Kanbei"
+    }
+   },
+   "winner": "1",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000961.json",
+   "transcripts": {}
+  },
+  {
+   "i": 97,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Grit"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Kanbei"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000971.json",
+   "transcripts": {}
+  },
+  {
+   "i": 98,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Sturm"
+    }
+   },
+   "winner": "1",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000981.json",
+   "transcripts": {}
+  },
+  {
+   "i": 99,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sturm"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000991.json",
+   "transcripts": {}
+  },
+  {
+   "i": 100,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Sturm"
+    }
+   },
+   "winner": "1",
+   "days": 21,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001001.json",
+   "transcripts": {}
+  },
+  {
+   "i": 101,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sturm"
+    }
+   },
+   "winner": "2",
+   "days": 23,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001011.json",
+   "transcripts": {}
+  },
+  {
+   "i": 102,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "1",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001021.json",
+   "transcripts": {}
+  },
+  {
+   "i": 103,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "2",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001031.json",
+   "transcripts": {}
+  },
+  {
+   "i": 104,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "1",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001041.json",
+   "transcripts": {}
+  },
+  {
+   "i": 105,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "2",
+   "days": 11,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001051.json",
+   "transcripts": {}
+  },
+  {
+   "i": 106,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Javier"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001061.json",
+   "transcripts": {}
+  },
+  {
+   "i": 107,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Javier"
+    }
+   },
+   "winner": "1",
+   "days": 11,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001071.json",
+   "transcripts": {}
+  },
+  {
+   "i": 108,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Kindle"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Max"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001081.json",
+   "transcripts": {}
+  },
+  {
+   "i": 109,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Kindle"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Max"
+    }
+   },
+   "winner": "1",
+   "days": 9,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001091.json",
+   "transcripts": {}
+  },
+  {
+   "i": 110,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Hawke"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Hawke"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001101.json",
+   "transcripts": {}
+  },
+  {
+   "i": 111,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Hawke"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Hawke"
+    }
+   },
+   "winner": "1",
+   "days": 27,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001111.json",
+   "transcripts": {}
+  },
+  {
+   "i": 112,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Grit"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Hawke"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001121.json",
+   "transcripts": {}
+  },
+  {
+   "i": 113,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Grit"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Hawke"
+    }
+   },
+   "winner": null,
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001131.json",
+   "transcripts": {}
+  },
+  {
+   "i": 114,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Javier"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Olaf"
+    }
+   },
+   "winner": "2",
+   "days": 19,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001141.json",
+   "transcripts": {}
+  },
+  {
+   "i": 115,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Javier"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Olaf"
+    }
+   },
+   "winner": "2",
+   "days": 27,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001151.json",
+   "transcripts": {}
+  },
+  {
+   "i": 116,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Kindle"
+    }
+   },
+   "winner": "1",
+   "days": 29,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001161.json",
+   "transcripts": {}
+  },
+  {
+   "i": 117,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Kindle"
+    }
+   },
+   "winner": "2",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001171.json",
+   "transcripts": {}
+  },
+  {
+   "i": 118,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Rachel"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Olaf"
+    }
+   },
+   "winner": "1",
+   "days": 17,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001181.json",
+   "transcripts": {}
+  },
+  {
+   "i": 119,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Rachel"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Olaf"
+    }
+   },
+   "winner": "2",
+   "days": 15,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001191.json",
+   "transcripts": {}
+  },
+  {
+   "i": 120,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Colin"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Javier"
+    }
+   },
+   "winner": "1",
+   "days": 15,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001201.json",
+   "transcripts": {}
+  },
+  {
+   "i": 121,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Colin"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Javier"
+    }
+   },
+   "winner": "2",
+   "days": 12,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001211.json",
+   "transcripts": {}
+  },
+  {
+   "i": 122,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "1",
+   "days": 13,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001221.json",
+   "transcripts": {}
+  },
+  {
+   "i": 123,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Von Bolt"
+    }
+   },
+   "winner": "2",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001231.json",
+   "transcripts": {}
+  },
+  {
+   "i": 124,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Hachi"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Sturm"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001241.json",
+   "transcripts": {}
+  },
+  {
+   "i": 125,
+   "attempt": 1,
+   "map": "Amber Valley",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Hachi"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Sturm"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001251.json",
+   "transcripts": {}
+  },
+  {
+   "i": 138,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Rachel"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001381.json",
+   "transcripts": {}
+  },
+  {
+   "i": 139,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Rachel"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001391.json",
+   "transcripts": {}
+  },
+  {
+   "i": 140,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Sasha"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001401.json",
+   "transcripts": {}
+  },
+  {
+   "i": 141,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
+    }
+   },
+   "winner": "1",
+   "days": 26,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001411.json",
+   "transcripts": {}
+  },
+  {
+   "i": 142,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sensei"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Kanbei"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001421.json",
+   "transcripts": {}
+  },
+  {
+   "i": 143,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Sensei"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Kanbei"
+    }
+   },
+   "winner": "2",
+   "days": 10,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001431.json",
+   "transcripts": {}
+  },
+  {
+   "i": 144,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Grit"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001441.json",
+   "transcripts": {}
+  },
+  {
+   "i": 145,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Grit"
+    }
+   },
+   "winner": "1",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001451.json",
+   "transcripts": {}
+  },
+  {
+   "i": 146,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Sasha"
+    }
+   },
+   "winner": "1",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001461.json",
+   "transcripts": {}
+  },
+  {
+   "i": 147,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha"
+    }
+   },
+   "winner": "2",
+   "days": 11,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001471.json",
+   "transcripts": {}
+  },
+  {
+   "i": 148,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Hawke"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Sasha"
+    }
+   },
+   "winner": "2",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001481.json",
+   "transcripts": {}
+  },
+  {
+   "i": 149,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Hawke"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Sasha"
+    }
+   },
+   "winner": "1",
+   "days": 20,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001491.json",
+   "transcripts": {}
+  },
+  {
+   "i": 150,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Olaf"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001501.json",
+   "transcripts": {}
+  },
+  {
+   "i": 151,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Olaf"
+    }
+   },
+   "winner": null,
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001511.json",
+   "transcripts": {}
+  },
+  {
+   "i": 152,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Drake"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Koal"
+    }
+   },
+   "winner": "2",
+   "days": 12,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001521.json",
+   "transcripts": {}
+  },
+  {
+   "i": 153,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Drake"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Koal"
+    }
+   },
+   "winner": "1",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001531.json",
+   "transcripts": {}
+  },
+  {
+   "i": 154,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Sensei"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Sasha"
+    }
+   },
+   "winner": null,
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001541.json",
+   "transcripts": {}
+  },
+  {
+   "i": 155,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Sensei"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Sasha"
+    }
+   },
+   "winner": null,
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001551.json",
+   "transcripts": {}
+  },
+  {
+   "i": 156,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Hachi"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001561.json",
+   "transcripts": {}
+  },
+  {
+   "i": 157,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Hachi"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001571.json",
+   "transcripts": {}
+  },
+  {
+   "i": 158,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Max"
+    }
+   },
+   "winner": "1",
+   "days": 24,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001581.json",
+   "transcripts": {}
+  },
+  {
+   "i": 159,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Max"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Max"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001591.json",
+   "transcripts": {}
+  },
+  {
+   "i": 160,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Grit"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Kanbei"
+    }
+   },
+   "winner": "1",
+   "days": 20,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001601.json",
+   "transcripts": {}
+  },
+  {
+   "i": 161,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Grit"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Kanbei"
+    }
+   },
+   "winner": "2",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001611.json",
+   "transcripts": {}
+  },
+  {
+   "i": 162,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Sonja"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Grimm"
+    }
+   },
+   "winner": "2",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001621.json",
+   "transcripts": {}
+  },
+  {
+   "i": 163,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Sonja"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Grimm"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001631.json",
+   "transcripts": {}
+  },
+  {
+   "i": 164,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Max"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001641.json",
+   "transcripts": {}
+  },
+  {
+   "i": 165,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Max"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001651.json",
+   "transcripts": {}
+  },
+  {
+   "i": 166,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Javier"
+    }
+   },
+   "winner": "1",
+   "days": 17,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001661.json",
+   "transcripts": {}
+  },
+  {
+   "i": 167,
+   "attempt": 1,
+   "map": "Brush With Death",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Von Bolt"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Javier"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001671.json",
+   "transcripts": {}
+  },
+  {
+   "i": 180,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Andy"
+    }
+   },
+   "winner": "1",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001801.json",
+   "transcripts": {}
+  },
+  {
+   "i": 181,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Sami"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001811.json",
+   "transcripts": {}
+  },
+  {
+   "i": 182,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Kindle"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Max"
+    }
+   },
+   "winner": "1",
+   "days": 15,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001821.json",
+   "transcripts": {}
+  },
+  {
+   "i": 183,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Kindle"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Max"
+    }
+   },
+   "winner": "2",
+   "days": 24,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001831.json",
+   "transcripts": {}
+  },
+  {
+   "i": 184,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Drake"
+    }
+   },
+   "winner": "1",
+   "days": 21,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001841.json",
+   "transcripts": {}
+  },
+  {
+   "i": 185,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Drake"
+    }
+   },
+   "winner": "2",
+   "days": 15,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001851.json",
+   "transcripts": {}
+  },
+  {
+   "i": 186,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Lash"
+    }
+   },
+   "winner": "1",
+   "days": 18,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001861.json",
+   "transcripts": {}
+  },
+  {
+   "i": 187,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Lash"
+    }
+   },
+   "winner": "2",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001871.json",
+   "transcripts": {}
+  },
+  {
+   "i": 188,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Rachel"
+    }
+   },
+   "winner": "1",
+   "days": 16,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001881.json",
+   "transcripts": {}
+  },
+  {
+   "i": 189,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Andy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Rachel"
+    }
+   },
+   "winner": "2",
+   "days": 12,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001891.json",
+   "transcripts": {}
+  },
+  {
+   "i": 190,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Adder"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Drake"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001901.json",
+   "transcripts": {}
+  },
+  {
+   "i": 191,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Adder"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Drake"
+    }
+   },
+   "winner": "1",
+   "days": 15,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001911.json",
+   "transcripts": {}
+  },
+  {
+   "i": 192,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Adder"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Andy"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001921.json",
+   "transcripts": {}
+  },
+  {
+   "i": 193,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Adder"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Andy"
+    }
+   },
+   "winner": "1",
+   "days": 9,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001931.json",
+   "transcripts": {}
+  },
+  {
+   "i": 194,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Nell"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001941.json",
+   "transcripts": {}
+  },
+  {
+   "i": 195,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Nell"
+    }
+   },
+   "winner": "1",
+   "days": 26,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001951.json",
+   "transcripts": {}
+  },
+  {
+   "i": 196,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Colin"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Kanbei"
+    }
+   },
+   "winner": null,
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001961.json",
+   "transcripts": {}
+  },
+  {
+   "i": 197,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Colin"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Kanbei"
+    }
+   },
+   "winner": null,
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001971.json",
+   "transcripts": {}
+  },
+  {
+   "i": 198,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Rachel"
+    }
+   },
+   "winner": "2",
+   "days": 18,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001981.json",
+   "transcripts": {}
+  },
+  {
+   "i": 199,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Lash"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Rachel"
+    }
+   },
+   "winner": "1",
+   "days": 24,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001991.json",
+   "transcripts": {}
+  },
+  {
+   "i": 200,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Nell"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Javier"
+    }
+   },
+   "winner": "1",
+   "days": 26,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002001.json",
+   "transcripts": {}
+  },
+  {
+   "i": 201,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Nell"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Javier"
+    }
+   },
+   "winner": "2",
+   "days": 17,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002011.json",
+   "transcripts": {}
+  },
+  {
+   "i": 202,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Grit"
+    }
+   },
+   "winner": "1",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002021.json",
+   "transcripts": {}
+  },
+  {
+   "i": 203,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Kanbei"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Grit"
+    }
+   },
+   "winner": "2",
+   "days": 14,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002031.json",
+   "transcripts": {}
+  },
+  {
+   "i": 204,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Eagle"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Olaf"
+    }
+   },
+   "winner": "1",
+   "days": 18,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002041.json",
+   "transcripts": {}
+  },
+  {
+   "i": 205,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Eagle"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Olaf"
+    }
+   },
+   "winner": "2",
+   "days": 11,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002051.json",
+   "transcripts": {}
+  },
+  {
+   "i": 206,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Javier"
+    }
+   },
+   "winner": "1",
+   "days": 12,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002061.json",
+   "transcripts": {}
+  },
+  {
+   "i": 207,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Sasha"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Javier"
+    }
+   },
+   "winner": "2",
+   "days": 13,
+   "end": "rout or HQ",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002071.json",
+   "transcripts": {}
+  },
+  {
+   "i": 208,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Jake"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Grimm"
+    }
+   },
+   "winner": "1",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002081.json",
+   "transcripts": {}
+  },
+  {
+   "i": 209,
+   "attempt": 1,
+   "map": "Celeste",
+   "status": "played",
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Jake"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Grimm"
+    }
+   },
+   "winner": "2",
+   "days": 30,
+   "end": "day limit",
+   "reason": null,
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000002091.json",
+   "transcripts": {}
+  }
+ ]
+}
