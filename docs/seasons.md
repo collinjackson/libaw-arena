@@ -130,6 +130,12 @@ the same seed, map, seats and COs. A game that dies twice stays void, and says w
 The Arena rated pilot is a pilot. These are still open, and each is worth knowing before reading much into its
 ratings:
 
+- **Baseline's pilot results are invalid.** Its module was built with an older libaw than the
+  referee's, so it couldn't decode its view (`VIEW`, postcard) and ended every turn without
+  moving a unit (0-8-52, with no strikes recorded). Fixed in 8aa44c7: Baseline pins the host's
+  libaw, and a view it can't read is now a strike. Its opponents' wins against it were walkovers,
+  which inflate their records slightly; no other open bot reads `VIEW`, so their own play was
+  unaffected.
 - **Only our own bots and the open example bots entered.** Search AI is the only verified bot, and
   the arena's operator is its author.
 - **The first sealed games' observations can't be rerun.** Every game with a verified seat has a
