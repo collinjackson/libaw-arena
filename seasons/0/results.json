@@ -1,6 +1,6 @@
 {
  "season": "0",
- "updated": "2026-12-13T03:27:20Z",
+ "updated": "2026-12-13T04:54:40Z",
  "scheduled": 210,
  "games": [
   {
@@ -1726,6 +1726,618 @@
    "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000411.json"
   },
   {
+   "i": 42,
+   "attempt": 1,
+   "game": 9000000421,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 1,
+   "seed": 6954894779050146123,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Javier",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Sasha",
+     "kind": "open",
+     "sha256": "7838801edeb69696ad46856a8aaf91777e85f5a51c4fd2e69259c2b86c2a1ef4"
+    }
+   },
+   "started": "2026-12-13T03:26:55Z",
+   "finished": "2026-12-13T03:31:55Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 21,
+   "transcripts": {
+    "1": {
+     "decisions": 416,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "d89690f0bec887dfde0a7c21a272aa255c6477e362d3910c022b6eceef628cfd",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000421-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000421.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000421.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000421.json"
+  },
+  {
+   "i": 43,
+   "attempt": 1,
+   "game": 9000000431,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 2,
+   "seed": 7588356485530359030,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Javier",
+     "kind": "open",
+     "sha256": "7838801edeb69696ad46856a8aaf91777e85f5a51c4fd2e69259c2b86c2a1ef4"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Sasha",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:27:24Z",
+   "finished": "2026-12-13T03:32:14Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 19,
+   "transcripts": {
+    "2": {
+     "decisions": 453,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "447f953a841a6af61b556cd980a31cd8cd0aba0da3cdce51de72cf9403e11d3d",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000431-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000431.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000431.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000431.json"
+  },
+  {
+   "i": 44,
+   "attempt": 1,
+   "game": 9000000441,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~baseline",
+   "leg": 1,
+   "seed": 8066849324316114566,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Koal",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Jess",
+     "kind": "open",
+     "sha256": "59eceb250644265fb4e4c258ab157fe75a58bae854e32385ed457f97be62f6ac"
+    }
+   },
+   "started": "2026-12-13T03:32:05Z",
+   "finished": "2026-12-13T03:34:34Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 14,
+   "transcripts": {
+    "1": {
+     "decisions": 237,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "467fe199a544d051c77633bfce9ebc111e8a3d3f647245deee9dcd9995a9bb23",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000441-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000441.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000441.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000441.json"
+  },
+  {
+   "i": 45,
+   "attempt": 1,
+   "game": 9000000451,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~baseline",
+   "leg": 2,
+   "seed": 7513610452315049594,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Koal",
+     "kind": "open",
+     "sha256": "59eceb250644265fb4e4c258ab157fe75a58bae854e32385ed457f97be62f6ac"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Jess",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:32:26Z",
+   "finished": "2026-12-13T03:35:06Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 14,
+   "transcripts": {
+    "2": {
+     "decisions": 259,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "dbeb42d235bd0ebaa287123db6201a3ac7af9473bc95d0bdcd0daa8fbb9bf2a5",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000451-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000451.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000451.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000451.json"
+  },
+  {
+   "i": 46,
+   "attempt": 1,
+   "game": 9000000461,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~hinted",
+   "leg": 1,
+   "seed": 7771556336151770952,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Colin",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Kanbei",
+     "kind": "open",
+     "sha256": "59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10"
+    }
+   },
+   "started": "2026-12-13T03:34:45Z",
+   "finished": "2026-12-13T03:40:08Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 21,
+   "transcripts": {
+    "1": {
+     "decisions": 551,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "9804b7b86cac0b25c78e14e7d2c59e507ea27936e6ceac36482445efabee59c3",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000461-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000461.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000461.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000461.json"
+  },
+  {
+   "i": 47,
+   "attempt": 1,
+   "game": 9000000471,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~hinted",
+   "leg": 2,
+   "seed": 5334820756452173728,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Colin",
+     "kind": "open",
+     "sha256": "59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Kanbei",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:35:16Z",
+   "finished": "2026-12-13T03:38:37Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 14,
+   "transcripts": {
+    "2": {
+     "decisions": 252,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "26dd918ab84851fee9062288ade900481c0693442030e1424e302ddf391add4a",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000471-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000471.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000471.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000471.json"
+  },
+  {
+   "i": 48,
+   "attempt": 1,
+   "game": 9000000481,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~greedy",
+   "leg": 1,
+   "seed": 10210999111211057145,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Eagle",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Javier",
+     "kind": "open",
+     "sha256": "a23d82974854b4a937eda16153766666642b1e8cb134c7192c0f160dd1aeaa94"
+    }
+   },
+   "started": "2026-12-13T03:38:47Z",
+   "finished": "2026-12-13T03:42:38Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 17,
+   "transcripts": {
+    "1": {
+     "decisions": 373,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "ec4828fb282bbfd08f2c1900330fc5bab44a9985f4961b2afbb89e5d5d029e38",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000481-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000481.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000481.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000481.json"
+  },
+  {
+   "i": 49,
+   "attempt": 1,
+   "game": 9000000491,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~greedy",
+   "leg": 2,
+   "seed": 2428115386141154352,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Eagle",
+     "kind": "open",
+     "sha256": "a23d82974854b4a937eda16153766666642b1e8cb134c7192c0f160dd1aeaa94"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Javier",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:40:18Z",
+   "finished": "2026-12-13T03:43:19Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 14,
+   "transcripts": {
+    "2": {
+     "decisions": 239,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "458cb4a0d1f3f95a65f29ed34ae1ec1b20463c870b59d173e645f2efa075a2fa",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000491-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000491.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000491.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000491.json"
+  },
+  {
+   "i": 50,
+   "attempt": 1,
+   "game": 9000000501,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 1,
+   "seed": 2217151097888183353,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Grit",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Sensei",
+     "kind": "open",
+     "sha256": "09cd76902073d24e4b20e6915c6d4b24cc6c61488a850a1bbf23b35d3082df91"
+    }
+   },
+   "started": "2026-12-13T03:42:47Z",
+   "finished": "2026-12-13T03:47:15Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 17,
+   "transcripts": {
+    "1": {
+     "decisions": 363,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "85cf8ac1e6dc70db26ed408671e780d8165b905605592bbd23cff66c40bb2ad3",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000501-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000501.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000501.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000501.json"
+  },
+  {
+   "i": 51,
+   "attempt": 1,
+   "game": 9000000511,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 2,
+   "seed": 12847750721387872689,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Grit",
+     "kind": "open",
+     "sha256": "09cd76902073d24e4b20e6915c6d4b24cc6c61488a850a1bbf23b35d3082df91"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Sensei",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:43:29Z",
+   "finished": "2026-12-13T03:47:04Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 15,
+   "transcripts": {
+    "2": {
+     "decisions": 294,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "e4e884d9b1723f66aa0ff5632cb32c417ce69286cdcaebcfe2c3013205aa5a8d",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000511-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000511.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000511.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000511.json"
+  },
+  {
+   "i": 52,
+   "attempt": 1,
+   "game": 9000000521,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~random",
+   "leg": 1,
+   "seed": 12974399760436430212,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Lash",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Jess",
+     "kind": "open",
+     "sha256": "619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d"
+    }
+   },
+   "started": "2026-12-13T03:47:14Z",
+   "finished": "2026-12-13T03:50:02Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 14,
+   "transcripts": {
+    "1": {
+     "decisions": 235,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "68d805dc78afe644bc70cfd7332d849426c1376815de0e28707e50df630c039a",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000521-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000521.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000521.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000521.json"
+  },
+  {
+   "i": 53,
+   "attempt": 1,
+   "game": 9000000531,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~random",
+   "leg": 2,
+   "seed": 3257975943307151465,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Lash",
+     "kind": "open",
+     "sha256": "619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Jess",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:47:25Z",
+   "finished": "2026-12-13T03:50:27Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 14,
+   "transcripts": {
+    "2": {
+     "decisions": 252,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "36bf139d822545fa9723cab618ec0707f9fc47f80f1de9b85afd930c074dc17a",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000531-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000531.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000531.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000531.json"
+  },
+  {
    "i": 54,
    "attempt": 1,
    "game": 9000000541,
@@ -2834,6 +3446,618 @@
    "ranked": true,
    "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000831.json",
    "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000831.json"
+  },
+  {
+   "i": 84,
+   "attempt": 1,
+   "game": 9000000841,
+   "map": "Amber Valley",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 1,
+   "seed": 10772524959994861949,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Andy",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Eagle",
+     "kind": "open",
+     "sha256": "7838801edeb69696ad46856a8aaf91777e85f5a51c4fd2e69259c2b86c2a1ef4"
+    }
+   },
+   "started": "2026-12-13T03:50:12Z",
+   "finished": "2026-12-13T03:53:24Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 13,
+   "transcripts": {
+    "1": {
+     "decisions": 195,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "fce9bb741ed880e8f79d1acadd5aab4bae2863b93eed07e1f271b67db8b27618",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000841-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000841.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000841.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000841.json"
+  },
+  {
+   "i": 85,
+   "attempt": 1,
+   "game": 9000000851,
+   "map": "Amber Valley",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 2,
+   "seed": 15218894188764233928,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Andy",
+     "kind": "open",
+     "sha256": "7838801edeb69696ad46856a8aaf91777e85f5a51c4fd2e69259c2b86c2a1ef4"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Eagle",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:50:37Z",
+   "finished": "2026-12-13T03:53:02Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 9,
+   "transcripts": {
+    "2": {
+     "decisions": 103,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "21529948391dabf3e189206c011eb420294dbcaed4c8df18677c174c9ca20e21",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000851-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000851.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000851.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000851.json"
+  },
+  {
+   "i": 86,
+   "attempt": 1,
+   "game": 9000000861,
+   "map": "Amber Valley",
+   "pair": "search-ai~baseline",
+   "leg": 1,
+   "seed": 4443585548037237182,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Olaf",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Sasha",
+     "kind": "open",
+     "sha256": "59eceb250644265fb4e4c258ab157fe75a58bae854e32385ed457f97be62f6ac"
+    }
+   },
+   "started": "2026-12-13T03:53:12Z",
+   "finished": "2026-12-13T03:55:10Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 9,
+   "transcripts": {
+    "1": {
+     "decisions": 85,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "1c6e76bdea36226151959833fa72d84d0dfa4af9d48ee273d76b386b59d236d4",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000861-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000861.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000861.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000861.json"
+  },
+  {
+   "i": 87,
+   "attempt": 1,
+   "game": 9000000871,
+   "map": "Amber Valley",
+   "pair": "search-ai~baseline",
+   "leg": 2,
+   "seed": 7540231869395619004,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Olaf",
+     "kind": "open",
+     "sha256": "59eceb250644265fb4e4c258ab157fe75a58bae854e32385ed457f97be62f6ac"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Sasha",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:53:34Z",
+   "finished": "2026-12-13T03:55:44Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 10,
+   "transcripts": {
+    "2": {
+     "decisions": 124,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "b686a3d1ab50c961e7e80ade093220e31aa0796adb265d46aa1ee438bc031b65",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000871-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000871.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000871.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000871.json"
+  },
+  {
+   "i": 88,
+   "attempt": 1,
+   "game": 9000000881,
+   "map": "Amber Valley",
+   "pair": "search-ai~hinted",
+   "leg": 1,
+   "seed": 8798643643809564483,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Colin",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Kanbei",
+     "kind": "open",
+     "sha256": "59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10"
+    }
+   },
+   "started": "2026-12-13T03:55:20Z",
+   "finished": "2026-12-13T03:59:31Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 16,
+   "transcripts": {
+    "1": {
+     "decisions": 304,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "6c108988e2473a6c22e785e9f779314ae306ebad7df9aae7c575da56527aefa7",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000881-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000881.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000881.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000881.json"
+  },
+  {
+   "i": 89,
+   "attempt": 1,
+   "game": 9000000891,
+   "map": "Amber Valley",
+   "pair": "search-ai~hinted",
+   "leg": 2,
+   "seed": 15715838246321470957,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Colin",
+     "kind": "open",
+     "sha256": "59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Kanbei",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:55:53Z",
+   "finished": "2026-12-13T03:58:59Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 13,
+   "transcripts": {
+    "2": {
+     "decisions": 201,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "6c38222d8f5ce3a08da53ff027649125599c793422b48d2fee8ac9bae01526d4",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000891-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000891.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000891.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000891.json"
+  },
+  {
+   "i": 90,
+   "attempt": 1,
+   "game": 9000000901,
+   "map": "Amber Valley",
+   "pair": "search-ai~greedy",
+   "leg": 1,
+   "seed": 7117054878823756937,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Max",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Kindle",
+     "kind": "open",
+     "sha256": "a23d82974854b4a937eda16153766666642b1e8cb134c7192c0f160dd1aeaa94"
+    }
+   },
+   "started": "2026-12-13T03:59:08Z",
+   "finished": "2026-12-13T04:02:14Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 13,
+   "transcripts": {
+    "1": {
+     "decisions": 193,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "95686a1bbe884c7eeaa3d5004363a2be8de8ac0668f0d13f08f0f6643a6aa0e8",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000901-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000901.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000901.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000901.json"
+  },
+  {
+   "i": 91,
+   "attempt": 1,
+   "game": 9000000911,
+   "map": "Amber Valley",
+   "pair": "search-ai~greedy",
+   "leg": 2,
+   "seed": 8286493584829488553,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Max",
+     "kind": "open",
+     "sha256": "a23d82974854b4a937eda16153766666642b1e8cb134c7192c0f160dd1aeaa94"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Kindle",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T03:59:41Z",
+   "finished": "2026-12-13T04:02:43Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 14,
+   "transcripts": {
+    "2": {
+     "decisions": 239,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "bd2ee6993f7a1d2a88575b349fb8c2bebe170ece85abc18e009657fcad633852",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000911-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000911.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000911.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000911.json"
+  },
+  {
+   "i": 92,
+   "attempt": 1,
+   "game": 9000000921,
+   "map": "Amber Valley",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 1,
+   "seed": 4184772876152999692,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Colin",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Nell",
+     "kind": "open",
+     "sha256": "09cd76902073d24e4b20e6915c6d4b24cc6c61488a850a1bbf23b35d3082df91"
+    }
+   },
+   "started": "2026-12-13T04:02:24Z",
+   "finished": "2026-12-13T04:05:31Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 12,
+   "transcripts": {
+    "1": {
+     "decisions": 162,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "aa9de5579ba609a761dcb9f67b47267f6d685a5cb245c002d2408ad4f8b1037f",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000921-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000921.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000921.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000921.json"
+  },
+  {
+   "i": 93,
+   "attempt": 1,
+   "game": 9000000931,
+   "map": "Amber Valley",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 2,
+   "seed": 5232770326545352857,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Colin",
+     "kind": "open",
+     "sha256": "09cd76902073d24e4b20e6915c6d4b24cc6c61488a850a1bbf23b35d3082df91"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Nell",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:02:53Z",
+   "finished": "2026-12-13T04:05:54Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 10,
+   "transcripts": {
+    "2": {
+     "decisions": 120,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "b2482f68f22d854cb02c95320775ee533c0cde808d2928adb5c18a5aa7a27c10",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000931-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000931.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000931.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000931.json"
+  },
+  {
+   "i": 94,
+   "attempt": 1,
+   "game": 9000000941,
+   "map": "Amber Valley",
+   "pair": "search-ai~random",
+   "leg": 1,
+   "seed": 5082378205604563146,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Nell",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Javier",
+     "kind": "open",
+     "sha256": "619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d"
+    }
+   },
+   "started": "2026-12-13T04:05:41Z",
+   "finished": "2026-12-13T04:09:00Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 13,
+   "transcripts": {
+    "1": {
+     "decisions": 191,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "85ca10465de2bb45a93ecf90e317995d58148b483b529ac1a8f52c70c02f2703",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000941-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000941.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000941.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000941.json"
+  },
+  {
+   "i": 95,
+   "attempt": 1,
+   "game": 9000000951,
+   "map": "Amber Valley",
+   "pair": "search-ai~random",
+   "leg": 2,
+   "seed": 17835985204341516229,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Nell",
+     "kind": "open",
+     "sha256": "619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Javier",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:06:03Z",
+   "finished": "2026-12-13T04:08:35Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 11,
+   "transcripts": {
+    "2": {
+     "decisions": 150,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "72d4f682046d02673481adeab06ed6a499bdd3e1c7312414c174ca0a7a43d258",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000951-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000000951.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000000951.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000000951.json"
   },
   {
    "i": 96,
@@ -3946,6 +5170,618 @@
    "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001251.json"
   },
   {
+   "i": 126,
+   "attempt": 1,
+   "game": 9000001261,
+   "map": "Brush With Death",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 1,
+   "seed": 2327672177815855666,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Eagle",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Javier",
+     "kind": "open",
+     "sha256": "7838801edeb69696ad46856a8aaf91777e85f5a51c4fd2e69259c2b86c2a1ef4"
+    }
+   },
+   "started": "2026-12-13T04:08:44Z",
+   "finished": "2026-12-13T04:12:07Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 12,
+   "transcripts": {
+    "1": {
+     "decisions": 205,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "f2478d3d16933a1126d1b7cf5e20c054df5c830642876dfa90d8114a7475afc5",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001261-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001261.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001261.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001261.json"
+  },
+  {
+   "i": 127,
+   "attempt": 1,
+   "game": 9000001271,
+   "map": "Brush With Death",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 2,
+   "seed": 17202359529340373487,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Eagle",
+     "kind": "open",
+     "sha256": "7838801edeb69696ad46856a8aaf91777e85f5a51c4fd2e69259c2b86c2a1ef4"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Javier",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:09:09Z",
+   "finished": "2026-12-13T04:14:47Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 19,
+   "transcripts": {
+    "2": {
+     "decisions": 436,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "fdd98311f2bd334a43bfdb454bb39942e48133ad5992ce62bc6f10588fc45976",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001271-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001271.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001271.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001271.json"
+  },
+  {
+   "i": 128,
+   "attempt": 1,
+   "game": 9000001281,
+   "map": "Brush With Death",
+   "pair": "search-ai~baseline",
+   "leg": 1,
+   "seed": 8858554943418175373,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Jake",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Sonja",
+     "kind": "open",
+     "sha256": "59eceb250644265fb4e4c258ab157fe75a58bae854e32385ed457f97be62f6ac"
+    }
+   },
+   "started": "2026-12-13T04:12:18Z",
+   "finished": "2026-12-13T04:14:28Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 9,
+   "transcripts": {
+    "1": {
+     "decisions": 136,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "8c07dcfd3a79a5436307868545042b29290adc18163c15c0dd137e65d334cd6e",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001281-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001281.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001281.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001281.json"
+  },
+  {
+   "i": 129,
+   "attempt": 1,
+   "game": 9000001291,
+   "map": "Brush With Death",
+   "pair": "search-ai~baseline",
+   "leg": 2,
+   "seed": 966107680932268107,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Jake",
+     "kind": "open",
+     "sha256": "59eceb250644265fb4e4c258ab157fe75a58bae854e32385ed457f97be62f6ac"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Sonja",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:14:38Z",
+   "finished": "2026-12-13T04:17:04Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 8,
+   "transcripts": {
+    "2": {
+     "decisions": 119,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "e27ca32c43c036fa5b6033650f301dd923aab5a324e9144a53142e0b2b71c9aa",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001291-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001291.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001291.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001291.json"
+  },
+  {
+   "i": 130,
+   "attempt": 1,
+   "game": 9000001301,
+   "map": "Brush With Death",
+   "pair": "search-ai~hinted",
+   "leg": 1,
+   "seed": 3485952020925788615,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Javier",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Kindle",
+     "kind": "open",
+     "sha256": "59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10"
+    }
+   },
+   "started": "2026-12-13T04:14:58Z",
+   "finished": "2026-12-13T04:17:24Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 9,
+   "transcripts": {
+    "1": {
+     "decisions": 129,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "57760028e7cbc2401d1a8a7dc0ea5736c6099a18ea786c45ff9d5f72443c0f30",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001301-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001301.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001301.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001301.json"
+  },
+  {
+   "i": 131,
+   "attempt": 1,
+   "game": 9000001311,
+   "map": "Brush With Death",
+   "pair": "search-ai~hinted",
+   "leg": 2,
+   "seed": 89500299163121217,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Javier",
+     "kind": "open",
+     "sha256": "59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Kindle",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:17:14Z",
+   "finished": "2026-12-13T04:19:28Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 8,
+   "transcripts": {
+    "2": {
+     "decisions": 116,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "95acabe5ab04e30335150e6b40bf46438a82a98de03cccb984b4b8706630b38f",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001311-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001311.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001311.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001311.json"
+  },
+  {
+   "i": 132,
+   "attempt": 1,
+   "game": 9000001321,
+   "map": "Brush With Death",
+   "pair": "search-ai~greedy",
+   "leg": 1,
+   "seed": 3810299948874692428,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Eagle",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Eagle",
+     "kind": "open",
+     "sha256": "a23d82974854b4a937eda16153766666642b1e8cb134c7192c0f160dd1aeaa94"
+    }
+   },
+   "started": "2026-12-13T04:17:35Z",
+   "finished": "2026-12-13T04:23:54Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 25,
+   "transcripts": {
+    "1": {
+     "decisions": 714,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "e1b31b4c01c85d8929bda687be5bf7881e3bc920ca67fc98987307fd85c34321",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001321-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001321.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001321.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001321.json"
+  },
+  {
+   "i": 133,
+   "attempt": 1,
+   "game": 9000001331,
+   "map": "Brush With Death",
+   "pair": "search-ai~greedy",
+   "leg": 2,
+   "seed": 15274552335389688605,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Eagle",
+     "kind": "open",
+     "sha256": "a23d82974854b4a937eda16153766666642b1e8cb134c7192c0f160dd1aeaa94"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Eagle",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:19:37Z",
+   "finished": "2026-12-13T04:21:44Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 8,
+   "transcripts": {
+    "2": {
+     "decisions": 105,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "cf610fd61a2a880857379bee87970d97ef80550d858b753b185acec27c0041d4",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001331-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001331.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001331.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001331.json"
+  },
+  {
+   "i": 134,
+   "attempt": 1,
+   "game": 9000001341,
+   "map": "Brush With Death",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 1,
+   "seed": 13153478758363532660,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Hawke",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Nell",
+     "kind": "open",
+     "sha256": "09cd76902073d24e4b20e6915c6d4b24cc6c61488a850a1bbf23b35d3082df91"
+    }
+   },
+   "started": "2026-12-13T04:21:54Z",
+   "finished": "2026-12-13T04:24:28Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 11,
+   "transcripts": {
+    "1": {
+     "decisions": 177,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "a0c1690e8aa07753e6a0654c0bf13390838793c43246cb41b2e860e75d6cceeb",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001341-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001341.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001341.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001341.json"
+  },
+  {
+   "i": 135,
+   "attempt": 1,
+   "game": 9000001351,
+   "map": "Brush With Death",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 2,
+   "seed": 9284261326216663274,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Hawke",
+     "kind": "open",
+     "sha256": "09cd76902073d24e4b20e6915c6d4b24cc6c61488a850a1bbf23b35d3082df91"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Nell",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:24:05Z",
+   "finished": "2026-12-13T04:26:52Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 10,
+   "transcripts": {
+    "2": {
+     "decisions": 180,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "5d04455ad99c866ecfb393d13073c6e7721b702b8a817d533a84a9a2d20a2b31",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001351-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001351.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001351.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001351.json"
+  },
+  {
+   "i": 136,
+   "attempt": 1,
+   "game": 9000001361,
+   "map": "Brush With Death",
+   "pair": "search-ai~random",
+   "leg": 1,
+   "seed": 17408853635657760460,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Hachi",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Nell",
+     "kind": "open",
+     "sha256": "619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d"
+    }
+   },
+   "started": "2026-12-13T04:24:38Z",
+   "finished": "2026-12-13T04:27:05Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 10,
+   "transcripts": {
+    "1": {
+     "decisions": 144,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "e43859bd379e82eb580cf60188243bf842b1e743072c5cfb2cf8fb5f47339d23",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001361-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001361.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001361.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001361.json"
+  },
+  {
+   "i": 137,
+   "attempt": 1,
+   "game": 9000001371,
+   "map": "Brush With Death",
+   "pair": "search-ai~random",
+   "leg": 2,
+   "seed": 5896323422148240606,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Hachi",
+     "kind": "open",
+     "sha256": "619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Nell",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:27:02Z",
+   "finished": "2026-12-13T04:29:55Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 9,
+   "transcripts": {
+    "2": {
+     "decisions": 135,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "fa5e11e4c0cfaeed1ee067a4d7f095b9d0685548f302ef150c69d7cb5c7fbf85",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001371-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001371.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001371.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001371.json"
+  },
+  {
    "i": 138,
    "attempt": 1,
    "game": 9000001381,
@@ -5054,6 +6890,618 @@
    "ranked": true,
    "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001671.json",
    "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001671.json"
+  },
+  {
+   "i": 168,
+   "attempt": 1,
+   "game": 9000001681,
+   "map": "Celeste",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 1,
+   "seed": 3839085907068835539,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Jugger",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy",
+     "co": "Jake",
+     "kind": "open",
+     "sha256": "7838801edeb69696ad46856a8aaf91777e85f5a51c4fd2e69259c2b86c2a1ef4"
+    }
+   },
+   "started": "2026-12-13T04:27:16Z",
+   "finished": "2026-12-13T04:32:07Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 19,
+   "transcripts": {
+    "1": {
+     "decisions": 326,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "2b15140ebbb7c735a263a9c8c0072be6035dab7c369a5a043b0b368b7fff3718",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001681-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001681.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001681.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001681.json"
+  },
+  {
+   "i": 169,
+   "attempt": 1,
+   "game": 9000001691,
+   "map": "Celeste",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 2,
+   "seed": 11568573551195794643,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy",
+     "co": "Jugger",
+     "kind": "open",
+     "sha256": "7838801edeb69696ad46856a8aaf91777e85f5a51c4fd2e69259c2b86c2a1ef4"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Jake",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:30:05Z",
+   "finished": "2026-12-13T04:33:56Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 15,
+   "transcripts": {
+    "2": {
+     "decisions": 268,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "59aeb233bf466132a13173a89bb2f70e4a9a17511208c904ad530de5bde3d0b4",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001691-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001691.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001691.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001691.json"
+  },
+  {
+   "i": 170,
+   "attempt": 1,
+   "game": 9000001701,
+   "map": "Celeste",
+   "pair": "search-ai~baseline",
+   "leg": 1,
+   "seed": 1951235898816073364,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Nell",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "baseline",
+     "co": "Javier",
+     "kind": "open",
+     "sha256": "59eceb250644265fb4e4c258ab157fe75a58bae854e32385ed457f97be62f6ac"
+    }
+   },
+   "started": "2026-12-13T04:32:17Z",
+   "finished": "2026-12-13T04:34:27Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 10,
+   "transcripts": {
+    "1": {
+     "decisions": 124,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "e9e89280094bdc605454c61cc866f66f31084d299988a972a1c484bfdf2a692b",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001701-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001701.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001701.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001701.json"
+  },
+  {
+   "i": 171,
+   "attempt": 1,
+   "game": 9000001711,
+   "map": "Celeste",
+   "pair": "search-ai~baseline",
+   "leg": 2,
+   "seed": 8795296289059167140,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "baseline",
+     "co": "Nell",
+     "kind": "open",
+     "sha256": "59eceb250644265fb4e4c258ab157fe75a58bae854e32385ed457f97be62f6ac"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Javier",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:34:06Z",
+   "finished": "2026-12-13T04:36:49Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 12,
+   "transcripts": {
+    "2": {
+     "decisions": 192,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "1e2b09adf8768021fbbab9efa1e48345fff6eb40c0621a2515771c09bf4957d2",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001711-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001711.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001711.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001711.json"
+  },
+  {
+   "i": 172,
+   "attempt": 1,
+   "game": 9000001721,
+   "map": "Celeste",
+   "pair": "search-ai~hinted",
+   "leg": 1,
+   "seed": 10122190674568605609,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Drake",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "hinted",
+     "co": "Lash",
+     "kind": "open",
+     "sha256": "59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10"
+    }
+   },
+   "started": "2026-12-13T04:34:38Z",
+   "finished": "2026-12-13T04:38:13Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 15,
+   "transcripts": {
+    "1": {
+     "decisions": 258,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "29ce922dfaa8e99b880e011f1c96310024a85b55995c3444e761f33d4de7dd76",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001721-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001721.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001721.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001721.json"
+  },
+  {
+   "i": 173,
+   "attempt": 1,
+   "game": 9000001731,
+   "map": "Celeste",
+   "pair": "search-ai~hinted",
+   "leg": 2,
+   "seed": 11053110717703615578,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "hinted",
+     "co": "Drake",
+     "kind": "open",
+     "sha256": "59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Lash",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:36:59Z",
+   "finished": "2026-12-13T04:40:30Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 15,
+   "transcripts": {
+    "2": {
+     "decisions": 278,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "ce052530cc87adce6b66da1da3c54375e92fff3c92e14b11969985b34618af23",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001731-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001731.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001731.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001731.json"
+  },
+  {
+   "i": 174,
+   "attempt": 1,
+   "game": 9000001741,
+   "map": "Celeste",
+   "pair": "search-ai~greedy",
+   "leg": 1,
+   "seed": 4396229060645721026,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Andy",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "greedy",
+     "co": "Kindle",
+     "kind": "open",
+     "sha256": "a23d82974854b4a937eda16153766666642b1e8cb134c7192c0f160dd1aeaa94"
+    }
+   },
+   "started": "2026-12-13T04:38:23Z",
+   "finished": "2026-12-13T04:41:49Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 15,
+   "transcripts": {
+    "1": {
+     "decisions": 274,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "f7c1d6d190e8eeb2c3c9707fa904683f654426163bae35a084063d6eda0fa53e",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001741-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001741.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001741.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001741.json"
+  },
+  {
+   "i": 175,
+   "attempt": 1,
+   "game": 9000001751,
+   "map": "Celeste",
+   "pair": "search-ai~greedy",
+   "leg": 2,
+   "seed": 5220397261733875824,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "greedy",
+     "co": "Andy",
+     "kind": "open",
+     "sha256": "a23d82974854b4a937eda16153766666642b1e8cb134c7192c0f160dd1aeaa94"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Kindle",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:40:40Z",
+   "finished": "2026-12-13T04:43:32Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 13,
+   "transcripts": {
+    "2": {
+     "decisions": 219,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "861df7313937cdd406502f9b761de174d0eb34fe3d8cfd2d12b857495db2f0ae",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001751-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001751.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001751.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001751.json"
+  },
+  {
+   "i": 176,
+   "attempt": 1,
+   "game": 9000001761,
+   "map": "Celeste",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 1,
+   "seed": 5680001233606760918,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Rachel",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "arena-example-bot",
+     "co": "Sonja",
+     "kind": "open",
+     "sha256": "09cd76902073d24e4b20e6915c6d4b24cc6c61488a850a1bbf23b35d3082df91"
+    }
+   },
+   "started": "2026-12-13T04:42:00Z",
+   "finished": "2026-12-13T04:45:21Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 13,
+   "transcripts": {
+    "1": {
+     "decisions": 195,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "1ed21fbb015971f4305446c6efcf97c0ade248662b72658af816169850423454",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001761-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001761.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001761.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001761.json"
+  },
+  {
+   "i": 177,
+   "attempt": 1,
+   "game": 9000001771,
+   "map": "Celeste",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 2,
+   "seed": 5621028212850121776,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot",
+     "co": "Rachel",
+     "kind": "open",
+     "sha256": "09cd76902073d24e4b20e6915c6d4b24cc6c61488a850a1bbf23b35d3082df91"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Sonja",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:43:42Z",
+   "finished": "2026-12-13T04:47:22Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 14,
+   "transcripts": {
+    "2": {
+     "decisions": 277,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "95af251d53d78e60ae93a8ba170f8476d099921a11e27fbe3e5176356e9b7f91",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001771-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001771.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001771.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001771.json"
+  },
+  {
+   "i": 178,
+   "attempt": 1,
+   "game": 9000001781,
+   "map": "Celeste",
+   "pair": "search-ai~random",
+   "leg": 1,
+   "seed": 15164383020142240209,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "search-ai",
+     "co": "Sensei",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    },
+    "2": {
+     "bot": "random",
+     "co": "Nell",
+     "kind": "open",
+     "sha256": "619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d"
+    }
+   },
+   "started": "2026-12-13T04:45:31Z",
+   "finished": "2026-12-13T04:48:11Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 12,
+   "transcripts": {
+    "1": {
+     "decisions": 161,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "e7b4e797f0738392f089544bac7355494c4b588776f0bf1a5ad89879ad65cdba",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001781-1.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001781.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "1",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001781.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001781.json"
+  },
+  {
+   "i": 179,
+   "attempt": 1,
+   "game": 9000001791,
+   "map": "Celeste",
+   "pair": "search-ai~random",
+   "leg": 2,
+   "seed": 14381789802129466832,
+   "think_ms": 1000,
+   "seats": {
+    "1": {
+     "bot": "random",
+     "co": "Sensei",
+     "kind": "open",
+     "sha256": "619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d"
+    },
+    "2": {
+     "bot": "search-ai",
+     "co": "Nell",
+     "kind": "verified",
+     "machine": "n2d-standard-2"
+    }
+   },
+   "started": "2026-12-13T04:47:32Z",
+   "finished": "2026-12-13T04:50:31Z",
+   "strikes": {
+    "1": 0,
+    "2": 0
+   },
+   "days": 12,
+   "transcripts": {
+    "2": {
+     "decisions": 186,
+     "verify": "ok",
+     "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
+     "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
+     "sha256": "906ef23ddff6caff2ca6d93f05cfb1be0b39cb4ad997cd29758bd1d4ec403417",
+     "end": "finish",
+     "cpu": "AMD EPYC 7B13",
+     "cores": 2,
+     "url": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001791-2.json",
+     "jwks": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/transcripts/9000001791.jwks.json"
+    }
+   },
+   "status": "played",
+   "winner": "2",
+   "end": "rout or HQ",
+   "ranked": true,
+   "replay": "https://battle-lab-pi.vercel.app/replay?kind=arena&game=https%3A%2F%2Fbattle-lab-yhdhzp5hlq-uc.a.run.app%2Farena-season%2F0%2Fgames%2F9000001791.json",
+   "game_record": "https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/0/games/9000001791.json"
   },
   {
    "i": 180,
