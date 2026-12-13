@@ -221,3 +221,52 @@ fn any_decision_replays_on_its_own_for_a_spot_check() {
         assert!(s.iter().all(|&i| i < ds.len()) && s.iter().collect::<std::collections::BTreeSet<_>>().len() == 5);
     }
 }
+
+#[test]
+fn baseline_beats_random_in_most_games() {
+    // Baseline brings its own libaw and decodes the host's VIEW (postcard, no field names): if its
+    // libaw differs from the host's, decoding fails and it ends every turn without moving. That's
+    // how it went 0-8-52 in the Arena rated pilot with no strikes. Played as the referee plays it.
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../bots/out");
+    let (Ok(b), Ok(r)) = (std::fs::read(format!("{dir}/baseline.wasm")), std::fs::read(format!("{dir}/random.wasm"))) else {
+        eprintln!("skipped: run scripts/build_registry.py first");
+        return;
+    };
+    let start = skirmish();
+    let team = |p| start.team_of(p);
+    let (mut wins, games) = (0, 6u64);
+    for seed in 0..games {
+        let (base, rand) = if seed % 2 == 0 { (101, 102) } else { (102, 101) };
+        let mut bots = BTreeMap::from([
+            (base, WasmBot::new("baseline", &b, Limits::default()).unwrap()),
+            (rand, WasmBot::new("random", &r, Limits::default()).unwrap()),
+        ]);
+        let rec = play(&start, &mut bots, 100 + seed, Rules::default());
+        assert_eq!(rec["strikes"].get(base.to_string()), None, "seed {seed}: baseline struck");
+        let acted = rec["moves"].as_array().unwrap().iter()
+            .filter(|m| m["seat"] == base && m["action"]["type"] != "end_turn").count();
+        assert!(acted > 0, "seed {seed}: baseline only ended turns");
+        if rec["result"]["winner"] == json!(team(base)) {
+            wins += 1;
+        }
+    }
+    assert!(wins * 3 >= games * 2, "baseline won {wins} of {games} against random");
+}
+
+#[test]
+fn bots_that_bring_libaw_pin_the_hosts_libaw() {
+    // VIEW is postcard (no field names): a bot decoding it with another libaw's State reads
+    // garbage or nothing. Every example bot's libaw must be the commit the referee is built with.
+    fn libaw_source(lock: &str) -> Option<String> {
+        let at = lock.find("name = \"libaw\"\n")?;
+        lock[at..].lines().find_map(|l| l.strip_prefix("source = ").map(str::to_string))
+    }
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+    let host = libaw_source(&std::fs::read_to_string(format!("{root}/Cargo.lock")).unwrap()).expect("the workspace uses libaw");
+    for e in std::fs::read_dir(format!("{root}/bots")).unwrap() {
+        let lock = e.unwrap().path().join("Cargo.lock");
+        if let Some(bot) = std::fs::read_to_string(&lock).ok().and_then(|l| libaw_source(&l)) {
+            assert_eq!(bot, host, "{}: run `cargo update -p libaw --precise` with the workspace's commit", lock.display());
+        }
+    }
+}
