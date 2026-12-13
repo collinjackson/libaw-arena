@@ -66,13 +66,16 @@ examples of replies it accepts and refuses.
 ## Time
 
 - **Think time:** each event announces a time per decision, and the referee waits that long for
-  a reply. What happens to a late reply is up to the event's rules, which aren't written yet.
+  a reply. What happens to a late reply is up to the event's rules: in a rated season
+  ([docs/seasons.md](../docs/seasons.md)) a reply later than 120 seconds is a strike.
 - **Hard limits in the loader:** 150 seconds for one reply, after which the bot is killed and the
   seat's game ends; at most 4000 decisions a game (a 30-day game in the pilot took under 900);
   15 minutes idle between decisions; 4 hours for the whole launch.
-- Wall-clock budgets make strength depend on the machine, and make games impossible to replay.
-  Node budgets with a seeded, deterministic bot are planned. Write your bot so it can take a
-  fixed amount of work in place of a time limit.
+- Wall-clock budgets make strength depend on the machine, so a season gives every seat the same
+  machine type and the same time per decision, and rates strength on that machine at that time
+  control. They also make a game impossible to replay exactly. Node budgets with a seeded,
+  deterministic bot may come later as an option; a bot that can take a fixed amount of work in
+  place of a time limit will be ready for them.
 
 ## The sandbox
 

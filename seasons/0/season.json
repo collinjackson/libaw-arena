@@ -1,0 +1,71 @@
+{
+ "season": "0",
+ "title": "Season 0 (pilot)",
+ "status": "pilot",
+ "about": "The first rated season: a pilot, entered so far only by the arena's own bots and the open bots in bots.json. Rules: docs/seasons.md. The caveats that still apply are listed there under \"Pilot season caveats\".",
+ "entrants": [
+  {"name": "search-ai", "title": "Search AI", "kind": "verified", "registry": "hosted"},
+  {"name": "awbw-sim-greedy", "title": "Greedy", "kind": "open", "registry": "open"},
+  {"name": "baseline", "title": "Baseline", "kind": "open", "registry": "open"},
+  {"name": "hinted", "title": "Hinted", "kind": "open", "registry": "open"},
+  {"name": "greedy", "title": "Example Greedy", "kind": "open", "registry": "open"},
+  {"name": "arena-example-bot", "title": "Example Bot", "kind": "open", "registry": "open"},
+  {"name": "random", "title": "Random", "kind": "open", "registry": "open"}
+ ],
+ "maps": [
+  {"name": "Caustic Finale", "awbw_map": 36927},
+  {"name": "A Hope Forlorn", "awbw_map": 77060},
+  {"name": "Amber Valley", "awbw_map": 61748},
+  {"name": "Brush With Death", "awbw_map": 56354},
+  {"name": "Celeste", "awbw_map": 80184}
+ ],
+ "map_pool": "The Arena's current 1v1 rotation: AWBW S-Rank Standard / Live Play maps. The map data isn't in this repo; each map is named by its AWBW map number.",
+ "rules": {
+  "players": 2,
+  "funds": "AWBW standard: 1,000 per income property a turn, no starting funds",
+  "fog": false,
+  "weather": "clear",
+  "day_limit": 30,
+  "day_limit_rule": "after day 30, most properties wins; equal properties is a draw",
+  "unit_limit": null,
+  "strikes": "an illegal action, a fault or a late reply ends that bot's turn (a strike) and the game goes on, as in docs/arena-rules.md"
+ },
+ "schedule": "Every pairing of entrants on every map, once from each seat (seat 1 moves first): a double round robin per map. The COs and countries stay with the seats: both games of a pairing on a map have the same COs on the same seats, and only the bots change seats.",
+ "cos": {
+  "list": "AWBW Standard tier list",
+  "span": 2,
+  "how": "per pairing and map: a window of 2 adjacent tiers, then each seat a CO from it, drawn from the beacon (scripts/season.py cos_of)",
+  "tiers": {
+   "0": ["Colin", "Grit", "Hachi", "Kanbei", "Sensei", "Sturm"],
+   "1": ["Hawke", "Javier", "Nell", "Sasha", "Von Bolt"],
+   "2": ["Eagle", "Kindle", "Max", "Olaf", "Sami"],
+   "3": ["Andy", "Drake", "Lash", "Rachel"],
+   "4": ["Adder", "Grimm", "Jake", "Jess", "Jugger", "Koal", "Sonja"]
+  }
+ },
+ "luck": "Each game's seed comes from the drand quicknet round drawn after the schedule was committed (schedule.json \"draw\"): game i's seed is the first 8 bytes (big-endian) of sha256(\"libaw-arena/RANDOMNESS/i\"). A rescheduled game keeps its seed.",
+ "time_control": {
+  "think_ms": 1000,
+  "summary": "1 second per decision, announced in every request the bot gets (think_ms). A reply not back within 120 seconds is a strike. The loader kills a sealed bot that takes 150 seconds, which forfeits the game. Open bots have no clock: they run on fuel (a fixed amount of WebAssembly work per action), so the machine doesn't change their play.",
+  "reply_limit_s": 120,
+  "loader_kill_s": 150
+ },
+ "machine": {
+  "type": "n2d-standard-2",
+  "vcpus": 2,
+  "cpu": "AMD EPYC (Google Cloud N2D)",
+  "confidential": "AMD SEV, Google Cloud Confidential Space",
+  "provisioning": "on-demand",
+  "zone": "us-central1-a",
+  "summary": "Every sealed seat runs alone on its own fresh on-demand n2d-standard-2 Confidential VM, deleted after the game. Its signed transcript records the CPU model and core count the loader saw. Open bots run in the referee's WebAssembly sandbox on fuel, which no machine speeds up."
+ },
+ "rating": {
+  "method": "bradley-terry",
+  "scale": "Elo: 400 points is 10-to-1 odds; the reference is 1500",
+  "draws": "half a win to each side",
+  "prior_draws": 1.0,
+  "uncertainty": "plus or minus two standard errors, from the inverse of the observed information",
+  "counted": "played and forfeited games that are ranked (every sealed seat's transcript verifies); void games never count",
+  "points": "2 a win, 1 a draw (shown, not used for the rating)"
+ }
+}

@@ -1,0 +1,2946 @@
+{
+ "season": "0",
+ "games": [
+  {
+   "i": 0,
+   "map": "Caustic Finale",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 1,
+   "map": "Caustic Finale",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 2,
+   "map": "Caustic Finale",
+   "pair": "search-ai~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 3,
+   "map": "Caustic Finale",
+   "pair": "search-ai~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 4,
+   "map": "Caustic Finale",
+   "pair": "search-ai~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 5,
+   "map": "Caustic Finale",
+   "pair": "search-ai~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 6,
+   "map": "Caustic Finale",
+   "pair": "search-ai~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 7,
+   "map": "Caustic Finale",
+   "pair": "search-ai~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 8,
+   "map": "Caustic Finale",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 9,
+   "map": "Caustic Finale",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 10,
+   "map": "Caustic Finale",
+   "pair": "search-ai~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 11,
+   "map": "Caustic Finale",
+   "pair": "search-ai~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 12,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 13,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 14,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 15,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 16,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 17,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 18,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 19,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 20,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 21,
+   "map": "Caustic Finale",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 22,
+   "map": "Caustic Finale",
+   "pair": "baseline~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 23,
+   "map": "Caustic Finale",
+   "pair": "baseline~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 24,
+   "map": "Caustic Finale",
+   "pair": "baseline~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 25,
+   "map": "Caustic Finale",
+   "pair": "baseline~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 26,
+   "map": "Caustic Finale",
+   "pair": "baseline~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 27,
+   "map": "Caustic Finale",
+   "pair": "baseline~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 28,
+   "map": "Caustic Finale",
+   "pair": "baseline~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 29,
+   "map": "Caustic Finale",
+   "pair": "baseline~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 30,
+   "map": "Caustic Finale",
+   "pair": "hinted~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 31,
+   "map": "Caustic Finale",
+   "pair": "hinted~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 32,
+   "map": "Caustic Finale",
+   "pair": "hinted~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 33,
+   "map": "Caustic Finale",
+   "pair": "hinted~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 34,
+   "map": "Caustic Finale",
+   "pair": "hinted~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 35,
+   "map": "Caustic Finale",
+   "pair": "hinted~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 36,
+   "map": "Caustic Finale",
+   "pair": "greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 37,
+   "map": "Caustic Finale",
+   "pair": "greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 38,
+   "map": "Caustic Finale",
+   "pair": "greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 39,
+   "map": "Caustic Finale",
+   "pair": "greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 40,
+   "map": "Caustic Finale",
+   "pair": "arena-example-bot~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 41,
+   "map": "Caustic Finale",
+   "pair": "arena-example-bot~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 42,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 43,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 44,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 45,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 46,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 47,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 48,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 49,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 50,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 51,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 52,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 53,
+   "map": "A Hope Forlorn",
+   "pair": "search-ai~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 54,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 55,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 56,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 57,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 58,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 59,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 60,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 61,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 62,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 63,
+   "map": "A Hope Forlorn",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 64,
+   "map": "A Hope Forlorn",
+   "pair": "baseline~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 65,
+   "map": "A Hope Forlorn",
+   "pair": "baseline~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 66,
+   "map": "A Hope Forlorn",
+   "pair": "baseline~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 67,
+   "map": "A Hope Forlorn",
+   "pair": "baseline~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 68,
+   "map": "A Hope Forlorn",
+   "pair": "baseline~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 69,
+   "map": "A Hope Forlorn",
+   "pair": "baseline~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 70,
+   "map": "A Hope Forlorn",
+   "pair": "baseline~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 71,
+   "map": "A Hope Forlorn",
+   "pair": "baseline~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 72,
+   "map": "A Hope Forlorn",
+   "pair": "hinted~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 73,
+   "map": "A Hope Forlorn",
+   "pair": "hinted~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 74,
+   "map": "A Hope Forlorn",
+   "pair": "hinted~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 75,
+   "map": "A Hope Forlorn",
+   "pair": "hinted~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 76,
+   "map": "A Hope Forlorn",
+   "pair": "hinted~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 77,
+   "map": "A Hope Forlorn",
+   "pair": "hinted~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 78,
+   "map": "A Hope Forlorn",
+   "pair": "greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 79,
+   "map": "A Hope Forlorn",
+   "pair": "greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 80,
+   "map": "A Hope Forlorn",
+   "pair": "greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 81,
+   "map": "A Hope Forlorn",
+   "pair": "greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 82,
+   "map": "A Hope Forlorn",
+   "pair": "arena-example-bot~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 83,
+   "map": "A Hope Forlorn",
+   "pair": "arena-example-bot~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 84,
+   "map": "Amber Valley",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 85,
+   "map": "Amber Valley",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 86,
+   "map": "Amber Valley",
+   "pair": "search-ai~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 87,
+   "map": "Amber Valley",
+   "pair": "search-ai~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 88,
+   "map": "Amber Valley",
+   "pair": "search-ai~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 89,
+   "map": "Amber Valley",
+   "pair": "search-ai~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 90,
+   "map": "Amber Valley",
+   "pair": "search-ai~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 91,
+   "map": "Amber Valley",
+   "pair": "search-ai~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 92,
+   "map": "Amber Valley",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 93,
+   "map": "Amber Valley",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 94,
+   "map": "Amber Valley",
+   "pair": "search-ai~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 95,
+   "map": "Amber Valley",
+   "pair": "search-ai~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 96,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 97,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 98,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 99,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 100,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 101,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 102,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 103,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 104,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 105,
+   "map": "Amber Valley",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 106,
+   "map": "Amber Valley",
+   "pair": "baseline~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 107,
+   "map": "Amber Valley",
+   "pair": "baseline~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 108,
+   "map": "Amber Valley",
+   "pair": "baseline~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 109,
+   "map": "Amber Valley",
+   "pair": "baseline~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 110,
+   "map": "Amber Valley",
+   "pair": "baseline~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 111,
+   "map": "Amber Valley",
+   "pair": "baseline~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 112,
+   "map": "Amber Valley",
+   "pair": "baseline~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 113,
+   "map": "Amber Valley",
+   "pair": "baseline~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 114,
+   "map": "Amber Valley",
+   "pair": "hinted~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 115,
+   "map": "Amber Valley",
+   "pair": "hinted~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 116,
+   "map": "Amber Valley",
+   "pair": "hinted~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 117,
+   "map": "Amber Valley",
+   "pair": "hinted~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 118,
+   "map": "Amber Valley",
+   "pair": "hinted~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 119,
+   "map": "Amber Valley",
+   "pair": "hinted~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 120,
+   "map": "Amber Valley",
+   "pair": "greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 121,
+   "map": "Amber Valley",
+   "pair": "greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 122,
+   "map": "Amber Valley",
+   "pair": "greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 123,
+   "map": "Amber Valley",
+   "pair": "greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 124,
+   "map": "Amber Valley",
+   "pair": "arena-example-bot~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 125,
+   "map": "Amber Valley",
+   "pair": "arena-example-bot~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 126,
+   "map": "Brush With Death",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 127,
+   "map": "Brush With Death",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 128,
+   "map": "Brush With Death",
+   "pair": "search-ai~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 129,
+   "map": "Brush With Death",
+   "pair": "search-ai~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 130,
+   "map": "Brush With Death",
+   "pair": "search-ai~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 131,
+   "map": "Brush With Death",
+   "pair": "search-ai~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 132,
+   "map": "Brush With Death",
+   "pair": "search-ai~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 133,
+   "map": "Brush With Death",
+   "pair": "search-ai~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 134,
+   "map": "Brush With Death",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 135,
+   "map": "Brush With Death",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 136,
+   "map": "Brush With Death",
+   "pair": "search-ai~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 137,
+   "map": "Brush With Death",
+   "pair": "search-ai~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 138,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 139,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 140,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 141,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 142,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 143,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 144,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 145,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 146,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 147,
+   "map": "Brush With Death",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 148,
+   "map": "Brush With Death",
+   "pair": "baseline~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 149,
+   "map": "Brush With Death",
+   "pair": "baseline~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 150,
+   "map": "Brush With Death",
+   "pair": "baseline~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 151,
+   "map": "Brush With Death",
+   "pair": "baseline~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 152,
+   "map": "Brush With Death",
+   "pair": "baseline~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 153,
+   "map": "Brush With Death",
+   "pair": "baseline~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 154,
+   "map": "Brush With Death",
+   "pair": "baseline~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 155,
+   "map": "Brush With Death",
+   "pair": "baseline~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 156,
+   "map": "Brush With Death",
+   "pair": "hinted~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 157,
+   "map": "Brush With Death",
+   "pair": "hinted~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 158,
+   "map": "Brush With Death",
+   "pair": "hinted~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 159,
+   "map": "Brush With Death",
+   "pair": "hinted~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 160,
+   "map": "Brush With Death",
+   "pair": "hinted~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 161,
+   "map": "Brush With Death",
+   "pair": "hinted~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 162,
+   "map": "Brush With Death",
+   "pair": "greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 163,
+   "map": "Brush With Death",
+   "pair": "greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 164,
+   "map": "Brush With Death",
+   "pair": "greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 165,
+   "map": "Brush With Death",
+   "pair": "greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 166,
+   "map": "Brush With Death",
+   "pair": "arena-example-bot~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 167,
+   "map": "Brush With Death",
+   "pair": "arena-example-bot~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 168,
+   "map": "Celeste",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 169,
+   "map": "Celeste",
+   "pair": "search-ai~awbw-sim-greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 170,
+   "map": "Celeste",
+   "pair": "search-ai~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 171,
+   "map": "Celeste",
+   "pair": "search-ai~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 172,
+   "map": "Celeste",
+   "pair": "search-ai~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 173,
+   "map": "Celeste",
+   "pair": "search-ai~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 174,
+   "map": "Celeste",
+   "pair": "search-ai~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 175,
+   "map": "Celeste",
+   "pair": "search-ai~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 176,
+   "map": "Celeste",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 177,
+   "map": "Celeste",
+   "pair": "search-ai~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 178,
+   "map": "Celeste",
+   "pair": "search-ai~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "search-ai"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 179,
+   "map": "Celeste",
+   "pair": "search-ai~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "search-ai"
+    }
+   }
+  },
+  {
+   "i": 180,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 181,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~baseline",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 182,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 183,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 184,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 185,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 186,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 187,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 188,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "awbw-sim-greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 189,
+   "map": "Celeste",
+   "pair": "awbw-sim-greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "awbw-sim-greedy"
+    }
+   }
+  },
+  {
+   "i": 190,
+   "map": "Celeste",
+   "pair": "baseline~hinted",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 191,
+   "map": "Celeste",
+   "pair": "baseline~hinted",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 192,
+   "map": "Celeste",
+   "pair": "baseline~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 193,
+   "map": "Celeste",
+   "pair": "baseline~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 194,
+   "map": "Celeste",
+   "pair": "baseline~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 195,
+   "map": "Celeste",
+   "pair": "baseline~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 196,
+   "map": "Celeste",
+   "pair": "baseline~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "baseline"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 197,
+   "map": "Celeste",
+   "pair": "baseline~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "baseline"
+    }
+   }
+  },
+  {
+   "i": 198,
+   "map": "Celeste",
+   "pair": "hinted~greedy",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 199,
+   "map": "Celeste",
+   "pair": "hinted~greedy",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 200,
+   "map": "Celeste",
+   "pair": "hinted~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 201,
+   "map": "Celeste",
+   "pair": "hinted~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 202,
+   "map": "Celeste",
+   "pair": "hinted~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "hinted"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 203,
+   "map": "Celeste",
+   "pair": "hinted~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "hinted"
+    }
+   }
+  },
+  {
+   "i": 204,
+   "map": "Celeste",
+   "pair": "greedy~arena-example-bot",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  },
+  {
+   "i": 205,
+   "map": "Celeste",
+   "pair": "greedy~arena-example-bot",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 206,
+   "map": "Celeste",
+   "pair": "greedy~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "greedy"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 207,
+   "map": "Celeste",
+   "pair": "greedy~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "greedy"
+    }
+   }
+  },
+  {
+   "i": 208,
+   "map": "Celeste",
+   "pair": "arena-example-bot~random",
+   "leg": 1,
+   "seats": {
+    "1": {
+     "bot": "arena-example-bot"
+    },
+    "2": {
+     "bot": "random"
+    }
+   }
+  },
+  {
+   "i": 209,
+   "map": "Celeste",
+   "pair": "arena-example-bot~random",
+   "leg": 2,
+   "seats": {
+    "1": {
+     "bot": "random"
+    },
+    "2": {
+     "bot": "arena-example-bot"
+    }
+   }
+  }
+ ],
+ "draw": null
+}

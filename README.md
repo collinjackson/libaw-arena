@@ -60,6 +60,10 @@ round-robin weekly and verifies every game.
   a "Verified" badge on Battle Lab. The arena's own Search AI went first (sealed 2026-12-08).
   The loader and tools are in [sealed/](sealed/README.md);
   [docs/submitting.md](docs/submitting.md#getting-verified), [docs/verified-bots.md](docs/verified-bots.md).
+- **Rated seasons:** a published schedule of rated games, every seat on the same standard machine at
+  the same time per move, rated by Bradley-Terry with its uncertainty, standings on Battle Lab.
+  [Season 0 (pilot)](seasons/0) is under way, entered by the arena's own bots and the open bots
+  here: [docs/seasons.md](docs/seasons.md).
 - **Proofs** (later, optional): zkVM proofs of sampled turns, for disputes or for anyone who won't
   trust the cloud and chip vendors. Design draft: [docs/proofs.md](docs/proofs.md).
 
@@ -71,7 +75,8 @@ changes.
 
 - The referee in a container with networking off while it plays.
 - Unranked games for hosted bots (the arena sends each its bearer token, [docs/act-v1.md](docs/act-v1.md)).
-- Verified bots: the arena runner playing sealed seats in Confidential Space; the "Verified" badge on Battle Lab.
+- Seasons: outside verified bots entering; resuming a game that died from its signed transcript; the
+  public rerun of a season's games (the [pilot season caveats](docs/seasons.md#pilot-season-caveats)).
 - More maps; a history of past events on the site.
 
 ## License

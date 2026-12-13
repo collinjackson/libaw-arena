@@ -16,6 +16,8 @@
   fetch the round from `https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/ROUND`
   and check the randomness. The workflow log shows the round drawn, and standings.json repeats it.
 - **Standings:** 2 points a win, 1 a draw.
+- **Rated seasons** have their own rules on top of these (machine, time control, day-limit rule,
+  rating, and what happens when a game dies): [seasons.md](seasons.md).
 
 ## Game records
 

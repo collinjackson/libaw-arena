@@ -1,6 +1,7 @@
 # Verified bots (pilot)
 
-**Status: a pilot. Nothing here is a rated league yet.** The loader, the `seal` and `verify` tools,
+**Status: a pilot.** The first rated season, [Season 0 (pilot)](seasons.md#season-0-pilot), runs
+verified seats this way. The loader, the `seal` and `verify` tools,
 `owner-setup.sh` and the reproducible build recipe are in [sealed/](../sealed/), with a
 [README for authors](../sealed/README.md). The current loader digest is:
 
@@ -309,6 +310,11 @@ The arena's runner enforces these since 2026-12-08, before it launches any seale
 Together with the VM's maximum run time, these bound what any one author, or all of them, can cost
 the operator.
 
+A rated season ([seasons.md](seasons.md)) is the rotation at its most explicit: its whole schedule
+is published before the first game, its daily cap covers that schedule, and its `results.json`
+lists every launch, rescheduled attempts included, for the author to reconcile against their key's
+audit log. Season games run on on-demand VMs, each on the season's standard machine.
+
 ## Sealing, step by step
 
 The examples use `gcloud`. Every `<...>` is a placeholder. Your own names and the operator's are
@@ -516,8 +522,8 @@ Changing one byte of one action makes it fail.
 
 ## Not built yet
 
-The pilot fixed the audit's critical and high findings except finding 6. These remain, and each
-matters before a rated season:
+The pilot fixed the audit's critical and high findings except finding 6. These remain; Season 0
+runs with them as [pilot season caveats](seasons.md#pilot-season-caveats):
 
 - **Canonical observations and the public rerun** (finding 6). The transcript already commits to
   each observation's hash. What's missing is a canonical observation format and a public tool
@@ -525,13 +531,19 @@ matters before a rated season:
   trusted outright for what it sends each bot.
 - **Intel TDX** (finding 7): an attestation signed by the CPU, and memory integrity. The policy
   admits only plain SEV until TDX is tested.
-- **Node budgets and determinism** (finding 8). Bots search against a wall clock today, so games
-  can't be replayed into a fresh VM and strength depends on the machine. Every seat should run a
-  fixed amount of work, seeded, in identical VMs.
-- **The Spot policy and recovery** (finding 9). The pilot ran on Spot VMs, which can be reclaimed
-  mid-game. Rated games will run on on-demand VMs, a game that dies will be recovered by replaying
-  the signed transcript into a fresh VM, and no outcome will void a game. Written forfeit rules
-  for crashes, key outages and startup failures are still to come.
+- **The Spot policy and recovery** (finding 9): done for rated games. Season games run on
+  on-demand VMs, and the recovery and forfeit rules for crashes, key outages, startup failures and
+  timeouts are written in [seasons.md](seasons.md#when-a-game-dies). The simple version runs: a
+  game that dies is voided and rescheduled once from the start, and every void is listed with its
+  reason. Replaying a dead game from its signed transcript into a fresh VM still needs bots that
+  repeat their moves and a referee that resumes. The exhibition's own verified games still run on
+  Spot VMs.
+- **Node budgets and determinism** (finding 8): optional, later. Fairness doesn't need them: every
+  seat of a season gets the same machine type and the same time per move, written in the season's
+  rules and in each game's record, so a rating means strength on the standard machine at the
+  standard time control, as on a chess engine rating list. A fixed amount of work per decision,
+  seeded, would add exact replays (and so resuming a dead game from its transcript, and spot checks
+  by re-execution), and may come later as an option.
 - **More independent rebuilds.** Docker on an Apple silicon Mac (amd64 under emulation), Cloud
   Build and, since 2026-12-08, GitHub's ubuntu runner (native amd64, Docker 29.4.2, buildx 0.39.1,
   with the pinned BuildKit; the `verified` check, on every change) give the same digest. Still
