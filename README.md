@@ -43,6 +43,14 @@ round-robin weekly and verifies every game.
 - `bots/`: the Rust SDK and four examples: random, greedy, baseline (libaw's own policy, with
   the engine compiled into the bot) and hinted (the same policy, asked of the host).
 
+## Win-chance models (experiment)
+
+Who predicts Advance Wars games best? A model is a WebAssembly module that imports nothing (no
+network, no clock) and gives each side's chance of winning from the board; it's scored by log loss
+on human AWBW games and arena games that finished after it was entered. Spec, baselines and how to
+enter one: [docs/predict-abi.md](docs/predict-abi.md); models live in [models/](models/models.json).
+Betting bots (live trading on Battle Lab's Arena markets, and these models): [docs/betting-bots.md](docs/betting-bots.md).
+
 ## Leagues
 
 - **Open bots** (live): source public; the owner publishes the built module and its sha256, and it

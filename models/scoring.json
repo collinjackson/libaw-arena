@@ -1,0 +1,5 @@
+{
+  "min_games": 50,
+  "public_dataset_snapshot": null,
+  "_public_dataset_snapshot": "The newest game end date (YYYY-MM-DD) in any published replay dataset. Set it the day a dataset is published: every game that ended on or before it drops out of every score on the next run. null while no dataset is public."
+}

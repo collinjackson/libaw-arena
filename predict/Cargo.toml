@@ -1,0 +1,9 @@
+# Win-chance models (docs/predict-abi.md): the SDK, the baselines and the tool that fits them.
+# Models build for wasm32-unknown-unknown:  cargo build --release --target wasm32-unknown-unknown -p predict-uniform
+[workspace]
+resolver = "2"
+members = ["sdk", "fit", "baselines/uniform", "baselines/asset-share", "baselines/income-share"]
+
+[profile.release]
+opt-level = "s"
+lto = true

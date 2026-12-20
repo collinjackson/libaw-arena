@@ -5,6 +5,7 @@ pub mod rerun;
 pub mod spot;
 pub mod page;
 pub mod storyboard;
+pub mod predict;
 
 use libaw::State;
 use serde_json::Value;

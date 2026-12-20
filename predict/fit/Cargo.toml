@@ -1,0 +1,11 @@
+[package]
+name = "predict-fit"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Fits the baselines' coefficients from `arena predict dump` boards."
+
+[dependencies]
+arena-predict = { path = "../sdk" }
+serde_json = "1"

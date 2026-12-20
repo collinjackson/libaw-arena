@@ -1,0 +1,32 @@
+[
+ {
+  "name": "uniform",
+  "author": "libaw-arena",
+  "wasm": "uniform/model.wasm",
+  "sha256": "1bca5e737e28c3913c104a82520423e4d9295c80a521744c3cb781bd1d366d53",
+  "submitted": "2026-12-01T00:00:00Z",
+  "kind": "baseline",
+  "source": "https://github.com/collinjackson/libaw-arena/tree/main/predict/baselines/uniform",
+  "note": "Even odds every turn. Nothing to fit. Built 2026-12-19; entered as of 2026-12-01 because nothing in it comes from a later game."
+ },
+ {
+  "name": "asset-share",
+  "author": "libaw-arena",
+  "wasm": "asset-share/model.wasm",
+  "sha256": "09e8063bb0b31ca842c1c92a5f45730d41d197337c54304dd32dc011608254b4",
+  "submitted": "2026-12-01T00:00:00Z",
+  "kind": "baseline",
+  "source": "https://github.com/collinjackson/libaw-arena/tree/main/predict/baselines/asset-share",
+  "note": "softmax(K x share of funds + unit value). K fit on 400 human games from 2026-11-01 to 2026-11-29. Built 2026-12-19; entered as of 2026-12-01 because nothing in it comes from a later game."
+ },
+ {
+  "name": "income-share",
+  "author": "libaw-arena",
+  "wasm": "income-share/model.wasm",
+  "sha256": "d3746215191befa214c9e397f5021b85e55086f5b332b9e0282a93342e023a6b",
+  "submitted": "2026-12-01T00:00:00Z",
+  "kind": "baseline",
+  "source": "https://github.com/collinjackson/libaw-arena/tree/main/predict/baselines/income-share",
+  "note": "softmax over asset, income and property share, and the first two scaled by day. Fit on the same 400 games. Built 2026-12-19; entered as of 2026-12-01 because nothing in it comes from a later game."
+ }
+]

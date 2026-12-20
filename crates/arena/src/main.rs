@@ -8,6 +8,7 @@
 //!   arena start --map MAP.json [--mode NAME] --out STATE.json      (a game's first state)
 //!   arena turn --state STATE.json --bot NAME=BOT.wasm --seed N --out TURN.json [--after STATE.json]
 //!   arena check-turn --state STATE.json TURN.json [--out STATE.json]
+//!   arena predict check|run|dump|score ...      (win-chance models: src/predict.rs, docs/predict-abi.md)
 //!   arena spot-check GAME.json --seat ID --beacon ROUND:RANDOMNESS [--k N] --out DIR
 //!
 //!   arena rerun RECORD.json --transcript SEAT=TRANSCRIPT.json... [--jwks JWKS.json]
@@ -215,6 +216,9 @@ fn storyboards(rec: &Value, dir: &str) -> Vec<Value> {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(cmd) = args.first().cloned() else { die("usage: arena play|verify|round-robin ... (see src/main.rs)") };
+    if cmd == "predict" {
+        exit(arena::predict::cli(&args[1..]));
+    }
     let o = opts(&args[1..]);
     let start = || {
         let m = o.map.clone().unwrap_or_else(|| die("--map MAP.json"));

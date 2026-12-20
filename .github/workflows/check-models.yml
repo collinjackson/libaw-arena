@@ -1,0 +1,30 @@
+# A pull request that adds or changes a win-chance model (models/): checks models/models.json, that
+# every module's sha256 matches, and that each loads under the sandbox (no imports at all, the ABI's
+# exports) and answers on a sample board. docs/predict-abi.md.
+name: check-models
+on:
+  pull_request:
+    paths: ["models/**"]
+  push:
+    branches: [main]
+    paths: ["models/**", "crates/arena/src/predict.rs"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Rust (the pinned toolchain)
+        run: rustup toolchain install
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: referee-${{ hashFiles('Cargo.lock') }}
+      - name: Build the referee
+        run: cargo build --release --locked
+      - name: Check the registry and every module
+        run: python3 scripts/check_models.py --arena target/release/arena
