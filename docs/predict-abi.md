@@ -78,10 +78,12 @@ sides won.
   - **Human AWBW games:** the game's end date (AWBW records a date, not a time, in its own time
     zone) is at least two days after the submission's UTC date.
   - **Arena games:** the game started after the submission, to the second.
-- **Never a game in a public dataset:** a public replay dataset holds games up to its snapshot. A game
-  counts only if it ended after the newest snapshot (`public_dataset_snapshot` in
-  [models/scoring.json](../models/scoring.json)). Setting a later snapshot drops every game up to it
-  from every score, on the next run.
+- **Never a game in a public dataset:** the public AWBW replay dataset
+  ([battlelab/awbw-replays](https://huggingface.co/datasets/battlelab/awbw-replays)) holds human games
+  up to its snapshot. A human game counts only if it ended after the newest snapshot: the later of
+  `public_dataset_snapshot` in [models/scoring.json](../models/scoring.json) and the newest end date in
+  the dataset's own index, which the scoring reads each night. A newer snapshot drops every human
+  game up to it from every score on the next run. Arena games aren't in that dataset.
 - Only finished games with a recorded result (AWBW's game-over record, or the arena's), without fog.
 - Each game's id is listed with the scores (and a link for AWBW games). The game records themselves
   aren't republished.

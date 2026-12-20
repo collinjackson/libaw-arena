@@ -326,12 +326,15 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
 /// - Arena games (`started`, a time, known to the second): the game started after the submission.
 /// - Human AWBW games (`ended`, a date only, in AWBW's time zone): the game ended at least two
 ///   calendar days after the submission's UTC date, so no time zone can put its end before it.
-/// - Either way, the game ended after the snapshot date (strictly later), so no game in a public
-///   dataset is ever scored.
+/// - A human game also ended after the public dataset's snapshot date (strictly later), so no game
+///   in a public dataset is ever scored. (Arena games aren't in that dataset.)
 pub fn eligible(meta: &Value, submitted: &str, snapshot: Option<&str>) -> bool {
     let Some((sub_day, sub_secs)) = parse_when(submitted) else { return false };
     let Some((end_day, _)) = meta["ended"].as_str().and_then(parse_when) else { return false };
-    if let Some(snap) = snapshot.and_then(parse_when) {
+    // The public dataset holds human AWBW games, so the snapshot rules out those; Arena games
+    // aren't in it.
+    let in_dataset = meta["source"].as_str() != Some("arena");
+    if let Some(snap) = snapshot.filter(|_| in_dataset).and_then(parse_when) {
         if end_day <= snap.0 {
             return false;
         }
@@ -522,8 +525,10 @@ mod tests {
         // offsets are honored
         assert!(!eligible(&json!({"started": "2026-12-01T13:00:00+02:00", "ended": "2026-12-02"}), sub, None));
         // never a game in the public dataset
-        assert!(!eligible(&json!({"ended": "2026-12-10"}), sub, Some("2026-12-10")));
-        assert!(eligible(&json!({"ended": "2026-12-11"}), sub, Some("2026-12-10")));
+        assert!(!eligible(&json!({"source": "awbw", "ended": "2026-12-10"}), sub, Some("2026-12-10")));
+        assert!(eligible(&json!({"source": "awbw", "ended": "2026-12-11"}), sub, Some("2026-12-10")));
+        // Arena games aren't in the replay dataset
+        assert!(eligible(&json!({"source": "arena", "started": "2026-12-05T00:00:00Z", "ended": "2026-12-05"}), sub, Some("2026-12-10")));
         // no result date, or a bad submission time: never
         assert!(!eligible(&json!({}), sub, None));
         assert!(!eligible(&json!({"ended": "2026-12-20"}), "soon", None));

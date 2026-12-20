@@ -1,5 +1,6 @@
 {
-  "min_games": 50,
-  "public_dataset_snapshot": null,
-  "_public_dataset_snapshot": "The newest game end date (YYYY-MM-DD) in any published replay dataset. Set it the day a dataset is published: every game that ended on or before it drops out of every score on the next run. null while no dataset is public."
+ "min_games": 50,
+ "public_dataset_snapshot": "2026-12-19",
+ "public_dataset_index": "https://huggingface.co/datasets/battlelab/awbw-replays/resolve/main/index/games.csv.gz",
+ "_public_dataset_snapshot": "The newest game end date (YYYY-MM-DD) in any published replay dataset; human games that ended on or before it are never scored. The nightly scoring also reads public_dataset_index (its end_date column) and uses the later of the two."
 }
