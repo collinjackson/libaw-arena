@@ -42,6 +42,9 @@ round-robin weekly and verifies every game.
   standard library only), `seal`, `verify`, `owner-setup.sh` and the reproducible build. [sealed/README.md](sealed/README.md).
 - `bots/`: the Rust SDK and four examples: random, greedy, baseline (libaw's own policy, with
   the engine compiled into the bot) and hinted (the same policy, asked of the host).
+- `examples/starter-bot`: a small learned bot to start from: a numpy script trains it on the public
+  AWBW replay dataset in under an hour on a laptop, and it plays as an open bot
+  ([its README](examples/starter-bot/README.md)).
 
 ## Win-chance models (experiment)
 

@@ -1,0 +1,17 @@
+[package]
+name = "starter-bot"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+arena-bot = { path = "../../../bots/sdk" }
+starter-features = { path = "../features" }
+
+[profile.release]
+opt-level = 3
+lto = true

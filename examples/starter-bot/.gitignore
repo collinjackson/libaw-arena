@@ -1,0 +1,4 @@
+.cache/
+bot/target/
+__pycache__/
+.ipynb_checkpoints/

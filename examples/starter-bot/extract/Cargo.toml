@@ -1,0 +1,12 @@
+[package]
+name = "starter-extract"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Turns recorded AWBW games into training data for the starter bot, and checks a trained model's accuracy on them."
+
+[dependencies]
+arena-abi = { path = "../../../crates/abi" }
+starter-features = { path = "../features" }
+serde_json = "1"

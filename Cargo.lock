@@ -853,6 +853,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
+name = "starter-extract"
+version = "0.1.0"
+dependencies = [
+ "arena-abi",
+ "serde_json",
+ "starter-features",
+]
+
+[[package]]
+name = "starter-features"
+version = "0.1.0"
+
+[[package]]
 name = "syn"
 version = "2.0.119"
 source = "registry+https://github.com/rust-lang/crates.io-index"
