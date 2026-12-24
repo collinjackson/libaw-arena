@@ -34,6 +34,39 @@ const WASI: &str = r#"(module
   (func (export "arena_alloc") (param i32) (result i32) (i32.const 0))
   (func (export "arena_pick") (param i32) (result i32) (i32.const -1)))"#;
 
+/// A bot whose `start` function counts to 100,000 before every decision.
+const START: &str = r#"(module
+  (memory (export "memory") 1)
+  (global $n (mut i32) (i32.const 0))
+  (func $warm (loop $l (global.set $n (i32.add (global.get $n) (i32.const 1))) (br_if $l (i32.lt_u (global.get $n) (i32.const 100000)))))
+  (start $warm)
+  (func (export "arena_alloc") (param i32) (result i32) (i32.const 4096))
+  (func (export "arena_pick") (param i32) (result i32) (i32.const -1)))"#;
+
+/// A bot that asks for the legal list `n` times (n = 10), then ends its turn.
+const ASKER: &str = r#"(module
+  (import "libaw" "ask" (func $ask (param i32 i32) (result i64)))
+  (memory (export "memory") 16)
+  (global $top (mut i32) (i32.const 4096))
+  (func (export "arena_alloc") (param $len i32) (result i32)
+    (local $at i32) (local.set $at (global.get $top))
+    (global.set $top (i32.add (global.get $top) (local.get $len))) (local.get $at))
+  (func (export "arena_pick") (param i32) (result i32) (local $i i32)
+    (loop $l (drop (call $ask (i32.const 0) (i32.const 0)))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $l (i32.lt_u (local.get $i) (i32.const 10))))
+    (i32.const -1)))"#;
+
+/// A bot that ends its turn only if 0 x infinity (a NaN, from its seat so it isn't folded) has the
+/// canonical NaN's bits, 0x7fc00000; otherwise its pick is out of the list.
+const NAN: &str = r#"(module
+  (memory (export "memory") 1)
+  (func (export "arena_alloc") (param i32) (result i32) (i32.const 4096))
+  (func (export "arena_pick") (param $seat i32) (result i32)
+    (if (result i32) (i32.eq (i32.reinterpret_f32 (f32.mul (f32.convert_i32_s (i32.sub (local.get $seat) (local.get $seat))) (f32.const inf)))
+                             (i32.const 0x7fc00000))
+      (then (i32.const -1)) (else (i32.const 99999)))))"#;
+
 fn bot(name: &str, wat: &str, fuel: u64) -> WasmBot {
     WasmBot::new(name, wat.as_bytes(), Limits { fuel_per_action: fuel, ..Limits::default() }).unwrap()
 }
@@ -269,4 +302,41 @@ fn bots_that_bring_libaw_pin_the_hosts_libaw() {
             assert_eq!(bot, host, "{}: run `cargo update -p libaw --precise` with the workspace's commit", lock.display());
         }
     }
+}
+
+#[test]
+fn a_start_function_runs_on_the_decisions_fuel() {
+    let s = skirmish();
+    let pass = bot("pass", PASS, 10_000_000).act(s.clone());
+    let start = bot("start", START, 10_000_000).act(s.clone());
+    assert_eq!(start.action, Ok(Some(libaw::actions::Action::EndTurn)));
+    assert!(start.fuel_used > pass.fuel_used + 100_000, "{} vs {}", start.fuel_used, pass.fuel_used);
+    // And it can't run on a budget of its own: a start that needs more than the budget runs out.
+    let r = bot("start", START, 50_000).act(s);
+    assert_eq!(r.action, Err(Fault::OutOfFuel));
+    assert_eq!(r.fuel_used, 50_000);
+}
+
+#[test]
+fn asks_cost_fuel_for_the_hosts_work() {
+    use arena::bot::{ask_fuel, ASK_FUEL_PER_BASELINE_ACTION, ASK_FUEL_PER_BYTE, ASK_FUEL_PER_CALL};
+    let s = skirmish();
+    let legal = arena_abi::legal(&s).len();
+    let r = bot("asker", ASKER, 10_000_000).act(s.clone());
+    assert_eq!(r.queries, 10);
+    let each = ask_fuel(arena_abi::LEGAL, legal, 4 + legal * arena_abi::LEGAL_SIZE);
+    assert_eq!(each, ASK_FUEL_PER_CALL + ASK_FUEL_PER_BYTE * (4 + legal * arena_abi::LEGAL_SIZE) as u64);
+    assert_eq!(r.ask_fuel, 10 * each);
+    assert!(r.fuel_used > r.ask_fuel);
+    assert_eq!(ask_fuel(arena_abi::BASELINE, legal, 4), ASK_FUEL_PER_CALL + ASK_FUEL_PER_BASELINE_ACTION * legal as u64);
+    // A bot that can't pay for an answer runs out of fuel there.
+    let r = bot("asker", ASKER, 5 * each).act(s);
+    assert_eq!(r.action, Err(Fault::OutOfFuel));
+    assert!(r.queries < 10);
+}
+
+#[test]
+fn nans_are_canonical() {
+    let r = bot("nan", NAN, 1_000_000).act(skirmish());
+    assert_eq!(r.action, Ok(Some(libaw::actions::Action::EndTurn)));
 }

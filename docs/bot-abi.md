@@ -15,15 +15,38 @@ compiles to a core WebAssembly module with these exports will do.
 - **Imports:** only `libaw.ask`. A module that imports anything else, WASI included, is refused
   before it plays. So a bot has no clock, no randomness, no files and no network: given the same
   position it gives the same answer, which is what makes games replayable.
-- **Fuel:** each call gets a budget of 2,000,000,000 fuel (about one per WebAssembly
-  instruction), the same on any machine. The host's work answering questions costs no fuel. A
-  bot that runs out ends its turn.
+- **Fuel:** each decision gets a budget of 2,000,000,000 fuel (about one per WebAssembly
+  instruction), the same on any machine. It pays for everything the decision does: instantiating
+  the module (a `start` function, data and global initializers), `arena_pick`, and the host's
+  work answering each `ask` ([What things cost](#what-things-cost)). A bot that runs out ends its
+  turn.
 - **Memory:** 64 MiB.
 - **No memory between decisions:** every `arena_pick` call runs on a fresh instance, so a
   decision depends only on the position. That's what lets a private bot prove a single
   decision on its own ([proofs.md](proofs.md)).
 - **Faults:** a trap (out of fuel, a panic, a bad pointer) or a pick that isn't in the list ends
   the bot's turn and counts as a strike. The game goes on.
+
+## Determinism
+
+A module computes the same answer from the same view on any machine, which is what lets anyone
+re-execute an open bot's games (`arena rerun --bots`, [verified-bots.md](verified-bots.md#rerunning-a-game)).
+The referee pins what could otherwise differ:
+
+- **wasmtime 50.0.1 exactly** (`crates/arena/Cargo.toml`), so the fuel each instruction costs, the
+  accepted proposals and the code generator don't move with an update. A version change is made
+  between seasons and says so.
+- **NaN canonicalization on:** every float operation that makes a NaN makes the canonical one
+  (`0x7fc00000`, `0x7ff8000000000000`), where x86-64 and aarch64 would otherwise give different
+  bits.
+- **Relaxed SIMD deterministic:** the relaxed-SIMD instructions take the deterministic lowering
+  their proposal defines, not each CPU's fastest. These two are the settings wasmtime's own
+  record-and-replay requires.
+- **The wasm stack limit fixed at 512 KiB.** How much native stack a wasm frame takes depends on
+  the CPU architecture, so a bot recursing near the limit could trap on one machine and not
+  another. The referee and its rerun are x86-64; don't recurse near the limit.
+- **No threads, no GC, no clock, no randomness:** the runtime is built without them, and the only
+  import is `libaw.ask`.
 
 ## Exports
 
@@ -92,3 +115,22 @@ cycles, with the turn prover ([libaw-zkbench](https://github.com/collinjackson/l
 
 libaw's own work for the same turn is 28.9M. A bot that brings its own engine pays for running
 that engine interpreted. Asking the host costs far less.
+
+In the referee an `ask` costs fuel for the host's work, so no bot gets compute for free
+(`crates/arena/src/bot.rs`, `ask_fuel`):
+
+| Ask | Fuel |
+|---|---|
+| any kind, per call | 2,000 |
+| `LEGAL`, `UNITS`, `BUILDINGS`, `GAME`, `TERRAIN`, `VIEW` | plus 32 a byte of the answer |
+| `BASELINE` | plus 40,000 for each action in the legal list (each is simulated and scored) |
+
+The rates are the host's time turned into the fuel a bot burns in the same time, rounded up.
+Measured 2026-12-24 (`cargo run --release --example ask_cost`, on an Apple M-series Mac, over 574
+positions of the example bots' games): the host's answers took 0.1 to 1.8 ns a byte (`VIEW` the
+most) and about 100 ns a call, `BASELINE` 2.4 µs a legal action, and compute-bound bots ran at 12
+(JakeMan) to 17 (Baseline) fuel a nanosecond, so 16 fuel per host nanosecond. A `LEGAL` answer of 200
+actions costs about 130,000 fuel and `BASELINE` on 200 actions about 8 million, under half a percent
+of a decision's budget. Charging asks and instantiation changed no example or registered bot's
+moves: the 126 games of a round robin of all of them in every mode came out identical, with each
+decision's recorded `fuel` higher by the asks' cost.
