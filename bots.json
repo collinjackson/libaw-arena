@@ -45,6 +45,13 @@
       "commit": "449f60a242c22dd7cdbf74e6bffa97a4dd67b7d0",
       "wasm": "https://github.com/collinjackson/defendpeace-rs/releases/download/v1/jakeman.wasm",
       "sha256": "93a0236a10e571c7995eb6a3c74a62da6eca5f58878d8add4d9390a795663945"
+    },
+    {
+      "name": "commanderwars-normal",
+      "repo": "https://github.com/collinjackson/commanderwars-rs",
+      "commit": "625f5782f792999d9ab282e1e3187862df1f1618",
+      "wasm": "https://github.com/collinjackson/commanderwars-rs/releases/download/v1/commanderwars-normal.wasm",
+      "sha256": "6e62746b5a5251a0e558a4c7bba97223f8077245e98dbf89963b6005944b92c0"
     }
   ],
   "hosted": [
