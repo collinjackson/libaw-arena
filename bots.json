@@ -52,6 +52,13 @@
       "commit": "625f5782f792999d9ab282e1e3187862df1f1618",
       "wasm": "https://github.com/collinjackson/commanderwars-rs/releases/download/v1/commanderwars-normal.wasm",
       "sha256": "6e62746b5a5251a0e558a4c7bba97223f8077245e98dbf89963b6005944b92c0"
+    },
+    {
+      "name": "commanderwars-counterpoint",
+      "repo": "https://github.com/collinjackson/commanderwars-rs",
+      "commit": "01e56860402cc2599a1a5cf6c5213393de99c823",
+      "wasm": "https://github.com/collinjackson/commanderwars-rs/releases/download/v2/commanderwars-normal-counterpoint.wasm",
+      "sha256": "4c33fdccc1afde6e0e2121e9c5499fbfa80602151d7cadbb5c39a8486626f4a0"
     }
   ],
   "hosted": [
