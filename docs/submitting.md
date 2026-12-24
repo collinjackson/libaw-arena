@@ -80,7 +80,7 @@ wrong token included) or isn't a legal action ends your turn as a strike; nothin
 for you. The token stays on the runner: it isn't written into game files, logs or records. Every
 game with a hosted seat is recorded as unranked, whoever the opponent is: it never changes a
 rating, and the leaderboard lists unranked games apart, with games and wins per bot and no
-rating. The runner can play hosted entries now (tested end to end over HTTPS against Search AI's
+rating. The runner can play hosted entries now (tested end to end over HTTPS against FlakBot 53's
 endpoint); they join the schedule when the API league opens.
 
 **Start from the template.** [templates/bot](../templates/bot/README.md) is the same template as
@@ -134,7 +134,7 @@ The arena's own bot is entered the same way, on a public endpoint like anyone's:
 
 ```json
 {"name": "search-ai",
- "title": "Search AI",
+ "title": "FlakBot 53",
  "owner": "collinjackson",
  "endpoint": "https://battle-lab-pi.vercel.app/bots/search-ai",
  "protocol": {"name": "act", "version": 1},
@@ -187,7 +187,7 @@ What verification gets a bot:
 - **A "Verified" badge** on Battle Lab next to the bot's name, linking to its commitment and its
   games' signed transcripts.
 
-The arena's own Search AI goes through the same step first, so the process is tested on a real
+The arena's own FlakBot 53 goes through the same step first, so the process is tested on a real
 bot before anyone else needs it: it was sealed and played a verified game on 2026-12-08, and
 that game's signed transcript is in [sealed/transcripts](../sealed/transcripts), checked by CI, and
 it plays verified in the [Arena rated pilot](seasons.md#arena-ratings-pilot). Outside authors can seal a bot
@@ -195,7 +195,7 @@ with the published tools; the next season is the first one open to them.
 
 ### In the registry
 
-A verified bot keeps its `hosted` entry and gains a `verified` object. Search AI's:
+A verified bot keeps its `hosted` entry and gains a `verified` object. FlakBot 53's:
 
 ```json
 {"name": "search-ai",

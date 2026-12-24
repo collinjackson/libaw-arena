@@ -64,7 +64,7 @@
   "hosted": [
     {
       "name": "search-ai",
-      "title": "Search AI",
+      "title": "FlakBot 53",
       "owner": "collinjackson",
       "endpoint": "https://battle-lab-pi.vercel.app/bots/search-ai",
       "protocol": {

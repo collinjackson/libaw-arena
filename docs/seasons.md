@@ -37,7 +37,7 @@ and the signed transcripts of each game.
 ## Arena ratings (pilot)
 
 [`seasons/0`](../seasons/0) (its internal id is `0`). The first rated event, a pilot entered by the arena's own bots and the open
-bots in [bots.json](../bots.json): Search AI (verified: sealed, sandboxed, signed transcripts),
+bots in [bots.json](../bots.json): FlakBot 53 (named Search AI in this season's files; verified: sealed, sandboxed, signed transcripts),
 Greedy (awbw-sim-greedy), and the example bots Baseline, Hinted, Example Greedy, Example Bot and
 Random.
 
@@ -140,7 +140,7 @@ ratings:
   libaw, and a view it can't read is now a strike. Its opponents' wins against it were walkovers,
   which inflate their records slightly; no other open bot reads `VIEW`, so their own play was
   unaffected.
-- **Only our own bots and the open example bots entered.** Search AI is the only verified bot, and
+- **Only our own bots and the open example bots entered.** FlakBot 53 is the only verified bot, and
   the arena's operator is its author.
 - **The first sealed games' observations can't be rerun.** Every game with a verified seat has a
   referee record, and `arena rerun` checks its moves, states, result and signatures. But the games

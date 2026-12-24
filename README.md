@@ -69,7 +69,7 @@ Betting bots (live trading on Battle Lab's Arena markets, and these models): [do
   rankings. Its author **seals** it to a key in their own cloud project, released only to a
   published loader in Google Cloud Confidential Space; the arena **sandboxes** it there with no
   network and no files; and anyone can **verify** each game's signed transcript. Verified bots get
-  a "Verified" badge on Battle Lab. The arena's own Search AI went first (sealed 2026-12-08).
+  a "Verified" badge on Battle Lab. The arena's own FlakBot 53 went first (sealed 2026-12-08).
   The loader and tools are in [sealed/](sealed/README.md);
   [docs/submitting.md](docs/submitting.md#getting-verified), [docs/verified-bots.md](docs/verified-bots.md).
 - **Rated seasons:** a published schedule of rated games, every seat on the same standard machine at

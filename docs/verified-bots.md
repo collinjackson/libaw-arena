@@ -99,7 +99,7 @@ arena's runner does steps 5 and 7 itself: it launches each sealed seat's VM, pla
 and verifies the transcript with the game's record, and deletes the VM. Verified games run in a cloud project that holds nothing else (its own
 network, image repository and workload service account, a billing budget and low compute and
 logging quotas), with neutral names, because every transcript's seat token names the operator's
-project, instance and the launch settings. The first published transcript is Search AI's
+project, instance and the launch settings. The first published transcript is FlakBot 53's
 2026-12-08 game in [sealed/transcripts](../sealed/transcripts), with the attestation keys it was
 checked against ([In the registry](submitting.md#in-the-registry) says what the token reveals).
 
