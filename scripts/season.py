@@ -19,10 +19,12 @@ Usage:
   scripts/season.py verify seasons/0 [--only I,...]
                                                   fetch each sealed seat's signed transcript, check its
                                                   sha256 against results.json and run sealed/verify on it
-  scripts/season.py rerun seasons/0 [--only I,...] [--arena BIN]
+  scripts/season.py rerun seasons/0 [--only I,...] [--arena BIN] [--bots]
                                                   fetch each game's referee record and its sealed seats'
                                                   transcripts and rerun it (`arena rerun`, docs/observations.md):
-                                                  every observation, action and state, and the signatures
+                                                  every observation, action and state, and the signatures;
+                                                  with --bots, also re-execute each open seat's module,
+                                                  found by the sha256 results.json pins (module_for)
 
 Only the Python standard library (and Go, for `verify` and `rerun`; the arena binary for `rerun`:
 cargo build --release --bin arena).
@@ -318,10 +320,34 @@ def record_url(g):
     return None
 
 
-def rerun(results, only=None, arena=None):
+def module_for(season_dir, sha):
+    """An open bot's module by the sha256 a season pinned for it: the season's own copy
+    (seasons/N/modules/SHA.wasm, for this repo's example bots as the season built them), else the
+    bots.json entry with that sha256, downloaded from its pinned URL into bots/cache/ (as
+    build_registry.py keeps them). None if neither has it. Its bytes are checked either way."""
+    for p in (os.path.join(season_dir, "modules", f"{sha}.wasm"), os.path.join(ROOT, "bots", "cache", f"sha256-{sha}.wasm")):
+        if os.path.exists(p):
+            if hashlib.sha256(open(p, "rb").read()).hexdigest() != sha:
+                raise ValueError(f"{p}: sha256 differs from its name")
+            return p
+    reg = json.load(open(os.path.join(ROOT, "bots.json")))
+    for b in reg.get("open", []):
+        if b.get("sha256") == sha and b.get("wasm"):
+            body = get(b["wasm"])
+            if hashlib.sha256(body).hexdigest() != sha:
+                raise ValueError(f"{b['name']}: {b['wasm']} isn't the pinned sha256")
+            p = os.path.join(ROOT, "bots", "cache", f"sha256-{sha}.wasm")
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, "wb").write(body)
+            return p
+    return None
+
+
+def rerun(results, only=None, arena=None, bots_dir=None):
     """Each game with a sealed seat: its referee record and transcripts fetched (each transcript's
-    sha256 checked against results.json), then `arena rerun` with sealed/verify. Returns the
-    number of failures."""
+    sha256 checked against results.json), then `arena rerun` with sealed/verify. With bots_dir (the
+    season's folder), `--bots` too: every open seat's module, by its pinned sha256 (module_for),
+    re-executed at each of its decisions. Returns the number of failures."""
     arena = arena or os.path.join(ROOT, "target", "release", "arena")
     bad = 0
     for g in results.get("games", []):
@@ -336,6 +362,15 @@ def rerun(results, only=None, arena=None):
                 rec = os.path.join(d, "record.json")
                 open(rec, "wb").write(get(url))
                 args = [arena, "rerun", rec]
+                if bots_dir:
+                    args.append("--bots")
+                    for seat, st in g["seats"].items():
+                        if st.get("kind") != "open":
+                            continue
+                        m = st.get("sha256") and module_for(bots_dir, st["sha256"])
+                        if not m:
+                            raise ValueError(f"seat {seat} ({st.get('bot')}): no module with sha256 {st.get('sha256')}")
+                        args += ["--bot", f"{seat}={m}@{st['sha256']}"]
                 for seat, t in g["transcripts"].items():
                     body = get(t["url"])
                     if hashlib.sha256(body).hexdigest() != t["sha256"]:
@@ -370,6 +405,7 @@ def main(argv=None):
     ap.add_argument("--round", type=int)
     ap.add_argument("--only")
     ap.add_argument("--arena", help="the arena binary for rerun (default target/release/arena)")
+    ap.add_argument("--bots", action="store_true", help="rerun: also re-execute the open seats' modules")
     a = ap.parse_args(argv)
     season = load(a.dir, "season.json")
     if a.cmd == "schedule":
@@ -397,7 +433,7 @@ def main(argv=None):
         sys.exit(1 if verify(season, load(a.dir, "results.json"), only) else 0)
     elif a.cmd == "rerun":
         only = {int(x) for x in a.only.split(",")} if a.only else None
-        sys.exit(1 if rerun(load(a.dir, "results.json"), only, a.arena) else 0)
+        sys.exit(1 if rerun(load(a.dir, "results.json"), only, a.arena, a.dir if a.bots else None) else 0)
 
 
 if __name__ == "__main__":

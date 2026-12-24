@@ -8,11 +8,18 @@
 //! - checks the action is legal for the seat to move, on what it could see;
 //! - applies it with the game's dice and checks the state hash the record commits to.
 //!
+//! With `--bots` (`rerun_with_bots`), each open seat's module is run again too: at every one of the
+//! seat's decisions (all but forced ends of turn) it is asked on the same view, in the same
+//! sandbox and on the same fuel as in the game, and must pick the action the record applied (its
+//! fault, the end of its turn). Open bots are deterministic by construction, so this checks the
+//! open seats' moves themselves, not just that they were legal.
+//!
 //! At the end it checks the result and the final state, and that every signed decision was used.
 //! The transcripts' signatures and their binding to the commitment, the game and the seat are
 //! `sealed/verify`'s job; `arena rerun` runs it on each transcript (see main.rs), and here checks
 //! only that each entry's hash chain link is what the signed head covers.
 
+use crate::bot::WasmBot;
 use libaw::actions::Action;
 use libaw::awbw::action_from_contract;
 use libaw::obs::{observation_bytes, ObsSettings, OBS_VERSION};
@@ -77,6 +84,8 @@ pub struct Report {
     pub first_divergence: Option<String>,
     pub moves: usize,
     pub observations_checked: usize,
+    /// Open seats' decisions re-executed with `--bots`, each the action the record applied.
+    pub bot_decisions_checked: usize,
 }
 
 impl Report {
@@ -169,6 +178,12 @@ pub fn outcome(s: &State, max_days: u32) -> Option<Value> {
 
 /// Replays `rec` (a referee record) against the verified seats' transcripts (`txs`, by seat).
 pub fn rerun(rec: &Value, txs: &BTreeMap<PlayerId, Value>) -> Report {
+    rerun_with_bots(rec, txs, &mut BTreeMap::new())
+}
+
+/// `rerun`, and re-executes the open seats' modules (`bots`, by seat): each of an open seat's
+/// decisions must be the one the record applied. Every open seat needs a module once any is given.
+pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut BTreeMap<PlayerId, WasmBot>) -> Report {
     let mut r = Report::default();
     if rec["format"] != RECORD_FORMAT || rec["version"] != RECORD_VERSION {
         r.fail(format!("not a {RECORD_FORMAT} v{RECORD_VERSION} record (format {}, version {})", rec["format"], rec["version"]));
@@ -222,6 +237,20 @@ pub fn rerun(rec: &Value, txs: &BTreeMap<PlayerId, Value>) -> Report {
     for p in txs.keys().filter(|p| !verified.contains(p)) {
         r.fail(format!("a transcript was given for seat {p}, which the record doesn't list as verified"));
     }
+    let open: Vec<PlayerId> = seats.iter().filter(|(_, v)| v["kind"] == "open").filter_map(|(k, _)| k.parse().ok()).collect();
+    if !bots.is_empty() {
+        for p in &open {
+            match bots.get(p) {
+                Some(b) => r.info(format!("seat {p} ({}): re-executing module {} (sha256 {})", seats[&p.to_string()]["name"].as_str().unwrap_or("?"), b.name, b.hash)),
+                None => r.fail(format!("seat {p} is open, but no module was given for it")),
+            }
+        }
+        for p in bots.keys().filter(|p| !open.contains(p)) {
+            r.fail(format!("a module was given for seat {p}, which the record doesn't list as open"));
+        }
+    }
+    let mut bot_faults: BTreeMap<PlayerId, u64> = BTreeMap::new();
+    let mut bot_fuel: BTreeMap<PlayerId, (u64, u64)> = BTreeMap::new();
 
     let mut dice = Xorshift::new(seed);
     let mut next_decision: BTreeMap<PlayerId, u64> = BTreeMap::new();
@@ -303,6 +332,25 @@ pub fn rerun(rec: &Value, txs: &BTreeMap<PlayerId, Value>) -> Report {
             r.fail(format!("{at}: a decision index on a seat that isn't verified"));
             break;
         }
+        if let Some(bot) = bots.get_mut(&me).filter(|_| !forced && open.contains(&me)) {
+            // The referee asks an open seat on its own view, and plays a fault (out of fuel, a
+            // trap, a pick not in the list) as the end of its turn.
+            let reply = bot.act(view.clone());
+            let f = bot_fuel.entry(me).or_default();
+            *f = (f.0 + reply.fuel_used, f.1.max(reply.fuel_used));
+            let picked = match reply.action {
+                Ok(Some(b)) => b,
+                Ok(None) | Err(_) => {
+                    *bot_faults.entry(me).or_default() += 1;
+                    Action::EndTurn
+                }
+            };
+            r.bot_decisions_checked += 1;
+            if picked != a {
+                r.fail(format!("{at}: the record applied {} but the seat's module, re-executed, picks {}", m["action"], libaw::awbw::action_to_contract(&picked)));
+                break;
+            }
+        }
         // Apply it as the referee does.
         let refused = m.get("refused").is_some_and(|x| !x.is_null());
         let res = if forced {
@@ -350,6 +398,15 @@ pub fn rerun(rec: &Value, txs: &BTreeMap<PlayerId, Value>) -> Report {
         r.check(true, format!("{} moves replayed: each legal for its seat, the same state hash after each", r.moves));
         if check_obs {
             r.check(true, format!("{} observations recomputed, each the one its seat signed", r.observations_checked));
+        }
+        if !bots.is_empty() {
+            r.check(true, format!("{} open-seat decisions re-executed, each the action the record applied", r.bot_decisions_checked));
+            for (p, (total, most)) in &bot_fuel {
+                r.info(format!("seat {p}: fuel {total} over its decisions, at most {most} in one"));
+            }
+            for (p, n) in &bot_faults {
+                r.note(format!("seat {p}: {n} decisions where its module faulted (out of fuel, a trap or a pick not in the list), each played as the end of its turn"));
+            }
         }
         for (&p, es) in &entries {
             let used = next_decision.get(&p).copied().unwrap_or(0) as usize;

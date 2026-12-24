@@ -26,7 +26,10 @@ signed transcript, checks it against the sha256 in `results.json` and runs
 [`sealed/verify`](../sealed/verify) on it with the attestation keys saved with the game.
 `season.py rerun seasons/N` fetches each game's referee record with its transcripts and reruns it
 ([verified-bots.md](verified-bots.md#rerunning-a-game)): every observation each verified seat was
-sent, every action and state, the result, and the signatures.
+sent, every action and state, the result, and the signatures. `season.py rerun seasons/N --bots`
+also re-executes each open seat's module, pinned by the sha256 in `results.json`, and checks it
+picks every move the record says it made; this repo's example bots as a season built them are
+kept in `seasons/N/modules/`.
 
 Battle Lab's Arena page shows the current standings (the **Ratings** tab), with a replay
 and the signed transcripts of each game.
@@ -99,7 +102,8 @@ These formats are stable for the pilot; a change gets a new version string and a
   seed, every move with the transcript decision it answers and the state hash after it, and the
   result (`libaw-arena-referee-record`, [observations.md](observations.md#the-referee-record-libaw-arena-referee-record-v1)).
   `arena rerun` replays a game from it. The pilot's games played before records existed have
-  records rebuilt afterward from each game's seed, transcripts and deterministic open bot.
+  records rebuilt afterward from each game's seed, transcripts and deterministic open bot;
+  `--bots` checks those open bots' moves publicly.
 - **Game records** (`game_record`, also what `replay` plays): a libaw game storyboard,
   `{"format": "libaw-game", "turns": [each turn's last board], "meta": {game, map, season, i,
   players, day, over}}`, served gzipped. Each board carries the turn's starting state and its steps.

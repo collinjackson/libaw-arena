@@ -1,7 +1,8 @@
 //! `arena rerun` (src/rerun.rs) on games made here by a small honest referee, then on the same
 //! games with one thing changed: an observation the verified seat wasn't owed (a peek through
 //! the fog), an action other than the one it signed, a state the moves don't lead to.
-use arena::rerun::{chain_next, outcome, rerun, Xorshift, RECORD_FORMAT};
+use arena::bot::{Limits, WasmBot};
+use arena::rerun::{chain_next, outcome, rerun, rerun_with_bots, Xorshift, RECORD_FORMAT};
 use libaw::actions::Action;
 use libaw::awbw::action_to_contract;
 use libaw::obs::{canonical_json, observation_bytes, ObsSettings, OBS_VERSION};
@@ -21,6 +22,12 @@ fn hex(b: &[u8]) -> String {
 /// transcript chain; no real signatures), seat 2 open, both the engine's greedy baseline. `peek`:
 /// the referee shows seat 1 the whole board at its decision `peek` (fog games).
 fn game(fog_on: bool, peek: Option<usize>) -> (Value, Value) {
+    game_with(fog_on, peek, false)
+}
+
+/// `game`, and with `open_passes` the open seat (2) ends every turn at once, as a bot that always
+/// picks -1 would.
+fn game_with(fog_on: bool, peek: Option<usize>, open_passes: bool) -> (Value, Value) {
     let mut s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
     s.fog = fog_on;
     let start = serde_json::to_value(&s).unwrap();
@@ -32,7 +39,7 @@ fn game(fog_on: bool, peek: Option<usize>) -> (Value, Value) {
     while outcome(&s, MAX_DAYS).is_none() {
         let me = s.current;
         let v = fog::player_view(&s, me);
-        let a = if in_turn >= 20 { Action::EndTurn } else { libaw::baseline::ranked(&v).first().map(|x| x.1.clone()).unwrap_or(Action::EndTurn) };
+        let a = if in_turn >= 20 || (open_passes && me != p1) { Action::EndTurn } else { libaw::baseline::ranked(&v).first().map(|x| x.1.clone()).unwrap_or(Action::EndTurn) };
         let mut m = json!({"seat": me, "action": action_to_contract(&a)});
         if me == p1 {
             let i = entries.len();
@@ -116,4 +123,54 @@ fn a_cut_or_spliced_transcript_is_caught() {
     let (rec, mut tx) = game(false, None);
     tx["entries"].as_array_mut().unwrap().pop();
     assert!(!run(&rec, &tx).ok());
+}
+
+/// A module that ends its turn at every decision.
+const PASS: &str = r#"(module
+  (memory (export "memory") 1)
+  (func (export "arena_alloc") (param i32) (result i32) (i32.const 4096))
+  (func (export "arena_pick") (param i32) (result i32) (i32.const -1)))"#;
+
+/// A module that never returns: it runs out of fuel, which the referee plays as the end of its turn.
+const SPIN: &str = r#"(module
+  (memory (export "memory") 1)
+  (func (export "arena_alloc") (param i32) (result i32) (i32.const 4096))
+  (func (export "arena_pick") (param i32) (result i32) (loop $l (br $l)) (i32.const 0)))"#;
+
+fn module(wat: &str) -> WasmBot {
+    WasmBot::new("m", wat.as_bytes(), Limits { fuel_per_action: 100_000, ..Limits::default() }).unwrap()
+}
+
+#[test]
+fn with_bots_the_open_seat_is_re_executed() {
+    let (rec, tx) = game_with(false, None, true);
+    let seat: libaw::PlayerId = tx["seat"].as_str().unwrap().parse().unwrap();
+    let txs = BTreeMap::from([(seat, tx.clone())]);
+    let open: libaw::PlayerId = rec["seats"].as_object().unwrap().iter().find(|(_, v)| v["kind"] == "open").unwrap().0.parse().unwrap();
+    let theirs = rec["moves"].as_array().unwrap().iter().filter(|m| m["seat"] == open).count();
+    let r = rerun_with_bots(&rec, &txs, &mut BTreeMap::from([(open, module(PASS))]));
+    assert!(r.ok(), "{:#?}", r.lines);
+    assert_eq!(r.bot_decisions_checked, theirs);
+    // A module that faults at every decision ends every turn too, which is what the record has.
+    let r = rerun_with_bots(&rec, &txs, &mut BTreeMap::from([(open, module(SPIN))]));
+    assert!(r.ok(), "{:#?}", r.lines);
+    assert!(r.lines.iter().any(|l| l.contains("faulted")), "{:#?}", r.lines);
+    // Without modules the open seat's moves are only checked for legality, as before.
+    assert_eq!(rerun(&rec, &txs).bot_decisions_checked, 0);
+}
+
+#[test]
+fn with_bots_a_move_the_module_wouldnt_make_is_caught() {
+    // Seat 2 played the engine's baseline, not a module that ends every turn.
+    let (rec, tx) = game(false, None);
+    let seat: libaw::PlayerId = tx["seat"].as_str().unwrap().parse().unwrap();
+    let txs = BTreeMap::from([(seat, tx.clone())]);
+    let open: libaw::PlayerId = rec["seats"].as_object().unwrap().iter().find(|(_, v)| v["kind"] == "open").unwrap().0.parse().unwrap();
+    let r = rerun_with_bots(&rec, &txs, &mut BTreeMap::from([(open, module(PASS))]));
+    assert!(!r.ok());
+    assert!(r.first_divergence.as_ref().unwrap().contains("re-executed"), "{:?}", r.first_divergence);
+    // A module for a seat that isn't open, or none for one that is, is refused.
+    let r = rerun_with_bots(&rec, &txs, &mut BTreeMap::from([(seat, module(PASS))]));
+    assert!(!r.ok());
+    assert!(r.lines.iter().any(|l| l.contains("no module was given")), "{:#?}", r.lines);
 }

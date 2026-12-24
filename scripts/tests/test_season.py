@@ -124,5 +124,19 @@ class Check(unittest.TestCase):
         self.assertTrue(sn.check(season, sched, {"games": [dict(ok, i=99)]}))
 
 
+class Modules(unittest.TestCase):
+    def test_every_open_seat_of_the_pilot_has_its_pinned_module(self):
+        # In-repo example bots are kept in seasons/0/modules; submitted ones are pinned in bots.json.
+        d = os.path.join(ROOT, "seasons", "0")
+        reg = {b.get("sha256") for b in json.load(open(os.path.join(ROOT, "bots.json")))["open"]}
+        for g in json.load(open(os.path.join(d, "results.json")))["games"]:
+            for st in g["seats"].values():
+                if st["kind"] == "open":
+                    p = os.path.join(d, "modules", st["sha256"] + ".wasm")
+                    self.assertTrue(os.path.exists(p) or st["sha256"] in reg, st)
+        for f in os.listdir(os.path.join(d, "modules")):
+            self.assertEqual(sn.module_for(d, f[:-5]), os.path.join(d, "modules", f))
+
+
 if __name__ == "__main__":
     unittest.main()

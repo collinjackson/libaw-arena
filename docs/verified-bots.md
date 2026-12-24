@@ -555,6 +555,27 @@ record, transcripts and saved keys, each transcript checked against the sha256 i
     curl -sO $B/records/9000000001.json -sO $B/transcripts/9000000001-1.json -sO $B/transcripts/9000000001.jwks.json
     ./target/release/arena rerun 9000000001.json --transcript 1=9000000001-1.json --jwks 9000000001.jwks.json
 
+**Re-executing the open seats (`--bots`).** The checks above take an open seat's moves from the
+record and check only that they're legal. With `--bots`, the rerun also runs each open seat's
+module again, in the same sandbox and on the same fuel as the referee
+([bot-abi.md](bot-abi.md#determinism)), at every one of that seat's decisions (all but the
+referee's forced ends of turn), on the seat's view, and checks it picks the action the record
+applied; a fault (out of fuel, a trap, a pick outside the list) must be the end of its turn. Open
+bots are deterministic, so this checks the open seats' moves themselves. Give each open seat its
+module, pinned by sha256:
+
+    ./target/release/arena rerun RECORD.json --transcript SEAT=TRANSCRIPT.json ... \
+        --bots --bot SEAT=MODULE.wasm@SHA256 [--fuel N]
+
+`scripts/season.py rerun seasons/N --bots` does it for a whole season: it takes each open seat's
+sha256 from `results.json` and finds the module with exactly those bytes, either in the season's
+own `seasons/N/modules/SHA256.wasm` (this repo's example bots, as the season built them; their
+builds embed the build directory's path, so a rebuild elsewhere gives other bytes) or as the
+bots.json entry pinned to that sha256, downloaded from its repo's release at its commit. Every
+module is checked against the pin before it plays. `--fuel` is the budget per decision
+(2,000,000,000 unless the season says otherwise). Verified (sealed) seats are checked exactly as
+before: native bots on a clock don't replay, so their transcripts are what's checked.
+
 Exit status 0 means every check passed; 1, one failed; 3, the replay passed but the signatures
 weren't checked (`--no-signatures`, or no Go). `--verify BIN` uses a `verify` you built. State
 hashes are libaw's, so rerun a game with the libaw this repo pinned when it was played. The formats,

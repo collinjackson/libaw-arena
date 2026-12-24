@@ -13,6 +13,7 @@
 //!
 //!   arena rerun RECORD.json --transcript SEAT=TRANSCRIPT.json... [--jwks JWKS.json]
 //!               [--digest sha256:...] [--commitment HEX] [--verify BIN | --no-signatures]
+//!               [--bots --bot SEAT=MODULE.wasm[@SHA256]... [--fuel N]]
 //!
 //! `rerun` replays a verified game from the referee's record (src/rerun.rs), recomputes every
 //! observation each verified seat should have been sent and checks it against the hash the seat
@@ -20,7 +21,9 @@
 //! signatures and their binding to the commitment, game and seat (`go run ./verify` in this
 //! checkout's sealed/, or --verify BIN, a built verify). Exit 0: every check passed; 1: a check
 //! failed (the report names the first divergence); 3: the replay passed but the signatures
-//! weren't checked (--no-signatures, or no verify found).
+//! weren't checked (--no-signatures, or no verify found). With --bots it also re-executes each
+//! open seat's module (refused unless its sha256 is the @SHA256 pin, when given) at every one of
+//! the seat's decisions, and checks it picks the action the record applied.
 //!
 //! `spot-check` picks N (default 1) of a seat's decisions with a drand round drawn after the
 //! game and writes each one's view (postcard, decision-J.view) and what its proof must show
@@ -388,8 +391,9 @@ fn main() {
 
 /// `arena rerun`: the replay (src/rerun.rs) and sealed/verify on each transcript.
 fn rerun_cmd(args: &[String]) -> i32 {
-    let usage = "arena rerun RECORD.json --transcript SEAT=FILE... [--jwks FILE] [--digest sha256:...] [--commitment HEX] [--verify BIN | --no-signatures]";
+    let usage = "arena rerun RECORD.json --transcript SEAT=FILE... [--jwks FILE] [--digest sha256:...] [--commitment HEX] [--verify BIN | --no-signatures] [--bots --bot SEAT=MODULE.wasm[@SHA256]... [--fuel N]]";
     let (mut record, mut txs, mut jwks, mut digest, mut commitment, mut verify_bin, mut no_sigs) = (None, BTreeMap::new(), None, None, None, None, false);
+    let (mut with_bots, mut modules, mut limits) = (false, BTreeMap::<PlayerId, (String, Option<String>)>::new(), Limits::default());
     let mut i = 0;
     while i < args.len() {
         let val = |i: usize| args.get(i + 1).cloned().unwrap_or_else(|| die(usage));
@@ -406,6 +410,19 @@ fn rerun_cmd(args: &[String]) -> i32 {
             "--commitment" => { commitment = Some(val(i)); i += 1; }
             "--verify" => { verify_bin = Some(val(i)); i += 1; }
             "--no-signatures" => no_sigs = true,
+            "--bots" => with_bots = true,
+            "--bot" => {
+                let v = val(i);
+                let (seat, f) = v.split_once('=').unwrap_or_else(|| die("--bot SEAT=MODULE.wasm[@SHA256]"));
+                let seat: PlayerId = seat.parse().unwrap_or_else(|_| die("--bot SEAT=MODULE.wasm[@SHA256]"));
+                let (f, pin) = match f.rsplit_once('@') {
+                    Some((f, h)) => (f.to_string(), Some(h.to_ascii_lowercase())),
+                    None => (f.to_string(), None),
+                };
+                modules.insert(seat, (f, pin));
+                i += 1;
+            }
+            "--fuel" => { limits.fuel_per_action = val(i).parse().unwrap_or_else(|_| die("--fuel N")); i += 1; }
             a if a.starts_with("--") => die(usage),
             a => record = Some(a.to_string()),
         }
@@ -417,8 +434,22 @@ fn rerun_cmd(args: &[String]) -> i32 {
     for (seat, f) in &txs {
         docs.insert(*seat, serde_json::from_slice::<Value>(&read(f)).unwrap_or_else(|e| die(&format!("{f}: {e}"))));
     }
+    if with_bots != !modules.is_empty() {
+        die("--bots re-executes the open seats: give it with a --bot SEAT=MODULE.wasm for each");
+    }
+    // Each open seat's module, checked against its pin (the sha256 the season's results.json or
+    // bots.json gives for it) before it plays.
+    let mut bots = BTreeMap::new();
+    for (seat, (f, pin)) in &modules {
+        let wasm = read(f);
+        let bot = WasmBot::new(f, &wasm, limits).unwrap_or_else(|e| die(&format!("{f}: {e}")));
+        if let Some(h) = pin.as_ref().filter(|h| **h != bot.hash) {
+            die(&format!("{f}: sha256 {} isn't the pinned {h}", bot.hash));
+        }
+        bots.insert(*seat, bot);
+    }
     println!("rerun {record}");
-    let rep = arena::rerun::rerun(&rec, &docs);
+    let rep = arena::rerun::rerun_with_bots(&rec, &docs, &mut bots);
     for l in &rep.lines {
         println!("{l}");
     }
