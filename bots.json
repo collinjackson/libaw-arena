@@ -81,22 +81,6 @@
         "since": "2026-12-08",
         "transcripts": "https://github.com/collinjackson/libaw-arena/tree/main/sealed/transcripts"
       }
-    },
-    {
-      "name": "creedfish",
-      "title": "Creedfish",
-      "owner": "collinjackson",
-      "source": "https://github.com/collinjackson/Commander_Wars",
-      "commit": "2ca9cae02a17227e6e362b4498aee0c23b7fd6ad",
-      "style": "TheMasterCreed's whole-turn planning AI for Robosturm's Commander Wars, in a fair-luck build: plans with average damage, never the rolls to come.",
-      "verified": {
-        "sealed": true,
-        "commitment": "sha256:355692e8eb10cfa1b16de793990c0cf081e47e57964c66ac1a6064e7ecc696b7",
-        "ciphertext": "sha256:0b125aedf5f849b4296a0b6b976f42a07d32276c5185d4eab46d9dcace886c18",
-        "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
-        "since": "2026-12-25",
-        "transcripts": "https://github.com/collinjackson/libaw-arena/tree/main/sealed/transcripts"
-      }
     }
   ]
 }

@@ -562,19 +562,21 @@ record, transcripts and saved keys, each transcript checked against the sha256 i
 published the same way once the operator's own verify and rerun of the game have passed: beside
 the seasons, under `arena-season/ranked/`. Its `results.json` lists every such game, each with its
 seats, result and the libaw commit that played it, and either its record, transcripts (with each
-one's sha256) and saved keys, or why it has none. Creedfish's first rated game, 1798202312, was
-played before records were kept, so it is listed without one. To rerun a game, from this checkout:
+one's sha256) and saved keys, or why it has none (a game played before records were kept is listed
+without one). To rerun a game, from this checkout:
 
     B=https://battle-lab-yhdhzp5hlq-uc.a.run.app/arena-season/ranked
     curl -s $B/results.json | python3 -m json.tool | less       # every game, and why any isn't published
-    G=1798207067
+    G=1798212686
     curl -sO $B/records/$G.json -sO $B/transcripts/$G-1.json -sO $B/transcripts/$G.jwks.json
     ./target/release/arena rerun $G.json --transcript 1=$G-1.json --jwks $G.jwks.json \
         --digest sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef \
-        --commitment 355692e8eb10cfa1b16de793990c0cf081e47e57964c66ac1a6064e7ecc696b7
+        --commitment 22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd
 
 The digest and commitment are the ones in the verified bot's [bots.json](../bots.json) entry
-(here Creedfish's); the seat number is the verified seat's, as in the index. It ends with
+(here FlakBot 53's); the seat number is the verified seat's, as in the index. A bot taken out of
+bots.json later keeps its published games: its commitment is in each of its transcripts' seat
+tokens, and `verify` prints it. It ends with
 `RESULT: OK` when every check passed.
 
 **Re-executing the open seats (`--bots`).** The checks above take an open seat's moves from the

@@ -230,20 +230,21 @@ A verified bot keeps its `hosted` entry and gains a `verified` object. FlakBot 5
 A sealed bot with no server of its own, which plays only where the arena runs it, leaves out
 `endpoint` and `protocol`: inside the loader it speaks `bot stdio`
 ([sealed/CONTRACT.md](../sealed/CONTRACT.md)), not act. Its entry must then have `verified`.
-Creedfish is entered this way:
+A bot built from a fork of someone else's code is entered like this:
 
 ```json
-{"name": "creedfish",
- "title": "Creedfish",
- "owner": "collinjackson",
- "source": "https://github.com/collinjackson/Commander_Wars",
- "commit": "2ca9cae02a17227e6e362b4498aee0c23b7fd6ad",
+{"name": "examplebot",
+ "title": "ExampleBot",
+ "owner": "you",
+ "source": "https://github.com/you/their-game",
+ "commit": "<the full commit id the sealed binary was built from>",
  "style": "...",
  "verified": {"sealed": true, ...}}
 ```
 
-Its `commit` is the fork's `creedfish-fair` commit the sealed binary was built from; that fork's
-default branch is upstream's code, with the luck peek.
+Its `commit` is the commit of your fork that the sealed binary was built from, which may be on a
+branch other than the fork's default one. [`connectors/creedfish`](../connectors/creedfish) is an
+example of the connector such a fork links in.
 
 A new bundle (a new build or a changed env file) is a new commitment: change all of these in one
 pull request, and its games are rated from then on. Everything here is public by design. Your
