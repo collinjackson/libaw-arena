@@ -484,6 +484,9 @@ Add a `verified` object to your `hosted` entry in `bots.json` with the **commitm
 `WIP`, which the operator needs to launch your bot, to the maintainer directly. They aren't
 secrets, but they don't go in the registry.
 
+A bot that only runs sealed, with no server of its own, can leave `endpoint` and `protocol` out
+of its entry ([submitting.md](submitting.md#in-the-registry)).
+
 The commitment is fixed for the entry. Don't overwrite the bundle: a different bundle gives a
 different commitment, and its games won't verify against your entry.
 

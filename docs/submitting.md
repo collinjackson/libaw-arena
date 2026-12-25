@@ -224,6 +224,20 @@ A verified bot keeps its `hosted` entry and gains a `verified` object. FlakBot 5
   public too, or leave `transcripts` out until you're fine with that.
 - The three hashes are written `sha256:` and 64 lowercase hex digits.
 
+A sealed bot with no server of its own, which plays only where the arena runs it, leaves out
+`endpoint` and `protocol`: inside the loader it speaks `bot stdio`
+([sealed/CONTRACT.md](../sealed/CONTRACT.md)), not act. Its entry must then have `verified`.
+Creedfish is entered this way:
+
+```json
+{"name": "creedfish",
+ "title": "Creedfish",
+ "owner": "collinjackson",
+ "source": "https://github.com/collinjackson/Commander_Wars",
+ "style": "...",
+ "verified": {"sealed": true, ...}}
+```
+
 A new bundle (a new build or a changed env file) is a new commitment: change all of these in one
 pull request, and its games are rated from then on. Everything here is public by design. Your
 project, key, pool, provider and bucket (`BUNDLE`, `KMS_KEY`, `WIP`) go to the operator directly,
