@@ -2,7 +2,7 @@
 resolver = "2"
 members = ["crates/arena", "crates/abi", "examples/starter-bot/extract", "examples/starter-bot/features"]
 # Bots build for wasm32-unknown-unknown on their own (scripts/build-bots.sh); they aren't members.
-exclude = ["bots", "templates", "predict", "examples/starter-bot/bot"]
+exclude = ["bots", "connectors", "templates", "predict", "examples/starter-bot/bot"]
 
 [workspace.package]
 edition = "2021"

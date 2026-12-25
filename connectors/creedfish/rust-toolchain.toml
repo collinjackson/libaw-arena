@@ -1,0 +1,4 @@
+# The compiler in the pinned rust image that Commander Wars' sealed/Dockerfile builds this with (not
+# the arena's own toolchain, which targets WebAssembly bots).
+[toolchain]
+channel = "1.100.1"
