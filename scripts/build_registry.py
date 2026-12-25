@@ -42,6 +42,9 @@ SUBMITTED = {"name", "repo", "commit", "wasm", "sha256"}
 # token privately, in an Authorization header (docs/act-v1.md).
 HOSTED_NEEDS = {"name", "title", "owner", "endpoint", "protocol", "source", "style"}
 HOSTED = HOSTED_NEEDS | {"awbw_username", "verified"}
+# A sealed bot with no server of its own (it plays only where the arena runs it, verified) leaves out
+# endpoint and protocol: it speaks the loader's `bot stdio` (sealed/CONTRACT.md), not act.
+SEALED_ONLY_NEEDS = HOSTED_NEEDS - {"endpoint", "protocol"} | {"verified"}
 # A verified hosted bot (docs/submitting.md#getting-verified): the arena runs it itself, sandboxed in
 # Confidential Space by the published loader (sealed/), with a signed transcript of every game.
 # "sealed": true says its author sealed it (encrypted to their own key, released only to the loader);
@@ -198,9 +201,11 @@ def problems(reg, loaders=None):
     for i, b in enumerate(reg.get("hosted", [])):
         n = b.get("name") if isinstance(b, dict) and isinstance(b.get("name"), str) else ""
         where = f"hosted[{i}] {n!r}"
-        if not isinstance(b, dict) or not HOSTED_NEEDS <= set(b) <= HOSTED:
+        sealed_only = isinstance(b, dict) and "endpoint" not in b and "protocol" not in b
+        if not isinstance(b, dict) or not (SEALED_ONLY_NEEDS if sealed_only else HOSTED_NEEDS) <= set(b) <= HOSTED:
             out.append(f"{where}: a hosted bot has {', '.join(sorted(HOSTED_NEEDS))} "
-                       "and optionally awbw_username and verified")
+                       "and optionally awbw_username and verified; a sealed bot with no server of its "
+                       "own leaves out endpoint and protocol and has verified")
             continue
         if not NAME.match(n):
             out.append(f"{where}: name must be 1-32 of a-z 0-9 _ -")
@@ -214,9 +219,11 @@ def problems(reg, loaders=None):
             out.append(f"{where}: owner must be a GitHub username")
         if b["source"] != "closed" and not (isinstance(b["source"], str) and REPO.match(b["source"])):
             out.append(f'{where}: source must be "closed" or the public repo, https://github.com/OWNER/REPO')
-        p = b["protocol"]
+        p = b.get("protocol")
         known = isinstance(p, dict) and set(p) == {"name", "version"} and p["name"] in PROTOCOLS
-        if not known or type(p["version"]) is not int or p["version"] not in PROTOCOLS[p["name"]][0]:
+        if sealed_only:
+            pass
+        elif not known or type(p["version"]) is not int or p["version"] not in PROTOCOLS[p["name"]][0]:
             out.append(f"{where}: protocol must be one of "
                        + ", ".join(f'{{"name": "{k}", "version": {v}}}' for k, (vs, _) in sorted(PROTOCOLS.items()) for v in sorted(vs)))
         else:

@@ -40,6 +40,13 @@ class Hosted(unittest.TestCase):
         self.assertTrue(problems({"open": [], "hosted": [b]}))
         self.assertTrue(hosted(operator=True))   # no private, endpoint-less kind
 
+    def test_a_sealed_bot_without_a_server_leaves_out_endpoint_and_protocol(self):
+        b = {k: v for k, v in HOSTED.items() if k not in ("endpoint", "protocol")}
+        self.assertEqual(problems({"open": [], "hosted": [dict(b, verified=VERIFIED)]}, LOADERS), [])
+        self.assertTrue(problems({"open": [], "hosted": [b]}, LOADERS))   # not without verified
+        self.assertTrue(problems({"open": [], "hosted": [dict(b, verified=VERIFIED, endpoint=HOSTED["endpoint"])]}, LOADERS))
+        self.assertTrue(problems({"open": [], "hosted": [dict(b, verified=VERIFIED, protocol=HOSTED["protocol"])]}, LOADERS))
+
     def test_search_ai_is_an_ordinary_hosted_bot(self):
         self.assertEqual(hosted(name="search-ai", endpoint="https://battle-lab-pi.vercel.app/bots/search-ai"), [])
 
