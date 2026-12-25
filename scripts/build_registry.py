@@ -41,7 +41,9 @@ SUBMITTED = {"name", "repo", "commit", "wasm", "sha256"}
 # this repo's round-robin. Auth tokens are never in the registry: the arena sends each bot its
 # token privately, in an Authorization header (docs/act-v1.md).
 HOSTED_NEEDS = {"name", "title", "owner", "endpoint", "protocol", "source", "style"}
-HOSTED = HOSTED_NEEDS | {"awbw_username", "verified"}
+HOSTED = HOSTED_NEEDS | {"awbw_username", "verified", "commit"}
+# A hosted bot with a public source may name the commit it runs ("commit", the full 40-hex id, as for
+# a submitted WASM bot); a verified one must, so its source link opens the code that was sealed.
 # A sealed bot with no server of its own (it plays only where the arena runs it, verified) leaves out
 # endpoint and protocol: it speaks the loader's `bot stdio` (sealed/CONTRACT.md), not act.
 SEALED_ONLY_NEEDS = HOSTED_NEEDS - {"endpoint", "protocol"} | {"verified"}
@@ -204,7 +206,7 @@ def problems(reg, loaders=None):
         sealed_only = isinstance(b, dict) and "endpoint" not in b and "protocol" not in b
         if not isinstance(b, dict) or not (SEALED_ONLY_NEEDS if sealed_only else HOSTED_NEEDS) <= set(b) <= HOSTED:
             out.append(f"{where}: a hosted bot has {', '.join(sorted(HOSTED_NEEDS))} "
-                       "and optionally awbw_username and verified; a sealed bot with no server of its "
+                       "and optionally awbw_username, verified and commit; a sealed bot with no server of its "
                        "own leaves out endpoint and protocol and has verified")
             continue
         if not NAME.match(n):
@@ -219,6 +221,13 @@ def problems(reg, loaders=None):
             out.append(f"{where}: owner must be a GitHub username")
         if b["source"] != "closed" and not (isinstance(b["source"], str) and REPO.match(b["source"])):
             out.append(f'{where}: source must be "closed" or the public repo, https://github.com/OWNER/REPO')
+        if "commit" in b:
+            if b["source"] == "closed":
+                out.append(f"{where}: commit needs a public source")
+            elif not (isinstance(b["commit"], str) and SHA.match(b["commit"])):
+                out.append(f"{where}: commit must be a full 40-hex commit id")
+        elif "verified" in b and b["source"] != "closed":
+            out.append(f"{where}: a verified bot with a public source gives the commit it was built from (commit)")
         p = b.get("protocol")
         known = isinstance(p, dict) and set(p) == {"name", "version"} and p["name"] in PROTOCOLS
         if sealed_only:

@@ -47,6 +47,17 @@ class Hosted(unittest.TestCase):
         self.assertTrue(problems({"open": [], "hosted": [dict(b, verified=VERIFIED, endpoint=HOSTED["endpoint"])]}, LOADERS))
         self.assertTrue(problems({"open": [], "hosted": [dict(b, verified=VERIFIED, protocol=HOSTED["protocol"])]}, LOADERS))
 
+    def test_a_public_source_may_name_its_commit_and_a_verified_one_must(self):
+        src, c = "https://github.com/Alice/house", "a" * 40
+        self.assertEqual(hosted(source=src, commit=c), [])
+        self.assertEqual(hosted(source=src), [])   # unverified: optional
+        self.assertEqual(hosted(source=src, commit=c, verified=VERIFIED), [])
+        self.assertTrue(any("commit" in e for e in hosted(source=src, verified=VERIFIED)))
+        self.assertEqual(hosted(verified=VERIFIED), [])   # a closed source has no commit to give
+        self.assertTrue(hosted(commit=c))   # ... and may not claim one
+        for bad in ("a" * 39, "A" * 40, "2ca9cae0", "main", 7, None):
+            self.assertTrue(hosted(source=src, commit=bad), bad)
+
     def test_search_ai_is_an_ordinary_hosted_bot(self):
         self.assertEqual(hosted(name="search-ai", endpoint="https://battle-lab-pi.vercel.app/bots/search-ai"), [])
 

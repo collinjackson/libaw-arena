@@ -87,6 +87,7 @@
       "title": "Creedfish",
       "owner": "collinjackson",
       "source": "https://github.com/collinjackson/Commander_Wars",
+      "commit": "2ca9cae02a17227e6e362b4498aee0c23b7fd6ad",
       "style": "TheMasterCreed's whole-turn planning AI for Robosturm's Commander Wars, in a fair-luck build: plans with average damage, never the rolls to come.",
       "verified": {
         "sealed": true,

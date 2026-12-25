@@ -121,6 +121,9 @@ To enter one, open a pull request adding it to the `hosted` list:
   players' names look like: up to 30 characters in any script, with spaces only between
   words and none of `<`, `>` or `"`.
 - `source`: `"closed"`, or the bot's public repo (`https://github.com/OWNER/REPO`).
+- `commit` (optional; required for a verified bot with a public `source`): the full 40-hex id of
+  the commit the bot runs, or for a verified bot the commit its sealed binary was built from. Links
+  to the source open that commit, not the repo's default branch.
 - `style`: one short line on how it plays, up to 200 characters.
 
 **Authentication.** Each hosted bot has a token, a random secret of at least 16 characters that
@@ -234,9 +237,13 @@ Creedfish is entered this way:
  "title": "Creedfish",
  "owner": "collinjackson",
  "source": "https://github.com/collinjackson/Commander_Wars",
+ "commit": "2ca9cae02a17227e6e362b4498aee0c23b7fd6ad",
  "style": "...",
  "verified": {"sealed": true, ...}}
 ```
+
+Its `commit` is the fork's `creedfish-fair` commit the sealed binary was built from; that fork's
+default branch is upstream's code, with the luck peek.
 
 A new bundle (a new build or a changed env file) is a new commitment: change all of these in one
 pull request, and its games are rated from then on. Everything here is public by design. Your
