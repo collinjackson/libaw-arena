@@ -38,7 +38,7 @@ check that its module came from its source: GitHub's signed statement (`gh attes
 repository needs:
 
 1. a `build.sh` that leaves one `.wasm` (its toolchain and dependencies pinned: anyone can then rebuild it);
-2. a release workflow that calls `build-bot.yml`, as the [template's](../templates/bot/.github/workflows/release.yml) does.
+2. a release workflow that calls `build-bot.yml@main` (no other version counts), as the [template's](../templates/bot/.github/workflows/release.yml) does.
 
 The statement says which commit and workflow made the file. It doesn't say what `build.sh` does, so they read that too.
 Bots already in `bots.json` were entered without this check: for them, the commit is what their owners said.

@@ -14,10 +14,11 @@ What the arena runs on, what needs a maintainer, and how to fork it.
 
 ## What needs a person
 
-- **Names:** auto-merge can't judge a misleading or rude bot name; rename or remove one by
-  pull request if needed.
-- **Updates and new bots by their owners** merge themselves when the check is clean
-  (`auto-merge.yml`, rules in `scripts/automerge.py`). The rest wait for a maintainer.
+- **Every change to `bots.json`:** nothing merges by itself. Bots enter at
+  [battlelab.tv/bots](https://battlelab.tv/bots), and a maintainer adds the ones that play ranked games
+  ([hosted-modules.md](hosted-modules.md#ranked-games)). `check-bots` plays each change against the example bots first;
+  `bot-pr-reply` points other people's pull requests to that page.
+- **Names:** rename or remove a misleading or rude bot name.
 - **Rule or engine changes** (the libaw version in Cargo.lock, rust-toolchain.toml, the map
   pool) are seasons: change them on purpose, all at once, and say so in the release notes,
   because they change every bot's results.

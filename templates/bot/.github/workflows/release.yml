@@ -32,7 +32,7 @@ jobs:
         run: |
           NAME=$(basename "$GITHUB_REPOSITORY" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_\n-' '-' | cut -c1-32)
           mv bot.wasm "$NAME.wasm"
-          echo "$SHA  $NAME.wasm" | sha256sum -c
+          echo "$SHA  $NAME.wasm" | sha256sum -c -   # the file the build job made, whatever happened to the artifact
           URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$NAME.wasm"
           jq -n --arg n "$NAME" --arg r "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --arg c "$GITHUB_SHA" --arg w "$URL" --arg s "$SHA" \
             '{name: $n, repo: $r, commit: $c, wasm: $w, sha256: $s}' > entry.json

@@ -6,7 +6,8 @@
 #     uses: collinjackson/libaw-arena/.github/workflows/build-bot.yml@main
 #
 # The repository has a build.sh that leaves one .wasm where `wasm` says. The signed statement names the file's sha256, the
-# repository, the commit and this workflow, and `gh attestation verify` checks it. The build runs with a read-only token
+# repository, the commit and this workflow, and `gh attestation verify` checks it: only this file on main counts, so call it
+# with @main. The build runs with a read-only token
 # and can't sign: only the second job can, and nothing of the repository's runs there.
 name: build-bot
 on:
@@ -61,6 +62,15 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: bot-wasm
+      # Every job of the caller's run can replace an artifact, but not another job's outputs. So the hash the build job
+      # gave is what counts: another file fails here, and only that hash is signed.
+      - name: The file is the one the build job made
+        env:
+          SHA: ${{ needs.build.outputs.sha256 }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::the build job gave no sha256"; exit 1; }
+          echo "$SHA  bot.wasm" | sha256sum -c - || { echo "::error::bot-wasm isn't the file build.sh made: something replaced it"; exit 1; }
       - uses: actions/attest-build-provenance@v4
         with:
-          subject-path: bot.wasm
+          subject-name: bot.wasm
+          subject-digest: sha256:${{ needs.build.outputs.sha256 }}

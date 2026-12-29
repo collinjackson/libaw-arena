@@ -1,7 +1,7 @@
 # A pull request that adds or updates a bot in bots.json: checks the entry, builds the bot at its
 # pinned commit, and plays it against the example bots in every mode (both seats, a fixed seed),
 # so the submitter sees right away whether it loads, plays real, legal moves and stays within
-# its fuel. The verdict it uploads lets auto-merge.yml merge clean updates by a bot's owner.
+# its fuel. A maintainer merges it by hand. New bots enter at https://battlelab.tv/bots (bot-pr-reply.yml says so).
 #
 # Nothing the submitter wrote runs outside the referee's sandbox: their module is downloaded, not
 # built. The example bots are built in the first job; the games run in a fresh job that only runs
@@ -63,7 +63,7 @@ jobs:
       - name: Verdict (every game verifies, no strikes, real moves from each changed bot)
         run: |
           mkdir -p out/verdict
-          python3 scripts/automerge.py verdict out/check bots/out/changed.json > out/verdict/verdict.json || true
+          python3 scripts/check_verdict.py out/check bots/out/changed.json > out/verdict/verdict.json || true
           jq . out/verdict/verdict.json
           jq -e .ok out/verdict/verdict.json
       - uses: actions/upload-artifact@v7

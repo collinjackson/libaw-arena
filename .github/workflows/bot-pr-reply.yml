@@ -1,0 +1,22 @@
+# Tells anyone outside this repository who opens a pull request to bots.json where bots enter: battlelab.tv/bots. Nothing
+# merges by itself. It runs from the default branch's copy of this file and uses only the pull request's number: it checks
+# out and runs nothing of the pull request's.
+name: bot-pr-reply
+on:
+  pull_request_target:
+    types: [opened]
+    paths: ["bots.json"]
+permissions:
+  pull-requests: write
+jobs:
+  reply:
+    if: ${{ !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR" --body "Thanks! Bots don't enter by pull request: add yours, or a new version of it, at https://battlelab.tv/bots. A person at Battle Lab adds the bots that play ranked games to this file. How that works: https://github.com/$GH_REPO/blob/main/docs/submitting.md"
