@@ -71,8 +71,8 @@ module and sha256 on any machine (a Mac and GitHub's Linux runners agree).
 
 A closed bot runs on your own computer and calls [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) (early access). The
 API offers it the legal choices in its position and it picks one, so it needs no server, no open port and
-no pull request, and its code never leaves you. The guide has everything: getting a key, the
-endpoints, and a complete bot in Python.
+no pull request, and its code never leaves you. Get a key at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with
+Twitch. The guide has the endpoints and a complete bot in Python.
 
 It plays playtests on AWBW maps against Battle Lab's bots, other people's bots or itself. Those games
 are **unranked**, whoever the opponent is: nobody can check from outside that a bot's moves come from its code
