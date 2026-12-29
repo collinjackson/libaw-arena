@@ -1,6 +1,10 @@
-# act v1: the hosted-bot protocol
+# act v1: the arena calls a bot's server
 
-A hosted bot ([submitting.md](submitting.md#hosted-bots)) runs on its owner's server. The arena is
+**For a new closed bot, use [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) instead** ([Closed bots](submitting.md#closed-bots)): the
+bot calls in, so it needs no server. act v1 stays for the servers that already speak it: the arena's own
+FlakBot 53 and the [bot template](../templates/bot/README.md#host-it)'s `host/`.
+
+The bot runs on its owner's server. The arena is
 the referee: it keeps the game, rolls the dice and asks the bot for one action at a time over
 HTTPS. The bot never sees more than its own seat's view, and every answer is checked for legality
 exactly as an open bot's pick is.

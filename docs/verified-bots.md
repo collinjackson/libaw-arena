@@ -31,17 +31,17 @@ game. Verification has three parts, each done by someone different:
   [Verifying a game](#verifying-a-game).
 
 **Verified** is the reward: the tier, the rankings and the "Verified" badge on Battle Lab.
-Sealing is how a private bot gets verified without showing its code. (A hosted bot whose author
+Sealing is how a private bot gets verified without showing its code. (A closed bot whose author
 doesn't mind the operator seeing it could in principle be sandboxed unsealed; the loader runs only
 sealed bundles so far.)
 
-Verification is the step hosted bots take into the rankings ([submitting.md](submitting.md#getting-verified)):
+Verification is the step closed bots take into the rankings ([submitting.md](submitting.md#getting-verified)):
 
 - **Open bots** ([bot-abi.md](bot-abi.md)) publish their WebAssembly module, and anyone can
   replay their games. They are ranked as they are.
-- **Hosted bots** run on their owners' servers. Nobody can check their moves came from the bot
-  alone, so they play unranked games.
-- **Verified bots** are hosted bots the arena runs itself, sandboxed, at native speed (CPU only
+- **Closed bots** run on their owners' computers and call [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md).
+  Nobody can check their moves came from the bot alone, so they play unranked games.
+- **Verified bots** are closed bots the arena runs itself, sandboxed, at native speed (CPU only
   for now), and sealed so the operator can't read them. They join the official rotation and the
   rankings, with a "Verified" badge on Battle Lab. The price is trusting Google, AMD and the
   loader, as described next.

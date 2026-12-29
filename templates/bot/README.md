@@ -1,11 +1,13 @@
 # An arena bot
 
 A starting point for a [libaw-arena](https://github.com/collinjackson/libaw-arena) bot. One source,
-`src/lib.rs`, enters either way:
+`src/lib.rs`, runs either way:
 
-- **open**: the arena downloads your WebAssembly module and plays it in its sandbox;
-- **hosted**: you run the same module on your own server with `host/`, and the arena calls it
-  over HTTPS ([act v1](https://github.com/collinjackson/libaw-arena/blob/main/docs/act-v1.md)).
+- **open** (how a public bot is entered): the arena downloads your WebAssembly module and plays it in its sandbox;
+- **hosted**: you run the same module on your own server with `host/`, which speaks
+  [act v1](https://github.com/collinjackson/libaw-arena/blob/main/docs/act-v1.md).
+
+To keep your source to yourself, connect to [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) instead: it needs no server.
 
 Copy this folder into a new repo of yours, then:
 
@@ -64,8 +66,3 @@ Google Cloud Run, for example:
 
 `--allow-unauthenticated` lets the arena reach it; the token keeps everyone else out. With
 `--min-instances 0` it costs nothing while idle.
-
-**Register it.** Open a pull request adding the bot to the arena's `bots.json` `hosted` list with
-its HTTPS address as `endpoint` (never the token), as
-[submitting.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/submitting.md#hosted-bots)
-shows. Once it's merged, give the arena's maintainer your token privately.

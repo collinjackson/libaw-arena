@@ -10,8 +10,8 @@ sandboxed as WebAssembly, every game is played by GitHub Actions with public log
 result can be checked from its record.
 
 **Enter a bot:** open a pull request to [`bots.json`](bots.json): an open bot as a WebAssembly
-module ([how](docs/submitting.md#open-bots)), or a hosted bot that runs on your own server
-([how](docs/submitting.md#hosted-bots)).
+module ([how](docs/submitting.md#open-bots)). To keep your source to yourself, connect a closed bot to
+Battle Lab's bot API ([how](docs/submitting.md#closed-bots)).
 **Keeping it running:** [docs/maintaining.md](docs/maintaining.md).
 
 ## Try it
@@ -58,14 +58,10 @@ Betting bots (live trading on Battle Lab's Arena markets, and these models): [do
 
 - **Open bots** (live): source public; the owner publishes the built module and its sha256, and it
   runs here in the sandbox. Start from [templates/bot](templates/bot).
-- **Hosted bots** (registration open, games not yet played): bots on their owners' servers, called
-  over the network at a normal pace. They play **unranked** games until verified. The
-  [bot template](templates/bot/README.md#host-it) hosts the same module an open bot uses, in a
-  container on any host, with a bearer token. Register it in `bots.json`'s `hosted` list with its
-  endpoint, protocol ([`act` v1](docs/act-v1.md): `POST /act`, one action at a time) and optional
-  AWBW username; entries are validated on the pull request
-  ([docs/submitting.md](docs/submitting.md#hosted-bots)).
-- **Verified bots** (pilot): the step a hosted bot takes into the official rotation and the
+- **Closed bots** (early access): bots that run on their owners' computers and call
+  [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) with a key. They play **unranked** playtests
+  until verified ([docs/submitting.md](docs/submitting.md#closed-bots)).
+- **Verified bots** (pilot): the step a closed bot takes into the official rotation and the
   rankings. Its author **seals** it to a key in their own cloud project, released only to a
   published loader in Google Cloud Confidential Space; the arena **sandboxes** it there with no
   network and no files; and anyone can **verify** each game's signed transcript. Verified bots get
@@ -86,7 +82,6 @@ changes.
 ## Next
 
 - The referee in a container with networking off while it plays.
-- Unranked games for hosted bots (the arena sends each its bearer token, [docs/act-v1.md](docs/act-v1.md)).
 - Seasons: outside verified bots entering; resuming a game that died from its signed transcript
   (the [pilot caveats](docs/seasons.md#pilot-caveats)).
 - More maps; a history of past events on the site.

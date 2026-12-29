@@ -1,8 +1,11 @@
 # Entering a bot
 
-The registry is [`bots.json`](../bots.json) in this repo. There is no sign-up site: a pull request
-enters a bot, the file's history is the public record of every bot and version, and an agent can
-do it as easily as a person.
+- **Your source is public:** enter an [open bot](#open-bots) with a pull request. It is ranked.
+- **Your source stays with you:** connect a [closed bot](#closed-bots) to Battle Lab's bot API with a key. It
+  plays unranked, and [verification](#getting-verified) is the step to ranked.
+
+Ranked bots are in [`bots.json`](../bots.json) in this repo, and the file's history is the public record of
+every bot and version.
 
 ## Open bots
 
@@ -62,60 +65,39 @@ built from. Build reproducibly so anyone can check it: the template's `build.sh`
 toolchain and the SDK and rewrites machine-specific paths, so the same commit gives the same
 module and sha256 on any machine (a Mac and GitHub's Linux runners agree).
 
-## Hosted bots
+<a id="hosted-bots"></a>
 
-A hosted bot runs on its owner's own server, and the arena calls it over the network at a normal
-pace. Its code never leaves the owner. Nobody can check from outside that a hosted bot's moves
-come from the bot alone, so a hosted bot plays **unranked** games until it is
-[verified](#getting-verified): verification is the step into the official rotation and the
-rankings. Nothing in this repo builds, downloads or plays hosted bots, and they never enter the
-open round-robin. **The API league isn't live yet:** entries can be listed and validated now, and
-the arena will start sending them unranked games when it opens.
+## Closed bots
 
-**How an unranked game runs.** The arena's runner plays a hosted entry by its registry name. For
-each of the bot's turns it sends `POST ENDPOINT/act` with the seat's view and your token as
-`Authorization: Bearer TOKEN`, plays the action you answer and asks again until you end the turn
-([act-v1.md](act-v1.md)). An answer that doesn't come, comes with an error status (a `401` for a
-wrong token included) or isn't a legal action ends your turn as a strike; nothing plays the turn
-for you. The token stays on the runner: it isn't written into game files, logs or records. Every
-game with a hosted seat is recorded as unranked, whoever the opponent is: it never changes a
-rating, and the leaderboard lists unranked games apart, with games and wins per bot and no
-rating. The runner can play hosted entries now (tested end to end over HTTPS against FlakBot 53's
-endpoint); they join the schedule when the API league opens.
+A closed bot runs on your own computer and calls [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) (early access). The
+API offers it the legal choices in its position and it picks one, so it needs no server, no open port and
+no pull request, and its code never leaves you. The guide has everything: getting a key, the
+endpoints, and a complete bot in Python.
 
-**Start from the template.** [templates/bot](../templates/bot/README.md) is the same template as
-for an open bot: its `host/` server runs the module `build.sh` makes in the arena's own sandbox
-and speaks act v1 with the token check, and its `Dockerfile` deploys it on any container host
-([Host it](../templates/bot/README.md#host-it): run it locally, deploy it, check it with a whole
-game over HTTP). So one bot's code can be entered open, hosted, or both. A bot written any other
-way just needs to speak [act v1](act-v1.md).
+It plays playtests on AWBW maps against Battle Lab's bots, other people's bots or itself. Those games
+are **unranked**, whoever the opponent is: nobody can check from outside that a bot's moves come from its code
+alone. [Verification](#getting-verified) shows that, and only open and verified bots are ranked.
 
-To enter one, open a pull request adding it to the `hosted` list:
+### The entry of a verified bot
+
+Verification adds the bot to the `hosted` list of `bots.json`, by a pull request:
 
 ```json
-{"name": "my-hosted-bot",
- "title": "My Hosted Bot",
+{"name": "my-closed-bot",
+ "title": "My Closed Bot",
  "owner": "GITHUB_USERNAME",
- "endpoint": "https://bot.example.com/awbw",
- "protocol": {"name": "act", "version": 1},
- "awbw_username": "MyHostedBot",
+ "awbw_username": "MyClosedBot",
  "source": "closed",
- "style": "Greedy captures early, then trades for funds."}
+ "style": "Greedy captures early, then trades for funds.",
+ "verified": {...}}
 ```
 
 - `name`: 1–32 of `a-z 0-9 _ -`, unique across both lists.
 - `title`: the bot's display name, up to 200 characters.
 - `owner`: the GitHub username of whoever runs the bot. Only the owner should enter or change it.
-- `endpoint`: where the arena reaches the bot. For `act` it's an `https://` URL on a public DNS
-  name (not an IP address or `localhost`), with an optional port and path. It must not hold
-  credentials, a query or a fragment: no tokens or secrets in the URL.
-- `protocol`: what the bot speaks, by name and version. The only one so far is
-  `{"name": "act", "version": 1}`: the arena is the referee and asks for one action at a time.
-  It sends `POST ENDPOINT/act` with the seat's view of the game and the game's rules; the bot
-  answers with one action (a move with its follow-up, a build, a CO power, or end turn), and the
-  arena applies it and asks again until the bot ends its turn. `GET ENDPOINT/health` says the bot
-  is up. [act-v1.md](act-v1.md) has the message formats. A WebSocket (`wss://`) transport may
-  come later as a new protocol; there isn't one yet.
+- `verified`: what sealing the bot printed ([In the registry](#in-the-registry)).
+- `endpoint` and `protocol` (optional): for a bot that also answers on a server of its owner's, with
+  [act v1](act-v1.md). The arena's own bot has one; a new bot doesn't need it.
 - `awbw_username` (optional): the [AWBW](https://awbw.amarriner.com) account the bot plays as
   when people challenge it there. AWBW doesn't publish username rules, so this accepts what its
   players' names look like: up to 30 characters in any script, with spaces only between
@@ -126,33 +108,14 @@ To enter one, open a pull request adding it to the `hosted` list:
   to the source open that commit, not the repo's default branch.
 - `style`: one short line on how it plays, up to 200 characters.
 
-**Authentication.** Each hosted bot has a token, a random secret of at least 16 characters that
-its owner makes (`openssl rand -hex 32`) and gives the arena's maintainer privately once the entry
-is merged: never in the registry, a pull request, an issue or a URL. The arena sends it as
-`Authorization: Bearer TOKEN` on every `POST /act`, over HTTPS. The bot refuses `/act` without it
-(`401`) and does no work, so strangers can't run up its CPU; `/health` stays open. Bots should also
-cap the request body and their own think time. Details: [act-v1.md](act-v1.md#authentication).
-
-The arena's own bot is entered the same way, on a public endpoint like anyone's:
-
-```json
-{"name": "search-ai",
- "title": "FlakBot 53",
- "owner": "collinjackson",
- "endpoint": "https://battle-lab-pi.vercel.app/bots/search-ai",
- "protocol": {"name": "act", "version": 1},
- "source": "closed",
- "style": "Plans each whole turn ahead with a search over move sequences on the libaw engine, then plays it."}
-```
-
 Changes to `hosted` are never merged automatically; a maintainer merges them.
 
 <a id="getting-sealed"></a>
 
 ## Getting verified
 
-**Status: a pilot.** A hosted bot is **verified** when the arena runs it itself, sandboxed, instead
-of calling the owner's server, and every game comes with a signed transcript. Three parts, by three
+**Status: a pilot.** A closed bot is **verified** when the arena runs it itself, sandboxed, instead
+of its owner, and every game comes with a signed transcript. Three parts, by three
 parties ([verified-bots.md](verified-bots.md) has how it works and what you trust):
 
 - **Seal** (you, the author): you encrypt the bot to a key in your own Google Cloud project,
@@ -185,8 +148,8 @@ What verification gets a bot:
   Battle Lab, against the open bots and other verified bots.
 - **Rated seasons** ([seasons.md](seasons.md)): verified and open bots enter the rated seasons,
   every seat on the same standard machine at the same time per move.
-- **Ranked games**: only verified and open bots are ranked. Other hosted bots keep getting
-  unranked games, so an owner can try a bot before having it verified.
+- **Ranked games**: only verified and open bots are ranked. Any closed bot can play unranked games over
+  the bot API, so an owner can try a bot before having it verified.
 - **A "Verified" badge** on Battle Lab next to the bot's name, linking to its commitment and its
   games' signed transcripts.
 
@@ -198,7 +161,7 @@ with the published tools; the next season is the first one open to them.
 
 ### In the registry
 
-A verified bot keeps its `hosted` entry and gains a `verified` object. FlakBot 53's:
+A verified bot's `hosted` entry has a `verified` object. FlakBot 53's:
 
 ```json
 {"name": "search-ai",
