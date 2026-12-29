@@ -4,8 +4,9 @@ Add your bot at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with T
 playtests from your own computer over [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md),
 unranked.
 
-- **Your source is public:** link it there and say how to reach you, and we'll contact you about ranked games. They need
-  a [WebAssembly module](#open-bots) of your bot.
+- **Your source is public:** a [WebAssembly module](#open-bots) of your bot can run on Battle Lab, unranked at first
+  ([what's checked, and how it gets ranked](hosted-modules.md)). Or link your source, say how to reach you, and we'll
+  contact you.
 - **Your source stays with you:** see [closed bots](#closed-bots). [Verification](#getting-verified) is the step to ranked.
 
 Ranked bots are in [`bots.json`](../bots.json) in this repo, and the file's history is the public record of

@@ -1,0 +1,19 @@
+name: runner
+
+# Builds the sandbox for bots that run on Battle Lab (docs/hosted-modules.md). The image's build runs its tests locked
+# down as it's deployed, and a probe that fails the build if a module's process can do anything it shouldn't.
+on:
+  push:
+    branches: [main]
+    paths: ["runner/**", "crates/**", ".github/workflows/runner.yml"]
+  pull_request:
+    paths: ["runner/**", "crates/**", ".github/workflows/runner.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -f runner/Dockerfile --progress plain .

@@ -1,0 +1,66 @@
+# Builds a bot's module from its own repository and has GitHub sign where it came from. For a bot's release workflow to
+# call (templates/bot/.github/workflows/release.yml):
+#
+#   build:
+#     permissions: {contents: read, id-token: write, attestations: write}
+#     uses: collinjackson/libaw-arena/.github/workflows/build-bot.yml@main
+#
+# The repository has a build.sh that leaves one .wasm where `wasm` says. The signed statement names the file's sha256, the
+# repository, the commit and this workflow, and `gh attestation verify` checks it. The build runs with a read-only token
+# and can't sign: only the second job can, and nothing of the repository's runs there.
+name: build-bot
+on:
+  workflow_call:
+    inputs:
+      wasm:
+        description: Where build.sh leaves the module (one file)
+        type: string
+        default: target/wasm32-unknown-unknown/release/*.wasm
+    outputs:
+      sha256:
+        value: ${{ jobs.build.outputs.sha256 }}
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: The toolchain the repository pins, if it's Rust
+        run: if [ -f rust-toolchain.toml ]; then rustup toolchain install; fi
+      - run: ./build.sh
+      - name: Pack the module
+        id: pack
+        env:
+          WASM: ${{ inputs.wasm }}
+        run: |
+          shopt -s nullglob
+          files=($WASM)
+          [ "${#files[@]}" = 1 ] || { echo "::error::build.sh should leave one module at $WASM, not ${#files[@]}"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/out" && cp "${files[0]}" "$RUNNER_TEMP/out/bot.wasm"
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/out/bot.wasm" | cut -c1-64)" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bot-wasm
+          path: ${{ runner.temp }}/out/bot.wasm
+          if-no-files-found: error
+  attest:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: bot-wasm
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: bot.wasm

@@ -1,0 +1,26 @@
+# Its own workspace, so that nothing here touches the arena's Cargo.lock.
+[workspace]
+
+[package]
+name = "bot-runner"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Checks and plays strangers' bot modules, each in its own locked-down process (docs/hosted-modules.md)."
+
+[dependencies]
+libaw-arena = { path = "../crates/arena" }
+libaw = { git = "https://github.com/collinjackson/libaw" }
+serde_json = "1"
+sha2 = "0.10"
+tiny_http = "0.12"
+libc = "0.2"
+# The arena's own version, to read a module's exports.
+wasmtime = { version = "=50.0.1", default-features = false, features = ["cranelift", "runtime"] }
+
+[dev-dependencies]
+wat = "1"
+
+[profile.release]
+opt-level = 3

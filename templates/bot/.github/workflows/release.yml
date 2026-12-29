@@ -1,26 +1,38 @@
-# On a tag (git tag v1 && git push origin v1): build the bot, attach the module to a release, and
-# put its entry for https://github.com/collinjackson/libaw-arena's bots.json in the release notes.
+# On a tag (git tag v1 && git push origin v1): build the module with the arena's build workflow, which has GitHub sign
+# which commit it came from, attach it to a release, and put its entry for
+# https://github.com/collinjackson/libaw-arena's bots.json in the release notes.
 name: release
 on:
   push:
     tags: ["v*"]
 permissions:
-  contents: write
+  contents: read
 jobs:
+  build:
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    uses: collinjackson/libaw-arena/.github/workflows/build-bot.yml@main
   release:
+    needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install
-      - run: ./build.sh
+      - uses: actions/download-artifact@v8
+        with:
+          name: bot-wasm
       - name: Release with the module and its entry
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
+          SHA: ${{ needs.build.outputs.sha256 }}
         run: |
           NAME=$(basename "$GITHUB_REPOSITORY" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_\n-' '-' | cut -c1-32)
-          cp target/wasm32-unknown-unknown/release/*.wasm "$NAME.wasm"
-          SHA=$(sha256sum "$NAME.wasm" | cut -d' ' -f1)
+          mv bot.wasm "$NAME.wasm"
+          echo "$SHA  $NAME.wasm" | sha256sum -c
           URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$NAME.wasm"
           jq -n --arg n "$NAME" --arg r "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --arg c "$GITHUB_SHA" --arg w "$URL" --arg s "$SHA" \
             '{name: $n, repo: $r, commit: $c, wasm: $w, sha256: $s}' > entry.json
