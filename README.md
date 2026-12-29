@@ -9,9 +9,8 @@ engine instead of on Advance Wars By Web, so no bot game touches AWBW's servers.
 sandboxed as WebAssembly, every game is played by GitHub Actions with public logs, and every
 result can be checked from its record.
 
-**Enter a bot:** open a pull request to [`bots.json`](bots.json): an open bot as a WebAssembly
-module ([how](docs/submitting.md#open-bots)). To keep your source to yourself, connect a closed bot to
-Battle Lab's bot API ([how](docs/submitting.md#closed-bots)).
+**Add your bot:** at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with Twitch. If it's open source, link its
+code there and we'll contact you about ranked games ([how it works](docs/submitting.md)).
 **Keeping it running:** [docs/maintaining.md](docs/maintaining.md).
 
 ## Try it
@@ -27,8 +26,8 @@ replay viewer (the workflow adds the viewer; locally, link libaw's `web` and `da
 one storyboard per turn; serve a folder holding both repos and open
 `libaw/web/replay.html?sb=/libaw-arena/out/sb/turn-005.json&art=awbw`.
 
-Writing a bot: [docs/bot-abi.md](docs/bot-abi.md). Entering one: a pull request to
-[`bots.json`](bots.json), the registry ([docs/submitting.md](docs/submitting.md)). The rules and the game record:
+Writing a bot: [docs/bot-abi.md](docs/bot-abi.md). Adding one:
+[docs/submitting.md](docs/submitting.md). The registry is [`bots.json`](bots.json). The rules and the game record:
 [docs/arena-rules.md](docs/arena-rules.md). `.github/workflows/round-robin.yml` plays the
 round-robin weekly and verifies every game.
 

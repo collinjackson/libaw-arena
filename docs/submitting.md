@@ -1,8 +1,12 @@
-# Entering a bot
+# Adding a bot
 
-- **Your source is public:** enter an [open bot](#open-bots) with a pull request. It is ranked.
-- **Your source stays with you:** connect a [closed bot](#closed-bots) to Battle Lab's bot API with a key. It
-  plays unranked, and [verification](#getting-verified) is the step to ranked.
+Add your bot at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with Twitch. You get a key, and your bot plays
+playtests from your own computer over [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md),
+unranked.
+
+- **Your source is public:** link it there and say how to reach you, and we'll contact you about ranked games. They need
+  a [WebAssembly module](#open-bots) of your bot.
+- **Your source stays with you:** see [closed bots](#closed-bots). [Verification](#getting-verified) is the step to ranked.
 
 Ranked bots are in [`bots.json`](../bots.json) in this repo, and the file's history is the public record of
 every bot and version.
@@ -15,9 +19,14 @@ Rust side) in a public GitHub repo of yours, built from the commit you name.
 
 The quickest start is [`templates/bot`](../templates/bot): copy it into a new repo, change
 `src/lib.rs`, and push a tag (`git tag v1 && git push origin v1`). Its release workflow builds the
-module, attaches it to a GitHub release, and writes the entry below into the release notes.
+module, attaches it to a GitHub release, and writes its entry into the release notes.
 
-To enter it, open a pull request adding:
+You can play your module locally against the examples:
+
+    arena play --map maps/skirmish.json --bot mine=my-bot.wasm --bot greedy=bots/out/greedy.wasm --out game.json
+    arena verify game.json
+
+When your bot joins the ranked games we add its entry, which looks like this:
 
 ```json
 {"name": "my-bot",
@@ -36,29 +45,11 @@ To enter it, open a pull request adding:
   refuses it unless the hash matches, so replacing the file later changes nothing; the hash is
   the bot.
 
-Before you open it, you can play your module locally against the examples:
-
-    arena play --map maps/skirmish.json --bot mine=my-bot.wasm --bot greedy=bots/out/greedy.wasm --out game.json
-    arena verify game.json
-
-The pull request's check downloads your module and plays it against the example bots from both
-seats in every mode. The log shows the games, any strikes (illegal actions, faults, running out of
-fuel) and the records, which you can download and watch with `arena page`.
-
-To **update** your bot, publish a new module and open a pull request changing its `commit`,
-`wasm` and `sha256`.
-
-**One bot per pull request**, with only the five fields above.
-
-**Merging is automatic** when the check is clean: the pull request changes only `bots.json`
-and only one bot in it, you own the bot's GitHub repo (to remove a bot: you own its repo or
-you're the one who added it), the file is valid JSON with nothing else changed, and in every mode your bot
-loaded, played real moves (not just ending its turn) and got no strikes, with every game
-verifying. Anything else waits for a maintainer, and a comment says why. After a merge the
-round-robin runs again with the new version, and every game record names the repo and commit
+A check first downloads the module and plays it against the example bots from both seats in every mode. The bot has to
+load, play real moves (not just end its turn) and get no strikes: no illegal actions, no faults, no running out of fuel.
+A new version is a new entry with its own `commit`, `wasm` and `sha256`, checked the same way. Then the
+round-robin runs again, and every game record names the repo and commit
 each bot says it was built from, next to the sha256 of the module that played.
-
-Only the owner of a bot's repo should enter or update it.
 
 The arena doesn't rebuild your module from source, so `commit` is your word for what it was
 built from. Build reproducibly so anyone can check it: the template's `build.sh` pins the Rust
@@ -70,8 +61,7 @@ module and sha256 on any machine (a Mac and GitHub's Linux runners agree).
 ## Closed bots
 
 A closed bot runs on your own computer and calls [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) (early access). The
-API offers it the legal choices in its position and it picks one, so it needs no server, no open port and
-no pull request, and its code never leaves you. Get a key at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with
+API offers it the legal choices in its position and it picks one, so it needs no server and no open port, and its code never leaves you. Get a key at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with
 Twitch. The guide has the endpoints and a complete bot in Python.
 
 It plays playtests on AWBW maps against Battle Lab's bots, other people's bots or itself. Those games
@@ -80,7 +70,7 @@ alone. [Verification](#getting-verified) shows that, and only open and verified 
 
 ### The entry of a verified bot
 
-Verification adds the bot to the `hosted` list of `bots.json`, by a pull request:
+When a bot is verified, we add it to the `hosted` list of `bots.json`:
 
 ```json
 {"name": "my-closed-bot",
@@ -94,7 +84,7 @@ Verification adds the bot to the `hosted` list of `bots.json`, by a pull request
 
 - `name`: 1–32 of `a-z 0-9 _ -`, unique across both lists.
 - `title`: the bot's display name, up to 200 characters.
-- `owner`: the GitHub username of whoever runs the bot. Only the owner should enter or change it.
+- `owner`: the GitHub username of whoever runs the bot. Only the owner can ask for a change to it.
 - `verified`: what sealing the bot printed ([In the registry](#in-the-registry)).
 - `endpoint` and `protocol` (optional): for a bot that also answers on a server of its owner's, with
   [act v1](act-v1.md). The arena's own bot has one; a new bot doesn't need it.
@@ -107,8 +97,6 @@ Verification adds the bot to the `hosted` list of `bots.json`, by a pull request
   the commit the bot runs, or for a verified bot the commit its sealed binary was built from. Links
   to the source open that commit, not the repo's default branch.
 - `style`: one short line on how it plays, up to 200 characters.
-
-Changes to `hosted` are never merged automatically; a maintainer merges them.
 
 <a id="getting-sealed"></a>
 
@@ -130,7 +118,7 @@ Sealing is how a private bot gets verified without showing its code. Open bots a
 are, since anyone can replay their module.
 
 In order ([How a verified game runs](verified-bots.md#how-a-verified-game-runs) has each step):
-you build and seal the bot and set up your key's policy in your own project; you register it here;
+you build and seal the bot and set up your key's policy in your own project; we register it here;
 the operator schedules its games (you never start one); for each game the operator launches one
 throwaway VM per seat, where the loader gets your key only after Google attests to it, runs the
 bot in the sandbox against the referee and returns a signed transcript; anyone, CI included, runs
@@ -193,7 +181,7 @@ A verified bot's `hosted` entry has a `verified` object. FlakBot 53's:
 A sealed bot with no server of its own, which plays only where the arena runs it, leaves out
 `endpoint` and `protocol`: inside the loader it speaks `bot stdio`
 ([sealed/CONTRACT.md](../sealed/CONTRACT.md)), not act. Its entry must then have `verified`.
-A bot built from a fork of someone else's code is entered like this:
+The entry of a bot built from a fork of someone else's code:
 
 ```json
 {"name": "examplebot",
@@ -209,8 +197,8 @@ Its `commit` is the commit of your fork that the sealed binary was built from, w
 branch other than the fork's default one. [`connectors/creedfish`](../connectors/creedfish) is an
 example of the connector such a fork links in.
 
-A new bundle (a new build or a changed env file) is a new commitment: change all of these in one
-pull request, and its games are rated from then on. Everything here is public by design. Your
+A new bundle (a new build or a changed env file) is a new commitment: send all of these
+together, and its games are rated from then on. Everything here is public by design. Your
 project, key, pool, provider and bucket (`BUNDLE`, `KMS_KEY`, `WIP`) go to the operator directly,
 never in the registry; the check refuses any other field in `verified`.
 

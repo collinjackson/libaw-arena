@@ -112,9 +112,9 @@ The Arena plays open bots as WebAssembly modules from your own public GitHub rep
    (or point `bot/Cargo.toml` at it by git), and keep `model/weights.bin`.
 2. Build the module reproducibly, as [templates/bot](../../templates/bot) does with `build.sh`,
    publish it as a release asset, and note its sha256.
-3. Open a pull request adding your bot to [`bots.json`](../../bots.json), as
-   [docs/submitting.md](../../docs/submitting.md) shows. A check plays it against the examples in
-   every mode.
+3. Add your bot at [battlelab.tv/bots](https://battlelab.tv/bots) with a link to its code, and we'll contact you about
+   ranked games ([docs/submitting.md](../../docs/submitting.md)). A check plays it against the examples in
+   every mode first.
 
 Your bot's games and standings then show up on the
 [Arena page](https://battle-lab-pi.vercel.app/arena). Please give it your own name, not

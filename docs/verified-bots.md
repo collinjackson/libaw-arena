@@ -61,9 +61,9 @@ referee, the schedule and the cloud machines); **anyone** can check the result.
    Confidential Space VM running the pinned loader digest, launched with exactly this bundle, in
    the operator's project, as the operator's workload service account. The author turns on the
    key's audit log. The operator gets no access. [Steps 3–4](#3-set-up-your-own-project).
-3. **The author registers the bot**: a pull request adding a `verified` object (commitment,
-   ciphertext hash, loader digest) to their `hosted` entry, plus the launch names (`BUNDLE`,
-   `KMS_KEY`, `WIP`) sent to the maintainer privately. A maintainer merges it.
+3. **The author sends the maintainer** the `verified` object (commitment,
+   ciphertext hash, loader digest) for the bot's `hosted` entry, plus the launch names (`BUNDLE`,
+   `KMS_KEY`, `WIP`) privately. The maintainer adds the entry.
    [Step 5](#5-register-the-commitment).
 4. **The operator schedules the games.** Verified games are on the operator's rotation only;
    authors never start one, and there is no way to ask for a game on demand.
@@ -478,10 +478,10 @@ count as your forfeit.
 
 ### 5. Register the commitment
 
-Add a `verified` object to your `hosted` entry in `bots.json` with the **commitment** and the
+Send the maintainer a `verified` object for your `hosted` entry in `bots.json`, with the **commitment** and the
 **ciphertext SHA-256** that `seal` printed, the **loader digest** you pinned and the date
 ([submitting.md, In the registry](submitting.md#in-the-registry)). Give `BUNDLE`, `KMS_KEY` and
-`WIP`, which the operator needs to launch your bot, to the maintainer directly. They aren't
+`WIP`, which the operator needs to launch your bot, to the maintainer directly too. They aren't
 secrets, but they don't go in the registry.
 
 A bot that only runs sealed, with no server of its own, can leave `endpoint` and `protocol` out

@@ -1,6 +1,5 @@
 # On a tag (git tag v1 && git push origin v1): build the bot, attach the module to a release, and
-# put the bots.json entry for it in the release notes, ready to paste into a pull request to
-# https://github.com/collinjackson/libaw-arena.
+# put its entry for https://github.com/collinjackson/libaw-arena's bots.json in the release notes.
 name: release
 on:
   push:

@@ -22,8 +22,8 @@ says what it gets and what it answers.
 
 Make the repo public and push a tag (`git tag v1 && git push origin v1`):
 `.github/workflows/release.yml` builds the module, attaches it to a release, and puts its
-`bots.json` entry in the release notes. Paste that entry into a pull request to the arena's
-`bots.json` ([submitting.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/submitting.md)).
+`bots.json` entry in the release notes. Add your bot at [battlelab.tv/bots](https://battlelab.tv/bots) with a link to
+its code, and we'll contact you about ranked games ([submitting.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/submitting.md)).
 
 ## Host it
 
