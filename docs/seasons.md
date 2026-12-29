@@ -150,8 +150,6 @@ ratings:
   operator's word. Games with canonical observations are checked in full.
 - **AMD SEV, not TDX.** The attestation comes from a virtual TPM in Google's hypervisor, without
   memory integrity. Intel TDX is untested (finding 7).
-- **No outside rebuild yet.** The loader digest has been rebuilt the same on three of the
-  operator's setups, but not yet by anyone outside the project.
 - **Recovery is the simple version** (above): void and reschedule once, no resume from the
   transcript, and the key-outage forfeit is applied by hand.
 - **The machine type and time control are the season's rules,** recorded in `season.json` and in

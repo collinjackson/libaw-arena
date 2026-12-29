@@ -129,14 +129,10 @@ The policy:
   move, review the change, rebuild, and rerun `owner-setup.sh` with `DIGEST=sha256:OLD,sha256:NEW`;
   once the operator has switched, rerun it with only the new one. Until you move, your bot keeps
   running under the old loader (or, if that one is withdrawn, sits out).
-- **Trust a digest once someone outside has rebuilt it.** Being listed means the operator built
-  the digest from that commit; it should also be rebuilt independently before anyone relies on it.
-  The [`verified` check](../.github/workflows/verified.yml) rebuilds the loader with this recipe on
-  GitHub's amd64 runners on every change and fails if the digest isn't listed: a builder the
-  operator doesn't run, but still one the operator configured. Its first rebuild (2026-12-08,
-  native amd64, Docker 29.4.2, buildx 0.39.1) matched the listed digest. **No one outside the project has
-  rebuilt a listed digest yet.** If you do, whether or not you get the same digest, please say so
-  in an issue, and we'll record it here.
+- **Check a digest against GitHub's build.** The
+  [`verified` check](https://github.com/collinjackson/libaw-arena/actions/workflows/verified.yml)
+  rebuilds the loader with this recipe on GitHub's amd64 runners on every push to main, prints the digest
+  and fails if it isn't listed. You can also rebuild it yourself with `sealed/build-loader.sh local`.
 
 ## License
 

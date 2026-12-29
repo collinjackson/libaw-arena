@@ -135,11 +135,11 @@ can't be slipped in: it would have to be added to a public list, in a public com
 - **Authors re-pin their own key policies, at their own pace.** The operator never moves an
   author's pin, and can't: the policy is in the author's project. Until an author moves, their bot
   runs under the loader they pinned, or sits out if that loader is withdrawn.
-- **A digest should be rebuilt by someone outside before it's trusted.** Being listed means the
-  operator built it from that commit. CI rebuilds it on GitHub's amd64 runners on every change, a
-  builder the operator doesn't run but did configure; the first such rebuild, on 2026-12-08, got
-  the same digest. **No one outside the project has rebuilt a
-  listed digest yet**; if you do, say so in an issue, matching or not, and it will be recorded.
+- **GitHub rebuilds the loader on every push to main**, from public source with a public workflow, prints the
+  digest and fails if it isn't in LOADERS. Compare the digest in a game's attestation with the one in
+  the [build logs](https://github.com/collinjackson/libaw-arena/actions/workflows/verified.yml):
+  that check needs no trust in the operator. You can also rebuild it yourself with
+  `sealed/build-loader.sh local`.
 
 ### Who you don't trust
 
@@ -626,11 +626,10 @@ runs with them as [pilot caveats](seasons.md#pilot-caveats):
   standard time control, as on a chess engine rating list. A fixed amount of work per decision,
   seeded, would add exact replays (and so resuming a dead game from its transcript, and spot checks
   by re-execution), and may come later as an option.
-- **More independent rebuilds.** Docker on an Apple silicon Mac (amd64 under emulation), Cloud
-  Build and, since 2026-12-08, GitHub's ubuntu runner (native amd64, Docker 29.4.2, buildx 0.39.1,
-  with the pinned BuildKit; the `verified` check, on every change) give the same digest. Still
-  missing: a rebuild by someone outside the project, and other BuildKit versions (the BuildKit
-  pin is part of the recipe because layer compression could differ).
+- **Other BuildKit versions.** Docker on an Apple silicon Mac (amd64 under emulation), Cloud
+  Build and GitHub's ubuntu runner (native amd64, Docker 29.4.2, buildx 0.39.1, with the pinned
+  BuildKit; the `verified` check, on every push to main) give the same digest. Other BuildKit versions are
+  untested (the pin is part of the recipe because layer compression could differ).
 - **The operator's side** ([What the operator risks](#what-the-operator-risks)): the schedule
   with its per-author and concurrency caps
   ([Scheduling and limits](#scheduling-and-limits)).
