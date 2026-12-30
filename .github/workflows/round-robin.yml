@@ -1,6 +1,7 @@
 # Builds the referee and the example bots, plays a round-robin, verifies every game from its
 # record, and keeps the records and standings as an artifact. On every change to a bot, the
-# referee or a map (the quick feedback open bots get), weekly, and by hand.
+# referee or a map (the quick feedback open bots get), and by hand. It's also the referee's
+# end-to-end test, and runs the workspace's tests. Rankings are on https://battlelab.tv/arena.
 name: round-robin
 on:
   push:
@@ -11,8 +12,6 @@ on:
       seed:
         description: "First game's seed, to re-run a past event (empty: draw a drand round)"
         default: ""
-  schedule:
-    - cron: "0 12 * * 1"
 permissions:
   contents: read
 concurrency:
@@ -91,21 +90,3 @@ jobs:
             out/rr/
             out/site/
             bots/out/
-      # The site: every event replaces it. Published from main only.
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: out/site
-  publish:
-    needs: play
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v5

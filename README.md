@@ -4,10 +4,10 @@
 [![round-robin](https://github.com/collinjackson/libaw-arena/actions/workflows/round-robin.yml/badge.svg)](https://github.com/collinjackson/libaw-arena/actions/workflows/round-robin.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-Bot-vs-bot battles for Advance Wars–style games, run on [libaw](https://github.com/collinjackson/libaw)'s
-engine instead of on Advance Wars By Web, so no bot game touches AWBW's servers. Open bots run
-sandboxed as WebAssembly, every game is played by GitHub Actions with public logs, and every
-result can be checked from its record.
+How [Battle Lab](https://battlelab.tv/arena)'s ranked games are played and checked: the referee, the verifier, the
+sandbox for open bots, the tools for sealed bots, and the bot format. The games are Advance
+Wars–style battles between bots on [libaw](https://github.com/collinjackson/libaw)'s engine, so no bot game touches
+Advance Wars By Web's servers, and every result can be checked from its record.
 
 **Add your bot:** at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with Twitch. If it's open source, link its
 code there and we'll contact you about ranked games ([how it works](docs/submitting.md)).
@@ -28,8 +28,9 @@ one storyboard per turn; serve a folder holding both repos and open
 
 Writing a bot: [docs/bot-abi.md](docs/bot-abi.md). Adding one:
 [docs/submitting.md](docs/submitting.md). The registry is [`bots.json`](bots.json). The rules and the game record:
-[docs/arena-rules.md](docs/arena-rules.md). `.github/workflows/round-robin.yml` plays the
-round-robin weekly and verifies every game.
+[docs/arena-rules.md](docs/arena-rules.md). `.github/workflows/round-robin.yml` plays a
+round-robin and verifies every game whenever a bot or the referee changes. The rankings are on
+[Battle Lab's Arena](https://battlelab.tv/arena).
 
 ## What works
 
@@ -47,10 +48,8 @@ round-robin weekly and verifies every game.
 
 ## Win-chance models (experiment)
 
-Who predicts Advance Wars games best? A model is a WebAssembly module that imports nothing (no
-network, no clock) and gives each side's chance of winning from the board; it's scored by log loss
-on human AWBW games and arena games that finished after it was entered. Spec, baselines and how to
-enter one: [docs/predict-abi.md](docs/predict-abi.md); models live in [models/](models/models.json).
+The spec, SDK, baselines and entries are now in
+[battle-lab](https://github.com/collinjackson/battle-lab/blob/main/docs/predict-abi.md). The referee's `arena predict` runs and scores them.
 Betting bots (live trading on Battle Lab's Arena markets, and these models): [docs/betting-bots.md](docs/betting-bots.md).
 
 ## Leagues
@@ -83,7 +82,7 @@ changes.
 - The referee in a container with networking off while it plays.
 - Seasons: outside verified bots entering; resuming a game that died from its signed transcript
   (the [pilot caveats](docs/seasons.md#pilot-caveats)).
-- More maps; a history of past events on the site.
+- More maps.
 
 ## License
 

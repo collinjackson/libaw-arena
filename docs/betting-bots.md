@@ -25,14 +25,14 @@ are at [battlelab.tv/predict](https://battlelab.tv/predict) (an experiment).
 - **The ABI:** a core WebAssembly module that imports nothing and exports `memory`,
   `predict_alloc(len) -> ptr` and `predict(board_ptr, board_len) -> probs_ptr`. The board is JSON
   (libaw's game state plus the day, the player to move and the sides); the answer is one f64 per
-  side. Full spec: [predict-abi.md](predict-abi.md).
-- **Build it:** in Rust, start from `predict/sdk` and the three baselines in
-  [predict/baselines](../predict/baselines), then
+  side. Full spec: [battle-lab's docs/predict-abi.md](https://github.com/collinjackson/battle-lab/blob/main/docs/predict-abi.md).
+- **Build it:** in Rust, start from battle-lab's `predict/sdk` and the three baselines in
+  [predict/baselines](https://github.com/collinjackson/battle-lab/tree/main/predict/baselines), then
   `cargo build --release --target wasm32-unknown-unknown`. Any language that compiles to a core
   WebAssembly module works.
 - **Check it:** `arena predict check model.wasm`.
-- **Submit it:** open a pull request adding `models/NAME/model.wasm` and an entry in
-  [models/models.json](../models/models.json) ([how](predict-abi.md#entering-a-model)). Or upload it on
+- **Submit it:** open a pull request to battle-lab adding `models/NAME/model.wasm` and an entry in
+  [models/models.json](https://github.com/collinjackson/battle-lab/blob/main/models/models.json) ([how](https://github.com/collinjackson/battle-lab/blob/main/docs/predict-abi.md#entering-a-model)). Or upload it on
   the leaderboard page after signing in with Twitch.
 - **Scoring:** log loss (and Brier) on every turn, averaged per game, then across games, with a
   standard error. Ranked after 50 games.

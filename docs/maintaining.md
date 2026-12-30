@@ -1,16 +1,16 @@
 # Keeping the arena running
 
-What the arena runs on, what needs a maintainer, and how to fork it.
+What runs here, what needs a maintainer, and how to fork it.
 
 ## What runs, and what it costs
 
-- **GitHub Actions** plays every event (on any change to a bot or the referee, and weekly) and
-  checks every pull request to the registry. **GitHub Pages** serves the site the event builds.
-  Both are free for public repositories.
+- **GitHub Actions** plays a round-robin on any change to a bot or the referee, or by hand, and
+  checks every pull request to the registry. It's free for public repositories.
+- **Ranked games and standings** are on [battlelab.tv/arena](https://battlelab.tv/arena). The old standings page on GitHub
+  Pages holds the round-robin of 2026-12-29 and is no longer updated.
 - **drand** supplies the luck: a public beacon run by a league of independent organizations,
   read with one unauthenticated request.
-- Nothing else: no server, no database, no secrets, no accounts to renew, no domain to pay for.
-  The weekly event keeps the build cache warm and the site fresh.
+- This repo needs no server, no database and no secrets.
 
 ## What needs a person
 
@@ -28,7 +28,7 @@ What the arena runs on, what needs a maintainer, and how to fork it.
 - Every game record replays without us: `arena verify GAME.json` needs only the record.
 - Everything pins what it builds: bots by commit, the referee's dependencies by Cargo.lock, Rust
   by rust-toolchain.toml. A fork years from now rebuilds the same modules.
-- Anyone can fork the repo, turn on Actions and Pages, and have the whole arena, history
-  included, under a new name.
+- Anyone can fork the repo, turn on Actions, and run the referee, the checks and the round-robin
+  under a new name.
 - Please keep more than one maintainer with merge rights, ideally in a GitHub organization, so
   the project never depends on one person's account.

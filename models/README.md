@@ -1,0 +1,1 @@
+The win-chance models are now in [battle-lab's `models/`](https://github.com/collinjackson/battle-lab/tree/main/models). Enter a new one there: [how](https://github.com/collinjackson/battle-lab/blob/main/docs/predict-abi.md#entering-a-model).

@@ -9,7 +9,7 @@
   The game goes on. At most 400 actions a turn; after that the turn is ended for the bot.
 - **The end:** one side left standing wins. After day 30 the game is a draw.
 - **Luck:** every roll comes from ChaCha8 seeded with the game's seed, as in libaw's server.
-  The seed is part of the game record. In the weekly event it comes from the
+  The seed is part of the game record. In a round-robin run by GitHub Actions it comes from the
   [drand](https://drand.love) quicknet round published right after the bots are built: game i's
   seed is the first 8 bytes (big-endian) of sha256(`libaw-arena/RANDOMNESS/i`). The record's
   `beacon` entry names the round, and `arena verify` checks the seed against it; anyone can
