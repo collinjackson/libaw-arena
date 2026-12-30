@@ -203,11 +203,12 @@ fn respond(req: tiny_http::Request, code: u16, body: Value) {
 
 /// The email of the account that Cloud Run let in. It checks X-Serverless-Authorization when there is one, and then passes
 /// Authorization on unchecked, whatever it says; else it checks Authorization. The one it checked is the one to read.
+/// (Its signature is no sign of that: Cloud Run takes a person's off and leaves a service account's on.)
 fn who(headers: &[(String, String)]) -> Option<String> {
     let of = |name: &str| headers.iter().filter(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str()).collect::<Vec<_>>();
     let (first, second) = (of("X-Serverless-Authorization"), of("Authorization"));
     match if first.is_empty() { &second } else { &first }[..] {
-        [one] => caller(one.strip_suffix(".SIGNATURE_REMOVED_BY_GOOGLE")?),
+        [one] => caller(one),
         _ => None,
     }
 }
@@ -325,7 +326,9 @@ mod tests {
         assert_eq!(h(&[("authorization", ok)]).as_deref(), Some("a@b.iam"));
         assert_eq!(h(&[("authorization", ok), ("x-serverless-authorization", me)]).as_deref(), Some("me"));
         assert_eq!(h(&[("x-serverless-authorization", ok), ("x-serverless-authorization", me)]), None);
-        assert_eq!(h(&[("authorization", &ok.replace("SIGNATURE_REMOVED_BY_GOOGLE", "sig"))]), None);
+        assert_eq!(h(&[("authorization", ok), ("x-serverless-authorization", "")]), None);
+        // As a service account's arrives, signature and all.
+        assert_eq!(h(&[("Authorization", &ok.replace("SIGNATURE_REMOVED_BY_GOOGLE", &"s1-_".repeat(86)))]).as_deref(), Some("a@b.iam"));
         assert_eq!(h(&[]), None);
         for bad in ["", "Bearer", "Bearer x", "Bearer x.!!.y", "Basic x.eyJ9.y"] {
             assert_eq!(caller(bad), None);
