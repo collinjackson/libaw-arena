@@ -24,8 +24,8 @@ does everything that doesn't need the operator's cloud:
 per game, every void with its reason). `season.py verify seasons/N` fetches every sealed seat's
 signed transcript, checks it against the sha256 in `results.json` and runs
 [`sealed/verify`](../sealed/verify) on it with the attestation keys saved with the game.
-`season.py rerun seasons/N` fetches each game's referee record with its transcripts and reruns it
-([verified-bots.md](verified-bots.md#rerunning-a-game)): every observation each verified seat was
+`season.py rerun seasons/N` fetches each game's referee record with its transcripts and verifies it
+([verified-bots.md](verified-bots.md#verifying-the-referees-record)): every observation each verified seat was
 sent, every action and state, the result, and the signatures. `season.py rerun seasons/N --bots`
 also re-executes each open seat's module, pinned by the sha256 in `results.json`, and checks it
 picks every move the record says it made; this repo's example bots as a season built them are
@@ -142,10 +142,10 @@ ratings:
   unaffected.
 - **Only our own bots and the open example bots entered.** FlakBot 53 is the only verified bot, and
   the arena's operator is its author.
-- **The first sealed games' observations can't be rerun.** Every game with a verified seat has a
+- **The first sealed games' observations can't be checked.** Every game with a verified seat has a
   referee record, and `arena rerun` checks its moves, states, result and signatures. But the games
   played before 2026-12-13 sent their observations in the old, template-based format, so the
-  rerun can't recompute what the bot was sent in them ([observations.md](observations.md#pre-canonical-games));
+  check can't recompute what the bot was sent in them ([observations.md](observations.md#pre-canonical-games));
   the operator rechecked those privately and each matched the signed hash, which is only the
   operator's word. Games with canonical observations are checked in full.
 - **AMD SEV, not TDX.** The attestation comes from a virtual TPM in Google's hypervisor, without

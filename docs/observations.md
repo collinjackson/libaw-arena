@@ -4,7 +4,7 @@ A verified seat's transcript commits to the SHA-256 of every observation the ref
 ([verified-bots.md](verified-bots.md#verifying-a-game)). This page fixes what those bytes are, so
 anyone can recompute them, and what the referee publishes so they can: the **canonical observation**
 (`libaw-obs-v1`) and the **referee record** (`libaw-arena-referee-record` v1). `arena rerun` checks
-a game with both ([Rerunning a game](verified-bots.md#rerunning-a-game)).
+a game with both ([Verifying the referee's record](verified-bots.md#verifying-the-referees-record)).
 
 ## The canonical observation, `libaw-obs-v1`
 
@@ -94,7 +94,7 @@ x ^= x >> 27; next = x * 0x2545F4914F6CDD1D` (64-bit). A roll in lo..=hi is `lo 
 after a refused action, which take the low end of every range.
 
 **State hashes** are libaw's `view::state_hash`, over libaw's serialization of its `State`. They
-locate the first divergence; they are tied to the libaw version the referee ran, so rerun a game
+locate the first divergence; they are tied to the libaw version the referee ran, so verify a game
 with the libaw this repository pins in `Cargo.lock` at the time of the game.
 
 ## Pre-canonical games
@@ -111,4 +111,4 @@ Their records were rebuilt after the games, by replaying each one from its seed,
 transcript and its open opponent, whose WebAssembly bot is deterministic. Every rebuilt game
 reached the published result. The operator also recomputed every pre-canonical observation with
 the old format and its private template: each one hashed to what the seat signed. That last check
-is the operator's word, not something you can rerun.
+is the operator's word, not something you can check.

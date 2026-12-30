@@ -30,7 +30,7 @@ compiles to a core WebAssembly module with these exports will do.
 ## Determinism
 
 A module computes the same answer from the same view on any machine, which is what lets anyone
-re-execute an open bot's games (`arena rerun --bots`, [verified-bots.md](verified-bots.md#rerunning-a-game)).
+re-execute an open bot's games (`arena rerun --bots`, [verified-bots.md](verified-bots.md#verifying-the-referees-record)).
 The referee pins what could otherwise differ:
 
 - **wasmtime 50.0.1 exactly** (`crates/arena/Cargo.toml`), so the fuel each instruction costs, the
