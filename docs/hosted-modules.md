@@ -12,6 +12,9 @@ unranked. The module follows the same [ABI](bot-abi.md) as a ranked bot's and ru
 
 A new version is a new submission.
 
+A module is given no seed and nothing that names the game, so it answers the same position the same way in every game. Two games
+with the same COs differ only through the luck and the other bot.
+
 ## The checks
 
 A new version plays six games on [`maps/skirmish.json`](../maps/skirmish.json), from both seats, against three example
