@@ -1,0 +1,3974 @@
+{
+ "1": {
+  "name": "Plain",
+  "kind": "Plain",
+  "defense": 1,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 2,
+   "A": 1
+  }
+ },
+ "2": {
+  "name": "Mountain",
+  "kind": "Mountain",
+  "defense": 4,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "3": {
+  "name": "Wood",
+  "kind": "Forest",
+  "defense": 2,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 2,
+   "W": 3,
+   "A": 1
+  }
+ },
+ "4": {
+  "name": "HRiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "5": {
+  "name": "VRiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "6": {
+  "name": "CRiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "7": {
+  "name": "ESRiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "8": {
+  "name": "SWRiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "9": {
+  "name": "WNRiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "10": {
+  "name": "NERiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "11": {
+  "name": "ESWRiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "12": {
+  "name": "SWNRiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "13": {
+  "name": "WNERiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "14": {
+  "name": "NESRiver",
+  "kind": "River",
+  "defense": 0,
+  "move": {
+   "F": 2,
+   "B": 1,
+   "A": 1
+  }
+ },
+ "15": {
+  "name": "HRoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "16": {
+  "name": "VRoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "17": {
+  "name": "CRoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "18": {
+  "name": "ESRoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "19": {
+  "name": "SWRoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "20": {
+  "name": "WNRoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "21": {
+  "name": "NERoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "22": {
+  "name": "ESWRoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "23": {
+  "name": "SWNRoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "24": {
+  "name": "WNERoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "25": {
+  "name": "NESRoad",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "26": {
+  "name": "HBridge",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "27": {
+  "name": "VBridge",
+  "kind": "Road",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "28": {
+  "name": "Sea",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "29": {
+  "name": "Shoal-N",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "30": {
+  "name": "Shoal-S",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "31": {
+  "name": "Shoal-E",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "32": {
+  "name": "Shoal-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "33": {
+  "name": "Reef",
+  "kind": "Sea",
+  "defense": 1,
+  "move": {
+   "S": 2,
+   "L": 2,
+   "A": 1
+  }
+ },
+ "34": {
+  "name": "Neutral City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "35": {
+  "name": "Neutral Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "36": {
+  "name": "Neutral Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "37": {
+  "name": "Neutral Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "38": {
+  "name": "Orange Star City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "39": {
+  "name": "Orange Star Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "40": {
+  "name": "Orange Star Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "41": {
+  "name": "Orange Star Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "42": {
+  "name": "Orange Star HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "43": {
+  "name": "Blue Moon City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "44": {
+  "name": "Blue Moon Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "45": {
+  "name": "Blue Moon Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "46": {
+  "name": "Blue Moon Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "47": {
+  "name": "Blue Moon HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "48": {
+  "name": "Green Earth City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "49": {
+  "name": "Green Earth Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "50": {
+  "name": "Green Earth Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "51": {
+  "name": "Green Earth Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "52": {
+  "name": "Green Earth HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "53": {
+  "name": "Yellow Comet City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "54": {
+  "name": "Yellow Comet Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "55": {
+  "name": "Yellow Comet Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "56": {
+  "name": "Yellow Comet Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "57": {
+  "name": "Yellow Comet HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "81": {
+  "name": "Red Fire City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "82": {
+  "name": "Red Fire Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "83": {
+  "name": "Red Fire Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "84": {
+  "name": "Red Fire Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "85": {
+  "name": "Red Fire HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "86": {
+  "name": "Grey Sky City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "87": {
+  "name": "Grey Sky Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "88": {
+  "name": "Grey Sky Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "89": {
+  "name": "Grey Sky Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "90": {
+  "name": "Grey Sky HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "91": {
+  "name": "Black Hole City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "92": {
+  "name": "Black Hole Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "93": {
+  "name": "Black Hole Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "94": {
+  "name": "Black Hole Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "95": {
+  "name": "Black Hole HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "96": {
+  "name": "Brown Desert City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "97": {
+  "name": "Brown Desert Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "98": {
+  "name": "Brown Desert Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "99": {
+  "name": "Brown Desert Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "100": {
+  "name": "Brown Desert HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "101": {
+  "name": "VPipe",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "102": {
+  "name": "HPipe",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "103": {
+  "name": "NEPipe",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "104": {
+  "name": "ESPipe",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "105": {
+  "name": "SWPipe",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "106": {
+  "name": "WNPipe",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "107": {
+  "name": "NPipe End",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "108": {
+  "name": "EPipe End",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "109": {
+  "name": "SPipe End",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "110": {
+  "name": "WPipe End",
+  "kind": "Building",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "111": {
+  "name": "Missile Silo",
+  "kind": "Building",
+  "building": "Missile",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "112": {
+  "name": "Missile Silo Empty",
+  "kind": "Plain",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "113": {
+  "name": "Pipe Seam",
+  "kind": "Building",
+  "building": "PipeSeam",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "114": {
+  "name": "Pipe Seam",
+  "kind": "Building",
+  "building": "PipeSeam",
+  "defense": 0,
+  "move": {
+   "P": 1
+  }
+ },
+ "115": {
+  "name": "HPipe Rubble",
+  "kind": "Plain",
+  "defense": 1,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 2,
+   "A": 1
+  }
+ },
+ "116": {
+  "name": "VPipe Rubble",
+  "kind": "Plain",
+  "defense": 1,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 2,
+   "A": 1
+  }
+ },
+ "117": {
+  "name": "Amber Blossom Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "118": {
+  "name": "Amber Blossom Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "119": {
+  "name": "Amber Blossom City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "120": {
+  "name": "Amber Blossom HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "121": {
+  "name": "Amber Blossom Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "122": {
+  "name": "Jade Sun Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "123": {
+  "name": "Jade Sun Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "124": {
+  "name": "Jade Sun City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "125": {
+  "name": "Jade Sun HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "126": {
+  "name": "Jade Sun Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "127": {
+  "name": "Amber Blossom Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "128": {
+  "name": "Black Hole Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "129": {
+  "name": "Blue Moon Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "130": {
+  "name": "Brown Desert Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "131": {
+  "name": "Green Earth Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "132": {
+  "name": "Jade Sun Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "133": {
+  "name": "Neutral Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "134": {
+  "name": "Orange Star Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "135": {
+  "name": "Red Fire Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "136": {
+  "name": "Yellow Comet Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "137": {
+  "name": "Grey Sky Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "138": {
+  "name": "Amber Blossom Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "139": {
+  "name": "Black Hole Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "140": {
+  "name": "Blue Moon Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "141": {
+  "name": "Brown Desert Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "142": {
+  "name": "Green Earth Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "143": {
+  "name": "Grey Sky Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "144": {
+  "name": "Jade Sun Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "145": {
+  "name": "Neutral Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "146": {
+  "name": "Orange Star Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "147": {
+  "name": "Red Fire Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "148": {
+  "name": "Yellow Comet Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "149": {
+  "name": "Cobalt Ice Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "150": {
+  "name": "Cobalt Ice Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "151": {
+  "name": "Cobalt Ice City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "152": {
+  "name": "Cobalt Ice Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "153": {
+  "name": "Cobalt Ice HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "154": {
+  "name": "Cobalt Ice Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "155": {
+  "name": "Cobalt Ice Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "156": {
+  "name": "Pink Cosmos Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "157": {
+  "name": "Pink Cosmos Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "158": {
+  "name": "Pink Cosmos City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "159": {
+  "name": "Pink Cosmos Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "160": {
+  "name": "Pink Cosmos HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "161": {
+  "name": "Pink Cosmos Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "162": {
+  "name": "Pink Cosmos Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "163": {
+  "name": "Teal Galaxy Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "164": {
+  "name": "Teal Galaxy Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "165": {
+  "name": "Teal Galaxy City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "166": {
+  "name": "Teal Galaxy Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "167": {
+  "name": "Teal Galaxy HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "168": {
+  "name": "Teal Galaxy Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "169": {
+  "name": "Teal Galaxy Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "170": {
+  "name": "Purple Lightning Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "171": {
+  "name": "Purple Lightning Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "172": {
+  "name": "Purple Lightning City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "173": {
+  "name": "Purple Lightning Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "174": {
+  "name": "Purple Lightning HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "175": {
+  "name": "Purple Lightning Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "176": {
+  "name": "Purple Lightning Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "181": {
+  "name": "Acid Rain Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "182": {
+  "name": "Acid Rain Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "183": {
+  "name": "Acid Rain City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "184": {
+  "name": "Acid Rain Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "185": {
+  "name": "Acid Rain HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "186": {
+  "name": "Acid Rain Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "187": {
+  "name": "Acid Rain Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "188": {
+  "name": "White Nova Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "189": {
+  "name": "White Nova Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "190": {
+  "name": "White Nova City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "191": {
+  "name": "White Nova Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "192": {
+  "name": "White Nova HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "193": {
+  "name": "White Nova Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "194": {
+  "name": "White Nova Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "195": {
+  "name": "Teleport Tile",
+  "kind": "Plain",
+  "defense": 1,
+  "move": {
+   "F": 0,
+   "B": 0,
+   "T": 0,
+   "W": 0,
+   "A": 0
+  }
+ },
+ "196": {
+  "name": "Azure Asteroid Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "197": {
+  "name": "Azure Asteroid Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "198": {
+  "name": "Azure Asteroid City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "199": {
+  "name": "Azure Asteroid Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "200": {
+  "name": "Azure Asteroid HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "201": {
+  "name": "Azure Asteroid Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "202": {
+  "name": "Azure Asteroid Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "203": {
+  "name": "Noir Eclipse Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "204": {
+  "name": "Noir Eclipse Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "205": {
+  "name": "Noir Eclipse City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "206": {
+  "name": "Noir Eclipse Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "207": {
+  "name": "Noir Eclipse HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "208": {
+  "name": "Noir Eclipse Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "209": {
+  "name": "Noir Eclipse Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "210": {
+  "name": "Silver Claw Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "211": {
+  "name": "Silver Claw Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "212": {
+  "name": "Silver Claw City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "213": {
+  "name": "Silver Claw Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "214": {
+  "name": "Silver Claw HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "215": {
+  "name": "Silver Claw Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "216": {
+  "name": "Silver Claw Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "217": {
+  "name": "Umber Wilds Airport",
+  "kind": "Building",
+  "building": "Airport",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "218": {
+  "name": "Umber Wilds Base",
+  "kind": "Building",
+  "building": "Base",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "P": 1
+  }
+ },
+ "219": {
+  "name": "Umber Wilds City",
+  "kind": "Building",
+  "building": "City",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "220": {
+  "name": "Umber Wilds Com Tower",
+  "kind": "Building",
+  "building": "ComTower",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "221": {
+  "name": "Umber Wilds HQ",
+  "kind": "Building",
+  "building": "HQ",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "222": {
+  "name": "Umber Wilds Lab",
+  "kind": "Building",
+  "building": "Lab",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "223": {
+  "name": "Umber Wilds Port",
+  "kind": "Building",
+  "building": "Port",
+  "defense": 3,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "S": 1,
+   "L": 1
+  }
+ },
+ "1000": {
+  "name": "Sea-N-E-S-W",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1001": {
+  "name": "Sea-E-S-W",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1002": {
+  "name": "Sea-N-S-W",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1003": {
+  "name": "Sea-N-E-W",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1004": {
+  "name": "Sea-N-E-S",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1005": {
+  "name": "Sea-N-S",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1006": {
+  "name": "Sea-E-W",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1007": {
+  "name": "Sea-N-E-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1008": {
+  "name": "Sea-N-E",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1009": {
+  "name": "Sea-E-S-NW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1010": {
+  "name": "Sea-E-S",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1011": {
+  "name": "Sea-S-W-NE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1012": {
+  "name": "Sea-S-W",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1013": {
+  "name": "Sea-N-W-SE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1014": {
+  "name": "Sea-N-W",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1015": {
+  "name": "Sea-N-SE-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1016": {
+  "name": "Sea-N-SE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1017": {
+  "name": "Sea-N-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1018": {
+  "name": "Sea-N",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1019": {
+  "name": "Sea-E-NW-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1020": {
+  "name": "Sea-E-NW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1021": {
+  "name": "Sea-E-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1022": {
+  "name": "Sea-E",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1023": {
+  "name": "Sea-S-NW-NE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1024": {
+  "name": "Sea-S-NW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1025": {
+  "name": "Sea-S-NE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1026": {
+  "name": "Sea-S",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1027": {
+  "name": "Sea-W-NE-SE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1028": {
+  "name": "Sea-W-NE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1029": {
+  "name": "Sea-W-SE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1030": {
+  "name": "Sea-W",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1031": {
+  "name": "Sea-NW-NE-SE-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1032": {
+  "name": "Sea-NE-SE-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1033": {
+  "name": "Sea-NW-SE-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1034": {
+  "name": "Sea-NW-NE-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1035": {
+  "name": "Sea-NW-NE-SE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1036": {
+  "name": "Sea-SE-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1037": {
+  "name": "Sea-NW-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1038": {
+  "name": "Sea-NW-NE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1039": {
+  "name": "Sea-NE-SE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1040": {
+  "name": "Sea-NW-SE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1041": {
+  "name": "Sea-NE-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1042": {
+  "name": "Sea-NW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1043": {
+  "name": "Sea-NE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1044": {
+  "name": "Sea-SE",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1045": {
+  "name": "Sea-SW",
+  "kind": "Sea",
+  "defense": 0,
+  "move": {
+   "S": 1,
+   "L": 1,
+   "A": 1
+  }
+ },
+ "1046": {
+  "name": "Shoal-C",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1047": {
+  "name": "Shoal-AN",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1048": {
+  "name": "Shoal-AE",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1049": {
+  "name": "Shoal-AS",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1050": {
+  "name": "Shoal-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1051": {
+  "name": "Shoal-N-E",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1052": {
+  "name": "Shoal-N-AE",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1053": {
+  "name": "Shoal-AN-E",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1054": {
+  "name": "Shoal-AN-AE",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1055": {
+  "name": "Shoal-N-S",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1056": {
+  "name": "Shoal-N-AS",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1057": {
+  "name": "Shoal-AN-S",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1058": {
+  "name": "Shoal-AN-AS",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1059": {
+  "name": "Shoal-N-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1060": {
+  "name": "Shoal-N-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1061": {
+  "name": "Shoal-AN-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1062": {
+  "name": "Shoal-AN-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1063": {
+  "name": "Shoal-E-S",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1064": {
+  "name": "Shoal-E-AS",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1065": {
+  "name": "Shoal-AE-S",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1066": {
+  "name": "Shoal-AE-AS",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1067": {
+  "name": "Shoal-E-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1068": {
+  "name": "Shoal-E-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1069": {
+  "name": "Shoal-AE-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1070": {
+  "name": "Shoal-AE-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1071": {
+  "name": "Shoal-S-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1072": {
+  "name": "Shoal-S-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1073": {
+  "name": "Shoal-AS-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1074": {
+  "name": "Shoal-AS-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1075": {
+  "name": "Shoal-N-E-S",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1076": {
+  "name": "Shoal-N-E-AS",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1077": {
+  "name": "Shoal-N-AE-S",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1078": {
+  "name": "Shoal-N-AE-AS",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1079": {
+  "name": "Shoal-AN-E-S",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1080": {
+  "name": "Shoal-AN-E-AS",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1081": {
+  "name": "Shoal-AN-AE-S",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1082": {
+  "name": "Shoal-AN-AE-AS",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1083": {
+  "name": "Shoal-N-S-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1084": {
+  "name": "Shoal-N-S-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1085": {
+  "name": "Shoal-N-AS-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1086": {
+  "name": "Shoal-N-AS-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1087": {
+  "name": "Shoal-AN-S-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1088": {
+  "name": "Shoal-AN-S-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1089": {
+  "name": "Shoal-AN-AS-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1090": {
+  "name": "Shoal-AN-AS-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1091": {
+  "name": "Shoal-N-E-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1092": {
+  "name": "Shoal-N-E-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1093": {
+  "name": "Shoal-N-AE-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1094": {
+  "name": "Shoal-N-AE-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1095": {
+  "name": "Shoal-AN-E-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1096": {
+  "name": "Shoal-AN-E-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1097": {
+  "name": "Shoal-AN-AE-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1098": {
+  "name": "Shoal-AN-AE-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1099": {
+  "name": "Shoal-E-S-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1100": {
+  "name": "Shoal-E-S-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1101": {
+  "name": "Shoal-E-AS-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1102": {
+  "name": "Shoal-E-AS-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1103": {
+  "name": "Shoal-AE-S-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1104": {
+  "name": "Shoal-AE-S-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1105": {
+  "name": "Shoal-AE-AS-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1106": {
+  "name": "Shoal-AE-AS-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1107": {
+  "name": "Shoal-N-E-S-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1108": {
+  "name": "Shoal-N-E-S-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1109": {
+  "name": "Shoal-N-E-AS-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1110": {
+  "name": "Shoal-N-E-AS-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1111": {
+  "name": "Shoal-N-AE-S-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1112": {
+  "name": "Shoal-N-AE-S-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1113": {
+  "name": "Shoal-N-AE-AS-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1114": {
+  "name": "Shoal-N-AE-AS-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1115": {
+  "name": "Shoal-AN-E-S-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1116": {
+  "name": "Shoal-AN-E-S-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1117": {
+  "name": "Shoal-AN-E-AS-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1118": {
+  "name": "Shoal-AN-E-AS-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1119": {
+  "name": "Shoal-AN-AE-S-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1120": {
+  "name": "Shoal-AN-AE-S-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1121": {
+  "name": "Shoal-AN-AE-AS-W",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1122": {
+  "name": "Shoal-AN-AE-AS-AW",
+  "kind": "Shoal",
+  "defense": 0,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1,
+   "L": 1
+  }
+ },
+ "1200": {
+  "name": "Black Hole Megabase",
+  "kind": "Building",
+  "building": "Megabase",
+  "defense": 4,
+  "move": {
+   "F": 1,
+   "B": 1,
+   "T": 1,
+   "W": 1,
+   "A": 1
+  }
+ },
+ "1201": {
+  "name": "Megabase Wall",
+  "kind": "Building",
+  "defense": 0,
+  "move": {}
+ }
+}

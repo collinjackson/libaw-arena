@@ -109,7 +109,7 @@ parties ([verified-bots.md](verified-bots.md) has how it works and what you trus
 
 - **Seal** (you, the author): you encrypt the bot to a key in your own Google Cloud project,
   released only to a Confidential Space VM running one published loader image, so the operator
-  can't read it. The tools and a README for authors: [sealed/](../sealed/README.md).
+  can't read it. One command checks and seals it: [sealed/README.md](../sealed/README.md#seal-your-bot).
 - **Sandbox** (the arena): the loader runs the bot with no network and no files, for one game,
   so its moves come from the bot alone.
 - **Verify** (anyone): the loader signs every decision, so anyone can check with `verify` that a

@@ -15,6 +15,64 @@ own, on 2026-12-08), and the arena doesn't schedule verified games yet. The load
 security audit; the open items are in
 [docs/verified-bots.md](../docs/verified-bots.md#not-built-yet).
 
+## Seal your bot
+
+You need a Google Cloud project of your own with billing on, best one that holds nothing else. Sealing
+costs about 6 cents a month a bot. Open [Google Cloud Shell](https://shell.cloud.google.com) (free, nothing
+to install), upload your bot with its **Upload** button, and:
+
+    git clone https://github.com/collinjackson/libaw-arena
+    libaw-arena/sealed/author check my-bot.wasm
+    libaw-arena/sealed/author seal my-bot my-bot.wasm --project PROJECT --operator ACCOUNT
+
+`ACCOUNT` is the service account of the arena's bot VMs, which its operator gives you. In a Cloud Shell
+that already has a project, leave out `--project`. On your own computer you need Go, Docker, `gcloud` and
+an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon included.
+
+- **`check`** rebuilds the loader, compares it with [`LOADERS`](LOADERS), and plays three short games in
+  its sandbox: moving first, moving second and in fog. It says what is wrong if the bot prints extra lines,
+  is too slow or makes a move that isn't legal. It needs no Google account.
+- **`seal`** does the check again, makes the key, the bucket and the key's policy in your project, checks that
+  only the loader can use them, and encrypts and uploads the bot. It ends with the one block to send us.
+- **A new version** is the same `seal` command again: a new entry, with a new rating. The old version plays
+  until we enter the new one. Then stop it with `sealed/author retire my-bot 1`.
+
+**Your salt stays with you**, in `~/.arena-bots/my-bot/v1/sealed.salt`. Never send it to anyone, us included.
+With it you can prove one day which bot this was. If you lose it, the bot still plays but that proof is gone,
+and the only way back is a new version with a new rating. `seal` offers to keep a second copy in your own
+project's Secret Manager. Take it in Cloud Shell, which deletes the files of a shell nobody opens for 120 days.
+
+### Which bots
+
+| Your bot | What to give | Changes |
+|---|---|---|
+| A WebAssembly module ([docs/bot-abi.md](../docs/bot-abi.md)) | the `.wasm` | none |
+| Python, written for Battle Lab's bot API | the `.py`, or its folder | none |
+| Go, Rust, C# or C++, written for the bot API | a static Linux x86-64 program, with `--api` | the function that sends a request |
+| A Linux program that speaks `bot stdio` ([CONTRACT.md](CONTRACT.md)) | the program | none |
+| Node, Java, or a program with other files | not yet | |
+
+**Python** runs in one program with Python 3.13 and its standard library inside. Requests to the bot API are
+answered in that program, so `urllib`, `http.client` and `requests` work as they are. Packages in
+`requirements.txt` are packed too. What a Python bot can't do:
+
+- use compiled packages: no numpy, pandas or torch (`check` names the file and line);
+- write files, start other programs or use `multiprocessing`; threads work;
+- reach any other address: every request gets the bot API's answer;
+- use `aiohttp` or `websockets`, which need real sockets.
+
+**With `--api`**, a request is one line on stdout and its answer one line on stdin, and the environment has
+`BATTLE_LAB_PIPE=1`. Print everything else to stderr:
+
+    {"id": 7, "method": "GET", "path": "/games", "body": null}
+    {"id": 7, "status": 200, "body": {"schemaVersion": 1, "games": [...]}}
+
+**Where the API differs** from Battle Lab's: there is one game, already started, with its CO chosen; a
+turn's 300 seconds become 140 for each decision, and then the turn ends; there are no rate limits and no
+test games. Your bot sees the same positions and options.
+
+Everything below is what `author` does for you, and how to do it by hand.
+
 ## The current loader
 
     sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef
@@ -33,6 +91,8 @@ what you get.
 | `transcript/` | The evidence format shared by the loader and `verify`: the commitment, the seat nonce, the hash chain, the final signature, and the strict reply schema (`ValidAction`) with its tests |
 | `seal/` | Packs your bot, its env file and a random salt, encrypts them (AES-256-GCM) under a fresh data key, and has your KMS key wrap that key. Prints the commitment and the ciphertext's SHA-256 to publish |
 | `verify/` | Checks a seat's signed transcript: Google's signature on the seat token, its claims, the loader digest, the nonce, the commitment, every chain link and signature, and optionally every observation's hash |
+| `author`, `kit/` | The command above. It runs `build-loader.sh`, `owner-setup.sh` and `seal` for you, and checks what they made |
+| `runner/`, [`RUNNERS`](RUNNERS) | The programs a WebAssembly module, a Python bot or an `--api` program is packed in, and their SHA-256s. They run inside the sandbox, as the bot. `build-runner.sh` rebuilds them |
 | `owner-setup.sh` | Sets up your side in your project: key, bucket, one pool and provider whose attribute condition is your key-release policy, the grants, and KMS audit logs. Rerun it to move to a new loader digest |
 | [`LOADERS`](LOADERS) | The approved loader digests, each with the commit it builds from, the date and a one-line changelog. `verify` and the registry check accept only these (see [Approved loaders](#approved-loaders)) |
 | `build-loader.sh` | The reproducible build: `local` (Docker) or `cloud` (Cloud Build into your own Artifact Registry). Prints the digest |

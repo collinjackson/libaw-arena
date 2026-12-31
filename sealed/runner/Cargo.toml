@@ -1,0 +1,44 @@
+# The programs an author's bot is sealed with when it isn't a Linux program that speaks `bot stdio`
+# itself (../README.md): `runner` holds a WebAssembly module or a Linux program that uses the bot
+# API; `python-runner` holds a Python bot. `opponent` is the local check's referee and other bot.
+# None of them is part of the loader: they run inside its sandbox, as the bot.
+[package]
+name = "sealed-runner"
+version = "1.0.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[features]
+python = []
+
+[[bin]]
+name = "runner"
+path = "src/main.rs"
+
+[[bin]]
+name = "python-runner"
+path = "src/python_main.rs"
+required-features = ["python"]
+
+[[bin]]
+name = "opponent"
+path = "src/opponent.rs"
+
+[lib]
+name = "sealed_runner"
+path = "src/lib.rs"
+
+[dependencies]
+# The referee's own wasm sandbox and rules, so a module plays sealed as it does in the open.
+libaw-arena = { path = "../../crates/arena" }
+arena-abi = { path = "../../crates/abi" }
+libaw = { git = "https://github.com/collinjackson/libaw" }
+serde_json = "1"
+sha2 = "0.10"
+libc = "0.2"
+
+[profile.release]
+strip = true

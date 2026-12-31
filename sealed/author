@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Seals a bot so that it can be verified, checks it first, and publishes new versions: README.md.
+#   sealed/author check BOT            play it here, as the loader would run it
+#   sealed/author seal NAME BOT        seal it, or a new version of it, in your Google Cloud project
+#   sealed/author retire NAME VERSION  stop an old version
+set -euo pipefail
+WHERE=$PWD
+cd "$(dirname "$0")"
+command -v go >/dev/null || PATH=$PATH:/usr/local/go/bin
+command -v go >/dev/null || { echo "This needs Go 1.24 or later (https://go.dev/dl). Google Cloud Shell has it: https://shell.cloud.google.com" >&2; exit 1; }
+mkdir -p out
+go build -o out/author ./kit
+AUTHOR_WD=$WHERE exec out/author "$@"

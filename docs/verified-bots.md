@@ -322,6 +322,9 @@ audit log. Season games run on on-demand VMs, each on the season's standard mach
 
 ## Sealing, step by step
 
+**[`sealed/author`](../sealed/README.md#seal-your-bot) does all of this with one command.** These are the
+steps it takes, for anyone who wants to read or do them by hand.
+
 The examples use `gcloud`. Every `<...>` is a placeholder. Your own names and the operator's are
 not secrets: they appear in launch settings, in logs and in published attestation tokens. Your
 policy protects you, not their obscurity.

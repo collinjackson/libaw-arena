@@ -1,0 +1,87 @@
+# The programs `sealed/author` packs a bot in (sealed/runner): builds them with the published recipe, checks
+# them against sealed/RUNNERS, and plays a WebAssembly bot and a Python bot in the loader's own sandbox with
+# `sealed/author check`, which also rebuilds the loader and compares it with sealed/LOADERS. Then it checks
+# that bots which would fail a game are refused. No secrets; nothing here talks to Google Cloud.
+name: sealed-runner
+on:
+  push:
+    branches: [main, easy-seal]
+    paths: ["sealed/**", "crates/**", ".github/workflows/sealed-runner.yml"]
+  pull_request:
+    paths: ["sealed/**", "crates/**", ".github/workflows/sealed-runner.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build them (sealed/build-runner.sh)
+        run: sealed/build-runner.sh | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: runners
+          path: sealed/out/runners
+      - name: They are the ones in sealed/RUNNERS
+        run: |
+          grep -v '^#' sealed/RUNNERS | while read -r name sha url; do
+            echo "$sha  sealed/out/runners/$name" | sha256sum -c
+          done
+
+  check:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ARENA_RUNNERS: ${{ github.workspace }}/runners
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: sealed/go.mod
+          cache: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: runners
+          path: runners
+      - name: A WebAssembly module (Counterpoint v4, from its own repository)
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          curl -sSfL --retry 3 -o counterpoint.wasm https://github.com/collinjackson/commanderwars-rs/releases/download/v4/commanderwars-normal-counterpoint.wasm
+          echo "902116ba647b0adefc1bc8827d06d2e048b947316ab4d6096777722829d4caae  counterpoint.wasm" | sha256sum -c
+          sealed/author check counterpoint.wasm
+      - name: The bot API's example Python bot, unchanged
+        run: sealed/author check sealed/kit/testdata/bot.py
+      - name: A Python bot in several files, with requests and a data file
+        run: |
+          mkdir many && cp sealed/kit/testdata/bot.py many/example.py && echo requests > many/requirements.txt && echo '{"a": 1}' > many/book.json
+          cat > many/bot.py <<'P'
+          import json, os, pathlib, requests, example
+          assert json.load(open(pathlib.Path(__file__).parent / "book.json")) == {"a": 1} and os.path.exists("book.json")
+          web = requests.Session()
+          def call(method, path, body=None):
+              r = web.request(method, example.URL + path, json=body, timeout=40)
+              if r.status_code != 200:
+                  raise example.Refused(r.status_code, r.json()["error"]["code"])
+              return r.json()
+          example.call = call
+          example.main()
+          P
+          sealed/author check many
+      - name: Bots that would fail a game are refused, and why
+        run: |
+          mkdir bad
+          prog() { printf 'package main\nimport ("bufio";"fmt";"os")\nfunc main(){ %s\n s:=bufio.NewScanner(os.Stdin); s.Buffer(nil,1<<24); for s.Scan(){ %s } }\n' "$1" "$2" > bad/main.go; CGO_ENABLED=0 go build -o bad/bot bad/main.go; }
+          refused() { if out=$(sealed/author check "$1" 2>&1); then echo "::error::it passed"; exit 1; fi; echo "$out" | tail -8; echo "$out" | grep -q "$2"; }
+          prog 'fmt.Println("hello")' 'fmt.Println(`{"type":"end_turn"}`)';                   refused bad/bot "before it was asked anything"
+          prog '' 'fmt.Println(`{"type":"end_turn"}`); fmt.Println("thinking")';               refused bad/bot "a second line after decision 1"
+          prog '' 'fmt.Println("attack!")';                                                    refused bad/bot "isn't an action the loader accepts"
+          prog '' 'fmt.Println(`{"type":"end_turn"}`)';                                        refused bad/bot "only ended its turns"
+          prog '' 'os.Exit(1)';                                                                refused bad/bot "didn't answer"
+          printf 'import json\nimport numpy as np\nprint(1)\n' > bad/a.py;                      refused bad/a.py "a.py, line 2: numpy is compiled code"
+          printf 'def f():\n    import frobnicate\n' > bad/b.py;                              refused bad/b.py "b.py, line 2: frobnicate isn't packed"
+          printf '#!/bin/sh\n' > bad/bot;                                                       refused bad/bot "It's a script"
+          (cd bad && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);            refused bad/bot "built for AARCH64"
+          (cd bad && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);           refused bad/bot "It's a Mac program"

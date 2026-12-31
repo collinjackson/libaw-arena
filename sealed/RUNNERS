@@ -1,0 +1,2 @@
+# The programs `sealed/author` packs a bot in: name, SHA-256, where it is. build-runner.sh builds the same
+# files from runner/, and CI (.github/workflows/sealed-runner.yml) checks that they match.
