@@ -67,6 +67,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/collinjackson/libaw-arena/sealed/transcript"
 )
@@ -340,12 +341,13 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 
 // setTerms: before the first decision the referee may say what holds in this game, such as its time limit, as one JSON object. The
 // loader signs it in the transcript and does nothing else with it: the bot never sees it. So the arena can sign new
-// things without a new loader, and can't choose them once it has seen the bot play.
+// things without a new loader, and can't choose them once it has seen this bot play. (Bytes that aren't UTF-8 wouldn't
+// survive the transcript's own JSON, and then its signature would fail.)
 func (s *server) setTerms(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(io.LimitReader(r.Body, maxTerms+1))
 	var o map[string]json.RawMessage
 	var terms bytes.Buffer
-	if err != nil || len(body) > maxTerms || json.Unmarshal(body, &o) != nil || o == nil || json.Compact(&terms, body) != nil {
+	if err != nil || len(body) > maxTerms || !utf8.Valid(body) || json.Unmarshal(body, &o) != nil || o == nil || json.Compact(&terms, body) != nil {
 		http.Error(w, "the terms are one JSON object of at most 4096 bytes", 400)
 		return
 	}

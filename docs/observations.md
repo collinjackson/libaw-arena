@@ -119,7 +119,8 @@ game that reaches it is void and never a loss.
 **No answer.** In a game with a `clock`, a verified seat whose bot stops answering loses at once:
 `reason` is `no answer`, and the record stops before the move it owed. Its transcript shows that, signed:
 `end` is `bot` (no reply in 150 seconds, or the bot exited) or `cap` (too many decisions). The rerun
-fails such a loss with any other `end`.
+fails such a loss with any other `end`. The second loader also signs the hash of the position that got no answer,
+which the rerun recomputes: one that isn't the game's fails, and so does an unanswered position in a game that ended otherwise.
 
 **Strikes for lateness.** A game with a `clock` has none, so the rerun fails one that struck a legal,
 signed reply or a request without a reply. In a game without a `clock` it prints the signed time beside

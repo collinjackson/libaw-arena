@@ -241,6 +241,7 @@ pub struct Rules {
     think_ms: Value,
     clock: Value,
     open_fuel: Value,
+    turn_ms: Value,
     untimed: BTreeMap<String, String>,
 }
 
@@ -252,7 +253,7 @@ impl Rules {
             Clock::of(x)?.ok_or("rules without a clock")?;
             x["open_fuel"].as_u64().filter(|&n| n > 0).ok_or("rules without a fuel limit for open bots (open_fuel)")?;
             let untimed = x["untimed"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_string())).collect();
-            Ok(Rules { first: game(0)?, last: game(1)?, max_days: x["max_days"].clone(), think_ms: x["think_ms"].clone(), clock: x["clock"].clone(), open_fuel: x["open_fuel"].clone(), untimed })
+            Ok(Rules { first: game(0)?, last: game(1)?, max_days: x["max_days"].clone(), think_ms: x["think_ms"].clone(), clock: x["clock"].clone(), open_fuel: x["open_fuel"].clone(), turn_ms: x["turn_ms"].clone(), untimed })
         }).collect()
     }
 
@@ -264,7 +265,7 @@ impl Rules {
 
     /// Checks that `rec` was played by these rules, and that no seat escaped the time limit but the ones they name.
     pub fn check(&self, rec: &Value, txs: &BTreeMap<PlayerId, Value>, r: &mut Report) {
-        for (what, want) in [("clock", &self.clock), ("open_fuel", &self.open_fuel), ("max_days", &self.max_days), ("think_ms", &self.think_ms)] {
+        for (what, want) in [("clock", &self.clock), ("open_fuel", &self.open_fuel), ("max_days", &self.max_days), ("think_ms", &self.think_ms), ("turn_ms", &self.turn_ms), ("obs", &json!(OBS_VERSION))] {
             r.check(rec[what] == *want, format!("the published rules: {what} {want}; the record has {}", rec[what]));
         }
         for (p, seat) in rec["seats"].as_object().into_iter().flatten() {
@@ -346,6 +347,10 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
     let obs_version = rec["obs"].as_str().unwrap_or("");
     let check_obs = match obs_version {
         OBS_VERSION => true,
+        PRE_CANONICAL if txs.values().any(|t| t["version"] == TRANSCRIPT_VERSION_TIMED) => {
+            r.fail("observations: the record calls them pre-canonical, but a loader that signs times came after canonical ones".into());
+            return r;
+        }
         PRE_CANONICAL => {
             r.note("observations: pre-canonical (the game was played before canonical observations), so their hashes can't be recomputed; everything else is checked".into());
             false
@@ -387,8 +392,19 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             None => r.fail(format!("seat {p} is verified, but no transcript was given for it")),
         }
         // What the referee told this seat's loader of the game before the first decision.
-        for (k, v) in txs.get(&p).map(summary).unwrap_or(Value::Null)["terms"].as_object().into_iter().flatten() {
+        let tx = txs.get(&p).unwrap_or(&Value::Null);
+        let sum = summary(tx);
+        for (k, v) in sum["terms"].as_object().into_iter().flatten() {
             r.check(rec[k] == *v, format!("seat {p}: signed before the first decision: {k} {v}; the record has {}", rec[k]));
+        }
+        if tx["version"] == TRANSCRIPT_VERSION_TIMED && !sum["terms"].is_object() {
+            r.note(format!("seat {p}: the referee gave its loader no terms, so nothing signed before the game says what its limits were"));
+        }
+        // Without a time limit a bot that stops answering is struck instead, and the game goes on.
+        let lost = rec["result"]["reason"] == "no answer" && rec["result"]["losers"].as_array().is_some_and(|l| l.contains(&json!(p.to_string())));
+        if !sum["unanswered"].is_null() && !lost {
+            let what = format!("seat {p}: its loader signed a position that got no answer, but the record doesn't say that it lost for that");
+            if rec["clock"].is_null() { r.note(what) } else { r.fail(what) }
         }
     }
     for p in txs.keys().filter(|p| !verified.contains(p)) {

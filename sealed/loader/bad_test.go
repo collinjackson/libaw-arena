@@ -292,7 +292,7 @@ func play(t *testing.T, bin *[]byte, env []string, obs []byte, game, want string
 		s.setTerms(w, httptest.NewRequest("POST", "/terms", strings.NewReader(body)))
 		return w.Code
 	}
-	if a, b, c, d := terms("[1]"), terms(`{"clock": 5}`), terms(`{"clock":5}`), terms(`{"clock":6}`); a != 400 || b != 204 || c != 204 || d != 409 {
+	if a, b, c, d := min(terms("[1]"), terms("{\"a\":\"\xff\"}")), terms(`{"clock": 5}`), terms(`{"clock":5}`), terms(`{"clock":6}`); a != 400 || b != 204 || c != 204 || d != 409 {
 		t.Error("the terms, before the first decision:", a, b, c, d)
 	}
 	codes, honest, asked := []int{}, obs, [][]byte{}

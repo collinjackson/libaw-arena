@@ -128,6 +128,7 @@ The last signature covers a `summary`, one JSON text that the loader writes when
   with a position that isn't the game's.
 - `terms`, if the referee gave any: one JSON object of at most 4 KB, sent to `POST /terms` before the first decision and
   never after it, such as `{"clock": {...}}`. The bot doesn't see it. A rerun compares each of its fields with the record's.
+  A referee should give both seats theirs before the first move: after it, the other seat's could still be chosen.
 - `ciphertext_sha256`, `sandbox`, `cpu` and `cores`.
 
 `verify` shows fields it doesn't know and doesn't fail on them, so a later loader can sign more.

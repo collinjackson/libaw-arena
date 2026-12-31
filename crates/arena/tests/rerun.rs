@@ -289,6 +289,11 @@ fn a_league_game_is_held_to_the_published_rules() {
     let good = fuelled(&clocked(&rec, 3_600_000), 5_000_000, 1);
     let r = ruled(&good, &tx);
     assert!(r.ok(), "{:#?}", r.lines);
+    for (k, v) in [("obs", json!("pre-canonical")), ("turn_ms", json!(5))] {
+        let mut other = good.clone();
+        other[k] = v;
+        assert!(ruled(&other, &old).lines.iter().any(|l| l.starts_with("FAIL") && l.contains(&format!("the published rules: {k}"))), "{k}");
+    }
     // The referee left the limit out, or chose another.
     assert!(run(&rec, &tx).ok() && run(&rec, &tx).lines.iter().any(|l| l.contains("no time limit")));
     assert!(ruled(&rec, &tx).first_divergence.unwrap().contains("clock"));
@@ -362,6 +367,16 @@ fn a_bot_that_gives_no_answer_loses_if_its_loader_signed_that() {
         let r = run(&lost, &ended(&cut, "bot", asked));
         assert!(r.first_divergence.as_ref().unwrap().contains("the position it gave no answer to"), "{:#?}", r.lines);
     }
+    // Called pre-canonical, the doctored position would go unchecked.
+    let mut pre = lost.clone();
+    pre["obs"] = json!("pre-canonical");
+    for t in [&cut, &ended(&cut, "bot", Some(&s))] {
+        assert!(run(&pre, t).first_divergence.unwrap().contains("pre-canonical"));
+    }
+    // One more position, after a game that ended otherwise.
+    assert!(run(&rec, &tx).ok());
+    let r = run(&rec, &ended(&tx, "bot", Some(&s)));
+    assert!(r.first_divergence.as_ref().unwrap().contains("doesn't say that it lost"), "{:#?}", r.lines);
     // The first loader signs no position, so the rerun says that it can't check it.
     let mut old = game(false, None).1;
     (old["entries"], old["chain"], old["end"]) = (json!(old["entries"].as_array().unwrap()[..5]), json!(old["entries"][4]["chain"]), json!("bot"));
@@ -370,7 +385,7 @@ fn a_bot_that_gives_no_answer_loses_if_its_loader_signed_that() {
     // Blaming the other seat.
     let mut other = lost.clone();
     (other["result"]["winners"], other["result"]["losers"]) = (lost["result"]["losers"].clone(), lost["result"]["winners"].clone());
-    assert!(run(&other, &cut).first_divergence.unwrap().contains("result"));
+    assert!(run(&other, &cut).first_divergence.unwrap().contains("doesn't say that it lost"));
 }
 
 #[test]
