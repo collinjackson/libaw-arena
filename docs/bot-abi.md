@@ -20,6 +20,9 @@ compiles to a core WebAssembly module with these exports will do.
   the module (a `start` function, data and global initializers), `arena_pick`, and the host's
   work answering each `ask` ([What things cost](#what-things-cost)). A bot that runs out ends its
   turn.
+- **Fuel for a whole league game:** 1,000,000,000,000 (one trillion) for all its decisions together. The first open bot to use
+  more loses, right after that decision ([observations.md](observations.md#the-referee-record-libaw-arena-referee-record-v1)).
+  [See what yours uses](#see-your-bots-fuel).
 - **Memory:** 64 MiB.
 - **No memory between decisions:** every `arena_pick` call runs on a fresh instance, so a
   decision depends only on the position. That's what lets a private bot prove a single
@@ -98,6 +101,22 @@ Build with `cargo build --release --target wasm32-unknown-unknown` (the crate ty
 
     arena play --map maps/skirmish.json --bot mine=target/wasm32-unknown-unknown/release/my_bot.wasm --bot greedy=bots/out/greedy.wasm --out game.json
     arena verify game.json
+
+## See your bot's fuel
+
+In a game you play yourself, `fuel` is each seat's total and every move has its own:
+
+    arena play --map maps/skirmish.json --bot mine=my-bot.wasm --bot greedy=bots/out/greedy.wasm --days 30 --out game.json
+    python3 -c "import json; print(json.load(open('game.json'))['fuel'])"
+
+A small map uses less than the league's. For a league game, take its `record.json` and the opponent's
+transcript or module, and run it again:
+
+    arena rerun record.json --transcript 1=transcript-1.json --bots --bot 2=my-bot.wasm
+
+It prints `seat 2: fuel N over its decisions, at most M in one` and how much of the limit that is. The four
+open bots the league starts with were measured in about 200 games on its five maps (2026-12-30): the
+most in one game was 187 billion, by Counterpoint, under a fifth of the limit.
 
 ## What things cost
 

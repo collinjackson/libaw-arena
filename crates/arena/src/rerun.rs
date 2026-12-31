@@ -15,9 +15,10 @@
 //! open seats' moves themselves, not just that they were legal.
 //!
 //! A record with a `clock` was played with a time limit (docs/observations.md, "The time limit").
-//! After every move the rerun adds up the mover's time, from the seat's signed entries or, for an
-//! open seat, from the referee's own measurement, and the first seat past the limit must have lost
-//! there: a game that went on, or a loss on time the times don't show, fails.
+//! After every move the rerun adds up a verified seat's time from its signed entries, and the first
+//! seat past the limit must have lost there: a game that went on, or a loss on time the times don't
+//! show, fails. An open seat has a limit on fuel for the whole game instead (`open_fuel`), judged the
+//! same way from the fuel in the record, which `--bots` recomputes.
 //!
 //! At the end it checks the result and the final state, and that every signed decision was used.
 //! The transcripts' signatures and their binding to the commitment, the game and the seat are
@@ -166,7 +167,7 @@ impl Clock {
     }
 }
 
-/// The result when `loser` runs out of time ("time") or gives no answer ("no answer"): its team loses, every other team wins.
+/// The result when `loser` runs out of time ("time") or fuel ("fuel"), or gives no answer ("no answer"): its team loses, every other team wins.
 pub fn loss(s: &State, loser: PlayerId, reason: &str) -> Value {
     let team = s.player(loser).map(|p| p.team.clone()).unwrap_or_default();
     let (l, w): (Vec<_>, Vec<_>) = s.players.iter().partition(|p| p.team == team);
@@ -229,6 +230,7 @@ pub struct Rules {
     max_days: Value,
     think_ms: Value,
     clock: Value,
+    open_fuel: Value,
     untimed: BTreeMap<String, String>,
 }
 
@@ -238,8 +240,9 @@ impl Rules {
         v["rules"].as_array().ok_or("no \"rules\"")?.iter().map(|x| {
             let game = |i: usize| x["games"][i].as_u64().ok_or(format!("games {}: needs a first and a last number", x["games"]));
             Clock::of(x)?.ok_or("rules without a clock")?;
+            x["open_fuel"].as_u64().filter(|&n| n > 0).ok_or("rules without a fuel limit for open bots (open_fuel)")?;
             let untimed = x["untimed"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_string())).collect();
-            Ok(Rules { first: game(0)?, last: game(1)?, max_days: x["max_days"].clone(), think_ms: x["think_ms"].clone(), clock: x["clock"].clone(), untimed })
+            Ok(Rules { first: game(0)?, last: game(1)?, max_days: x["max_days"].clone(), think_ms: x["think_ms"].clone(), clock: x["clock"].clone(), open_fuel: x["open_fuel"].clone(), untimed })
         }).collect()
     }
 
@@ -251,7 +254,7 @@ impl Rules {
 
     /// Checks that `rec` was played by these rules, and that no seat escaped the time limit but the ones they name.
     pub fn check(&self, rec: &Value, txs: &BTreeMap<PlayerId, Value>, r: &mut Report) {
-        for (what, want) in [("clock", &self.clock), ("max_days", &self.max_days), ("think_ms", &self.think_ms)] {
+        for (what, want) in [("clock", &self.clock), ("open_fuel", &self.open_fuel), ("max_days", &self.max_days), ("think_ms", &self.think_ms)] {
             r.check(rec[what] == *want, format!("the published rules: {what} {want}; the record has {}", rec[what]));
         }
         for (p, seat) in rec["seats"].as_object().into_iter().flatten() {
@@ -391,13 +394,32 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             }
         }
         for p in &open {
-            r.note(format!("seat {p} is open: its times are the referee's own measurement, which nobody signed, so a loss on time there is the referee's word"));
+            r.info(format!("seat {p} is open: its limit is fuel, not time"));
         }
         for p in seats.iter().filter(|(_, v)| v["kind"] != "verified" && v["kind"] != "open").map(|(k, _)| k) {
             r.note(format!("seat {p} is neither sealed nor open: nothing shows its time, so the time limit doesn't apply to it"));
         }
     } else {
         r.note("no time limit: the record names none".into());
+    }
+    // The open seats' limit for the whole game, and what each has used of it.
+    let open_fuel = match rec.get("open_fuel").filter(|f| !f.is_null()) {
+        None => None,
+        Some(f) => match f.as_u64().filter(|&n| n > 0) {
+            Some(n) => Some(n),
+            None => {
+                r.fail(format!("open_fuel {f}: needs a whole number over 0"));
+                return r;
+            }
+        },
+    };
+    let mut burnt: BTreeMap<PlayerId, u64> = BTreeMap::new();
+    if !open.is_empty() {
+        match open_fuel {
+            Some(n) if bots.is_empty() => r.note(format!("fuel limit {n} for an open bot's whole game; the fuel in the record is the referee's count, which --bots confirms")),
+            Some(n) => r.info(format!("fuel limit {n} for an open bot's whole game")),
+            None => r.note("no fuel limit for an open bot's whole game: the record names none".into()),
+        }
     }
     let mut bot_faults: BTreeMap<PlayerId, u64> = BTreeMap::new();
     let mut bot_fuel: BTreeMap<PlayerId, (u64, u64)> = BTreeMap::new();
@@ -498,13 +520,13 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             r.fail(format!("{at}: a decision index on a seat that isn't verified"));
             break;
         }
-        if clock.is_some() && !forced && open.contains(&me) {
-            let Some(ms) = m["ms"].as_u64() else {
-                r.fail(format!("{at}: the game had a time limit, but the record has no time for this open seat's move"));
+        if open_fuel.is_some() && !forced && open.contains(&me) {
+            let Some(used) = m["fuel"].as_u64() else {
+                r.fail(format!("{at}: the game had a fuel limit, but the record has no fuel for this open seat's move"));
                 break;
             };
-            let t = spent.entry(me).or_default();
-            t.0 = t.0.saturating_add(ms);
+            let f = burnt.entry(me).or_default();
+            *f = f.saturating_add(used);
         }
         if let Some(bot) = bots.get_mut(&me).filter(|_| !forced && open.contains(&me)) {
             // The referee asks an open seat on its own view, and plays a fault (out of fuel, a
@@ -512,6 +534,10 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             let reply = bot.act(view.clone());
             let f = bot_fuel.entry(me).or_default();
             *f = (f.0 + reply.fuel_used, f.1.max(reply.fuel_used));
+            if open_fuel.is_some() && m["fuel"] != reply.fuel_used {
+                r.fail(format!("{at}: the record says this decision took {} fuel, but the seat's module, re-executed, takes {}", m["fuel"], reply.fuel_used));
+                break;
+            }
             let picked = match reply.action {
                 Ok(Some(b)) => b,
                 Ok(None) | Err(_) => {
@@ -565,8 +591,10 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
         r.moves += 1;
         // A move that ends the game on the board counts, however long it took.
         over = outcome(&s, max_days).or_else(|| {
-            let c = clock?;
-            c.passed(*spent.get(&me)?).then(|| loss(&s, me, "time"))
+            if open_fuel.is_some_and(|n| burnt.get(&me).is_some_and(|&f| f > n)) {
+                return Some(loss(&s, me, "fuel"));
+            }
+            clock?.passed(*spent.get(&me)?).then(|| loss(&s, me, "time"))
         });
         if refused && a == Action::EndTurn {
             break;
@@ -607,9 +635,14 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             r.check(end == "bot" || end == "cap", format!("seat {}, the one to move, gave no answer: its transcript ends with {end:?}, and only \"bot\" (it stopped answering) or \"cap\" (too many decisions) shows that", s.current));
             over = Some(loss(&s, s.current, "no answer"));
         }
+        if let Some(n) = open_fuel {
+            for (p, f) in &burnt {
+                r.info(format!("seat {p}: fuel {f} of its {n} for the game ({:.1}%)", *f as f64 * 100.0 / n as f64));
+            }
+        }
         match &over {
-            None if rec["result"]["reason"] == "time" => {
-                r.fail(format!("the record says {}, but no seat had passed a time limit when its moves end", rec["result"]))
+            None if rec["result"]["reason"] == "time" || rec["result"]["reason"] == "fuel" => {
+                r.fail(format!("the record says {}, but no seat had passed a limit when its moves end", rec["result"]))
             }
             Some(o) => {
                 let same = o["winners"] == rec["result"]["winners"] && o["reason"] == rec["result"]["reason"] && o["day"] == rec["result"]["day"];

@@ -102,13 +102,20 @@ fn without_a_clock_times_are_checked_and_not_judged() {
     assert!(run(&rec, &renamed).first_divergence.is_some());
 }
 
-/// `rec` as the referee writes it with a time limit: the open seat's moves take `open_ms` each.
-fn clocked(rec: &Value, limit_ms: u64, open_ms: u64) -> Value {
+/// `rec` as the referee writes it with a time limit.
+fn clocked(rec: &Value, limit_ms: u64) -> Value {
     let mut rec = rec.clone();
     rec["clock"] = json!({"limit_ms": limit_ms, "api_free_ms": 1_000_000});
+    rec
+}
+
+/// The same with a fuel limit for the open seat, whose moves take `each`.
+fn fuelled(rec: &Value, limit: u64, each: u64) -> Value {
+    let mut rec = rec.clone();
+    rec["open_fuel"] = json!(limit);
     let open = open_seat(&rec);
     for m in rec["moves"].as_array_mut().unwrap().iter_mut().filter(|m| m["seat"] == open) {
-        m["ms"] = json!(open_ms);
+        m["fuel"] = json!(each);
     }
     rec
 }
@@ -144,7 +151,7 @@ fn a_sealed_bot_loses_on_its_signed_time() {
     let (rec, tx) = game(false, None);
     let seat: libaw::PlayerId = tx["seat"].as_str().unwrap().parse().unwrap();
     // 1 s a decision and a limit of 5 s: exactly 5 s isn't over it, so the sixth decision loses.
-    let (rec, tx) = (clocked(&rec, 5000, 1), timed(&tx, |_| 1000));
+    let (rec, tx) = (clocked(&rec, 5000), timed(&tx, |_| 1000));
     let k = sealed_move(&rec, 5);
     let (lost, cut) = lost_on_time(&rec, &tx, k, seat);
     let r = run(&lost, &cut);
@@ -181,7 +188,7 @@ fn a_sealed_bot_loses_on_its_signed_time() {
 fn the_apis_time_counts_only_over_its_free_part() {
     let (rec, tx) = game(false, None);
     let seat = tx["seat"].as_str().unwrap().parse().unwrap();
-    let mut rec = clocked(&rec, 20, 0);
+    let mut rec = clocked(&rec, 20);
     let tx = timed(&tx, |_| 0); // 7 ms of API work a decision
     assert!(run(&rec, &tx).ok());
     rec["clock"]["api_free_ms"] = json!(10); // 35 - 10 passes 20 at the fifth
@@ -191,21 +198,48 @@ fn the_apis_time_counts_only_over_its_free_part() {
 }
 
 #[test]
-fn an_open_bot_loses_on_the_referees_time_and_an_old_loader_never_does() {
+fn an_open_bot_loses_on_fuel_and_the_first_loader_never_on_time() {
     let (rec, old) = game(false, None);
     let open = open_seat(&rec);
-    let rec = clocked(&rec, 2500, 1000);
-    // The first loader signs no times: the sealed seat has no limit, the open one still has.
+    // A time limit of 1 ms: the first loader signs no times and an open seat has none, so nobody loses on it.
+    let r = run(&clocked(&rec, 1), &old);
+    assert!(r.ok() && r.lines.iter().any(|l| l.contains("signs no times")) && r.lines.iter().any(|l| l.contains("no fuel limit")), "{:#?}", r.lines);
+    let rec = fuelled(&rec, 2500, 1000);
     let k = rec["moves"].as_array().unwrap().iter().enumerate().filter(|(_, m)| m["seat"] == open).nth(2).unwrap().0;
-    let (lost, cut) = lost_on_time(&rec, &old, k, open);
+    let (mut lost, cut) = lost_on_time(&rec, &old, k, open);
+    lost["result"]["reason"] = json!("fuel");
     let r = run(&lost, &cut);
+    assert!(r.ok() && r.lines.iter().any(|l| l.contains("which --bots confirms")), "{:#?}", r.lines);
+    // The game went on, stopped too early, or hides a move's fuel.
+    assert!(run(&rec, &old).first_divergence.unwrap().contains("after the game ended (fuel)"));
+    let mut more = lost.clone();
+    more["open_fuel"] = json!(3000);
+    assert!(run(&more, &cut).first_divergence.unwrap().contains("no seat had passed"));
+    lost["moves"][k].as_object_mut().unwrap().remove("fuel");
+    assert!(run(&lost, &cut).first_divergence.unwrap().contains("no fuel"));
+}
+
+#[test]
+fn with_bots_the_fuel_itself_is_confirmed() {
+    let (rec, tx) = game_with(false, None, true);
+    let (seat, open): (libaw::PlayerId, _) = (tx["seat"].as_str().unwrap().parse().unwrap(), open_seat(&rec));
+    let go = |rec: &Value, tx: &Value| rerun_with_bots(rec, &BTreeMap::from([(seat, tx.clone())]), &mut BTreeMap::from([(open, module(PASS))]));
+    let s: libaw::State = serde_json::from_value(rec["start"].clone()).unwrap();
+    let each = module(PASS).act(s).fuel_used;
+    assert!(each > 0);
+    let good = fuelled(&rec, each * 1000, each);
+    let r = go(&good, &tx);
     assert!(r.ok(), "{:#?}", r.lines);
-    assert!(r.lines.iter().any(|l| l.contains("signs no times")) && r.lines.iter().any(|l| l.contains("nobody signed")), "{:#?}", r.lines);
-    let mut untimed = lost.clone();
-    untimed["moves"][k].as_object_mut().unwrap().remove("ms");
-    assert!(run(&untimed, &cut).first_divergence.unwrap().contains("no time"));
-    // Within the limit, a clocked game ends on the board as before.
-    assert!(run(&clocked(&rec, 3_600_000, 1000), &old).ok());
+    // A loss on fuel that really happened, and one made up by writing more fuel than the module takes.
+    let k = rec["moves"].as_array().unwrap().iter().enumerate().filter(|(_, m)| m["seat"] == open).nth(2).unwrap().0;
+    for (each_said, ok) in [(each, true), (each * 2, false)] {
+        let (mut lost, cut) = lost_on_time(&fuelled(&rec, each_said * 5 / 2, each_said), &tx, k, open);
+        lost["result"]["reason"] = json!("fuel");
+        assert!(run(&lost, &cut).ok(), "without the module both look right");
+        let r = go(&lost, &cut);
+        assert_eq!(r.ok(), ok, "{:#?}", r.lines);
+        assert!(ok || r.first_divergence.unwrap().contains("re-executed, takes"));
+    }
 }
 
 #[test]
@@ -213,10 +247,11 @@ fn a_move_that_ends_the_game_counts_however_long_it_took() {
     let (rec, tx) = game(false, None);
     let last = rec["moves"].as_array().unwrap().last().unwrap().clone();
     let n = tx["entries"].as_array().unwrap().len();
-    let mut rec = clocked(&rec, 5000, 0);
+    let mut rec = clocked(&rec, 5000);
     let tx = timed(&tx, |i| if last["decision"] == i && i + 1 == n { 9000 } else { 0 });
     if last.get("decision").is_none() {
-        *rec["moves"].as_array_mut().unwrap().last_mut().unwrap() = { let mut m = last.clone(); m["ms"] = json!(9000); m };
+        rec = fuelled(&rec, 5000, 0);
+        rec["moves"].as_array_mut().unwrap().last_mut().unwrap()["fuel"] = json!(9000);
     }
     let r = run(&rec, &tx);
     assert!(r.ok(), "{:#?}", r.lines);
@@ -225,7 +260,7 @@ fn a_move_that_ends_the_game_counts_however_long_it_took() {
 /// The league's published rules, with this game's day limit and a commitment that may go untimed.
 fn ruled(rec: &Value, tx: &Value) -> arena::rerun::Report {
     let seat = tx["seat"].as_str().unwrap().parse().unwrap();
-    let rules = r#"{"rules": [{"games": [70, 79], "max_days": 8, "think_ms": 1000, "clock": {"limit_ms": 3600000, "api_free_ms": 1000000}, "untimed": {"aa": "ours"}}]}"#;
+    let rules = r#"{"rules": [{"games": [70, 79], "max_days": 8, "think_ms": 1000, "clock": {"limit_ms": 3600000, "api_free_ms": 1000000}, "open_fuel": 5000000, "untimed": {"aa": "ours"}}]}"#;
     let rules = arena::rerun::Rules::read(rules).unwrap();
     let mut r = run(rec, tx);
     assert!(rules[0].cover(&json!({"game": "exhibit-70"})) && !rules[0].cover(&json!({"game": "exhibit-80"})) && !rules[0].cover(&json!({"game": "x"})));
@@ -237,13 +272,15 @@ fn ruled(rec: &Value, tx: &Value) -> arena::rerun::Report {
 fn a_league_game_is_held_to_the_published_rules() {
     let (rec, old) = game(false, None);
     let tx = timed(&old, |_| 10);
-    let good = clocked(&rec, 3_600_000, 10);
+    let good = fuelled(&clocked(&rec, 3_600_000), 5_000_000, 1);
     let r = ruled(&good, &tx);
     assert!(r.ok(), "{:#?}", r.lines);
     // The referee left the limit out, or chose another.
     assert!(run(&rec, &tx).ok() && run(&rec, &tx).lines.iter().any(|l| l.contains("no time limit")));
     assert!(ruled(&rec, &tx).first_divergence.unwrap().contains("clock"));
-    assert!(ruled(&clocked(&rec, 7_200_000, 10), &tx).first_divergence.unwrap().contains("clock"));
+    assert!(ruled(&clocked(&rec, 7_200_000), &tx).first_divergence.unwrap().contains("clock"));
+    assert!(ruled(&clocked(&rec, 3_600_000), &tx).first_divergence.unwrap().contains("open_fuel"));
+    assert!(ruled(&fuelled(&good, 9_000_000, 1), &tx).first_divergence.unwrap().contains("open_fuel"));
     // The first loader: only for a commitment that the rules name.
     assert!(ruled(&good, &old).first_divergence.unwrap().contains("no time limit"));
     let mut ours = old.clone();
@@ -276,7 +313,7 @@ fn no_answer(rec: &Value, tx: &Value, i: usize) -> (Value, Value) {
 #[test]
 fn a_bot_that_gives_no_answer_loses_if_its_loader_signed_that() {
     let (rec, tx) = game(false, None);
-    let (rec, tx) = (clocked(&rec, 3_600_000, 1), timed(&tx, |_| 10));
+    let (rec, tx) = (clocked(&rec, 3_600_000), timed(&tx, |_| 10));
     let (lost, cut) = no_answer(&rec, &tx, 5);
     let r = run(&lost, &cut);
     assert!(r.ok(), "{:#?}", r.lines);
@@ -311,7 +348,7 @@ fn a_late_strike_is_held_against_the_signed_time() {
         assert!(r.first_divergence.unwrap().contains("no seat had passed"), "nothing but the made-up result is wrong with it");
     }
     // With a time limit there are no late strikes: a bot has its whole time, or loses.
-    assert!(run(&clocked(&struck, 3_600_000, 1), &timed(&cut, |_| 2000)).first_divergence.unwrap().contains("has no such strikes"));
+    assert!(run(&clocked(&struck, 3_600_000), &timed(&cut, |_| 2000)).first_divergence.unwrap().contains("has no such strikes"));
 }
 
 fn run(rec: &Value, tx: &Value) -> arena::rerun::Report {

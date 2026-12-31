@@ -71,10 +71,11 @@ part against the engine, the dice and the transcripts.
 | `seed`, `luck` | the game's seed (a season's comes from its drand draw) and the dice: `"xorshift64*"` |
 | `max_days`, `day_limit` | the day limit and its rule: `"most-properties"` (after the last day, the team holding the most properties wins; a tie is a draw) |
 | `clock` | only for a game with a time limit: `limit_ms` and `api_free_ms` (below) |
+| `open_fuel` | only for a game with one: the fuel an open seat has for the whole game (below) |
 | `seats` | by player id: `kind` (`verified`, `open` or `other`), the public `name`, the registry name |
 | `start` | the start position as a libaw `State` (JSON), with the game's COs and rules applied |
 | `moves` | every action applied, in order (below) |
-| `result` | `winners` and `losers` (player ids), `reason` (`rout or HQ`, `day limit`, `time` or `no answer`), `day` |
+| `result` | `winners` and `losers` (player ids), `reason` (`rout or HQ`, `day limit`, `time`, `fuel` or `no answer`), `day` |
 | `final_state` | libaw's `view::state_hash` of the final state |
 
 Each move:
@@ -87,12 +88,11 @@ Each move:
 | `strike` | present when the seat's answer was replaced by the end of its turn: why (an illegal reply, a reply the referee never got, a late one) |
 | `forced` | present when the referee ended a turn that reached 400 actions |
 | `refused` | present when the engine refused an action the seat's view allowed; the referee then ended the turn |
-| `ms` | for an open seat in a game with a `clock`: how long its bot took, in whole milliseconds, as the referee measured it |
+| `fuel` | for an open seat in a game with `open_fuel`: what the decision took |
 | `state` | `view::state_hash` of the state after the move |
 
-**The time limit.** With a `clock`, a seat's time is the sum of its own thinking (`ms`) plus its bot
-API's work (the sum of `api_ms`) over `api_free_ms`. A verified seat's numbers are in its signed
-transcript. After each move, if the game isn't over on the board and the seat that moved is past
+**The time limit.** With a `clock`, a verified seat's time is the sum of its own thinking (`ms`) plus its bot
+API's work (the sum of `api_ms`) over `api_free_ms`. Both numbers are in its signed transcript. After each move, if the game isn't over on the board and the seat that moved is past
 `limit_ms`, that seat's team loses: `reason` is `time`, and the record stops there. A move that ends
 the game counts however long it took. `arena rerun` does the same sum, so it fails a game that went
 on past the limit and a loss on time that the times don't show. Bots aren't told their time left.
@@ -100,7 +100,7 @@ on past the limit and a loss on time that the times don't show. Bots aren't told
 **The limit is published, not the referee's choice.** The league's rules are in
 [`seasons/league.json`](../seasons/league.json), committed before the games they apply to are drawn.
 `arena rerun` knows a league game by its number, which a verified seat signs, and fails it if its
-`clock`, `max_days` or `think_ms` is missing or different. `--rules FILE` holds any other game to the
+`clock`, `open_fuel`, `max_days` or `think_ms` is missing or different. `--rules FILE` holds any other game to the
 rules in FILE. For a game with no `clock`, the rerun says that it had no time limit.
 
 **Seats without a limit.** A transcript of the first loader (`awbw-cs-transcript-v1`) signs no times, so
@@ -108,10 +108,13 @@ that seat can't lose on time. The rerun names each such seat, and fails a league
 the published rules name its commitment. A league game with a seat that is neither verified nor open
 fails too.
 
-**Open bots: our clock decides.** Nobody signs an open seat's `ms`: the referee measured it on its own
-machine. So when an open bot loses on time, or its opponent wins that way, you have only the operator's
-word for it. A rerun checks the sum, not the times. A busy referee machine also makes an open bot
-slower. Its moves don't depend on that: they can be run again (`--bots`).
+**Open bots: a limit on fuel.** An open seat has no clock. Its limit for the whole game is `open_fuel`, the
+WebAssembly work of all its decisions together, also from `seasons/league.json`. After each move, if the
+game isn't over on the board and the seat that moved has used more, its team loses: `reason` is `fuel`.
+Fuel doesn't depend on the machine or how busy it is, so `arena rerun --bots` runs the module again,
+fails the record if any decision took other fuel than it says, and confirms the loss. Without `--bots` it
+only adds up the record's numbers. The operator has a time limit on a whole game, for its own failures: a
+game that reaches it is void and never a loss.
 
 **No answer.** In a game with a `clock`, a verified seat whose bot stops answering loses at once:
 `reason` is `no answer`, and the record stops before the move it owed. Its transcript shows that, signed:
