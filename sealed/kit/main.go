@@ -41,6 +41,7 @@ language, and finds Battle Lab's bot API at the address in BATTLE_LAB_BOT_URL.
   --project ID     your Google Cloud project (the current one)
   --backup yes|no  keep the salt in your project's Secret Manager too (asks)
   --yes            don't ask to go on
+  --arena-own-bot  only for a bot the arena itself wrote: seal or move it in the arena's own project
 `
 
 // Files that hold the bot or its environment as they are. They go however this ends: see tidy.
@@ -104,7 +105,7 @@ func step(f string, a ...any) {
 
 type options struct {
 	env, start, project, backup, operator string
-	api, yes, done                        bool
+	api, yes, done, own                   bool
 }
 
 func main() {
@@ -120,6 +121,7 @@ func main() {
 	f.StringVar(&o.backup, "backup", "", "")
 	f.BoolVar(&o.yes, "yes", false, "")
 	f.BoolVar(&o.done, "done", false, "")
+	f.BoolVar(&o.own, "arena-own-bot", false, "")
 	// Options may come before or after the names.
 	var words []string
 	for rest := os.Args[1:]; ; {

@@ -39,6 +39,13 @@ func operator(account string) (project, sa string) {
 	return m[1], account
 }
 
+// checkOwn keeps --arena-own-bot to the one place it is for: a bot of the arena's, in the arena's project.
+func checkOwn(o options, project, opProject string) {
+	if o.own && project != opProject {
+		stop("--arena-own-bot is only for a bot the arena itself wrote, in the arena's own project, and %s isn't that. Leave it out.", project)
+	}
+}
+
 // preflight finds the author's project and checks that they can use it, before anything slow.
 func preflight(o options, opProject string) (project, who string) {
 	if _, err := exec.LookPath("gcloud"); err != nil {
@@ -59,7 +66,10 @@ func preflight(o options, opProject string) (project, who string) {
 		list, _ := gcloud("", "projects", "list", "--format=value(projectId)")
 		stop("which Google Cloud project? Add --project ID. It's best to use one that holds nothing else.\nYours: %s\nA new one: https://console.cloud.google.com/projectcreate", strings.Join(strings.Fields(list), ", "))
 	}
-	if project == opProject {
+	if opProject != "" {
+		checkOwn(o, project, opProject)
+	}
+	if project == opProject && !o.own {
 		stop("%s is the arena's own project. Use yours: the point is that we can't reach your key.", project)
 	}
 	if _, err := gcloud(project, "projects", "describe", project, "--format=value(projectNumber)"); err != nil {
@@ -176,6 +186,9 @@ func seal(name, path string, o options) {
 	allowed := others(project, who)
 	if len(allowed) > 0 {
 		list := "Besides you, these can use the project's keys or change their rules, so they could read your bot:\n  " + strings.Join(allowed, "\n  ")
+		if o.own {
+			stop("%s\nWith --arena-own-bot nobody else may, so nothing was sealed.", list)
+		}
 		if o.yes {
 			stop("%s\nTake those roles away, use a project that holds nothing else, or run this without --yes to accept them.", list)
 		}
@@ -234,7 +247,7 @@ func seal(name, path string, o options) {
 			v.WIP = x
 		}
 	}
-	if why := audit(project, name, n, v, []string{digest}, opProject, opAccount); why != "" {
+	if why := audit(project, name, n, v, []string{digest}, opProject, opAccount, o.own); why != "" {
 		stop("the setup isn't right, so nothing was sealed: %s", why)
 	}
 	if now := others(project, who); !slices.Equal(now, allowed) {
@@ -410,10 +423,17 @@ var powers = []string{"cloudkms.cryptoKeyVersions.useToDecrypt", "cloudkms.crypt
 	"iam.googleapis.com/workloadIdentityPools.setIamPolicy", "iam.roles.update", "resourcemanager.projects.setIamPolicy", "resourcemanager.projects.move",
 	"resourcemanager.folders.setIamPolicy", "resourcemanager.organizations.setIamPolicy"}
 
-var roles = map[string]bool{}
+var roles = map[string][]string{}
 
 // reaches says whether a role holds one of the powers.
-func reaches(role string) bool {
+func reaches(role string) bool { return holds(role, powers) }
+
+// holds says whether a role has any of these permissions.
+func holds(role string, any []string) bool {
+	return slices.ContainsFunc(permissions(role), func(p string) bool { return slices.Contains(any, p) })
+}
+
+func permissions(role string) []string {
 	if got, ok := roles[role]; ok {
 		return got
 	}
@@ -427,7 +447,7 @@ func reaches(role string) bool {
 	if err := fetch("", &r, args...); err != nil {
 		stop("couldn't see what the role %s allows, so nothing was sealed: %v", role, err)
 	}
-	roles[role] = slices.ContainsFunc(r.IncludedPermissions, func(p string) bool { return slices.Contains(powers, p) })
+	roles[role] = r.IncludedPermissions
 	return roles[role]
 }
 
@@ -509,8 +529,10 @@ func condition(digests []string, v version, opProject, opAccount string) string 
 		" && '" + opAccount + "' in assertion.google_service_accounts"
 }
 
-// audit looks at one version's key, bucket and policy as they are now: "" or what is wrong.
-func audit(project, name string, n int, v version, digests []string, opProject, opAccount string) string {
+// audit looks at one version's key, bucket and policy as they are now: "" or what is wrong. With own, the project
+// is the arena's, so the arena's accounts have roles there: only ones that open neither the key, the bundle nor
+// the salt's second copy.
+func audit(project, name string, n int, v version, digests []string, opProject, opAccount string, own bool) string {
 	key, pool, bucket := id(name, n), id(name, n), bucketOf(project, name, n)
 	projectNumber, err := gcloud(project, "projects", "describe", project, "--format=value(projectNumber)")
 	if err != nil {
@@ -569,7 +591,14 @@ func audit(project, name string, n int, v version, digests []string, opProject, 
 	}
 	for _, b := range p.Bindings {
 		for _, m := range b.Members {
-			if strings.HasSuffix(m, "@"+opProject+".iam.gserviceaccount.com") || m == "allUsers" || m == "allAuthenticatedUsers" {
+			arena := strings.HasSuffix(m, "@"+opProject+".iam.gserviceaccount.com")
+			if arena && own {
+				if holds(b.Role, append([]string{"storage.objects.get", "storage.buckets.setIamPolicy", "secretmanager.versions.access", "secretmanager.secrets.setIamPolicy"}, powers...)) {
+					return fmt.Sprintf("%s has %s on the whole project, which reaches the key, the bundle or the salt. Not even the arena's accounts may.", m, b.Role)
+				}
+				continue
+			}
+			if arena || m == "allUsers" || m == "allAuthenticatedUsers" {
 				return fmt.Sprintf("%s has %s on your whole project. Remove it: nothing of the arena's, and not everyone, should have any.", m, b.Role)
 			}
 		}
@@ -638,8 +667,9 @@ func move(name, which string, o options) {
 	}
 	now := regexp.MustCompile(`sha256:[0-9a-f]{64}`).FindAllString(find(`image_digest in \[([^\]]*)\]`), -1)
 	opProject, opAccount := find(`project_id == '([^']*)'`), find(`'([^']*)' in assertion.google_service_accounts`)
+	checkOwn(o, project, opProject)
 	v := version{Bundle: "gs://" + bucket + "/bundle", KMSKey: "projects/" + project + "/locations/" + region + "/keyRings/" + ring + "/cryptoKeys/" + id(name, n), WIP: find(`env.WIP == '([^']*)'`)}
-	if why := audit(project, name, n, v, now, opProject, opAccount); why != "" {
+	if why := audit(project, name, n, v, now, opProject, opAccount, o.own); why != "" {
 		stop("version %d isn't as it was made, so nothing was changed: %s", n, why)
 	}
 	digest, _ := theLoader()
@@ -667,7 +697,7 @@ func move(name, which string, o options) {
 		"--attribute-condition", condition(next, v, opProject, opAccount)); err != nil {
 		stop("%v", err)
 	}
-	if why := audit(project, name, n, v, next, opProject, opAccount); why != "" {
+	if why := audit(project, name, n, v, next, opProject, opAccount, o.own); why != "" {
 		stop("the policy isn't right after the change: %s", why)
 	}
 	step("done, and checked: version %d can run in %s, and nothing else in its policy changed", n, strings.Join(next, " and "))

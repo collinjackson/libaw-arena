@@ -62,6 +62,7 @@ own project's Secret Manager. Copy the folder off Cloud Shell, which deletes the
 **Who could reach the key.** `seal` names everyone else whose role in the project, or above it, reaches the key, and
 asks. It can't see who is in a group it names, or who may take a role for a while through Privileged Access Manager.
 A project that holds nothing else and belongs to you alone avoids the question.
+`--arena-own-bot` is only for bots the arena itself wrote, which it seals in its own project; outside authors keep the key in their own project.
 
 ### Which bots
 

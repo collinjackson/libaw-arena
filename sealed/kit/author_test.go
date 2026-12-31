@@ -138,6 +138,9 @@ func fakeGcloud(args []string) {
 			"roles/cloudkms.cryptoKeyDecrypter":   {"cloudkms.cryptoKeyVersions.useToDecrypt"},
 			"roles/editor":                        {"resourcemanager.projects.move"},
 			"roles/cloudkms.admin":                {"cloudkms.cryptoKeys.setIamPolicy"},
+			"roles/logging.logWriter":             {"logging.logEntries.create"},
+			"roles/storage.objectViewer":          {"storage.objects.get"},
+			"roles/secretmanager.secretAccessor":  {"secretmanager.versions.access"},
 			"roles/iam.workloadIdentityPoolAdmin": {"iam.googleapis.com/workloadIdentityPoolProviders.update"},
 		}[last]})
 	case is("kms keyrings list"):
@@ -643,4 +646,74 @@ func TestTheHintKeepsTheOptions(t *testing.T) {
 	r := start(t, cloud{})
 	has(t, r.author(true, "check", "bot", "--env", "bot.env"), "seal NAME bot --env bot.env")
 	has(t, r.seal(true), "no second copy", "Public.", "Not public.")
+}
+
+// The arena may seal a bot it wrote in its own project, only when it says so, and with nobody else near the key.
+func TestTheArenasOwnBot(t *testing.T) {
+	const bots, runner = "serviceAccount:bots@author-proj.iam.gserviceaccount.com", "serviceAccount:runner@author-proj.iam.gserviceaccount.com"
+	here := func(r *run, ok bool, more ...string) string {
+		t.Helper()
+		return r.seal(ok, append([]string{"--operator", strings.TrimPrefix(bots, "serviceAccount:")}, more...)...)
+	}
+	usual := func(more ...binding) cloud {
+		return cloud{KMS: true, Policy: iam{Bindings: append([]binding{{"roles/logging.logWriter", []string{bots, runner}}}, more...)}}
+	}
+	none := func(r *run) {
+		t.Helper()
+		if c := r.cloud(); len(c.Objects) != 0 {
+			t.Error("sealed anyway:", c.Objects)
+		}
+	}
+	r := start(t, usual())
+	has(t, here(r, false), "is the arena's own project")
+	if c := r.cloud(); len(c.Keys)+len(c.Pools)+len(c.Buckets) != 0 {
+		t.Error("it made something", c)
+	}
+	// Nowhere else does it do anything.
+	r = start(t, cloud{})
+	has(t, r.seal(false, "--arena-own-bot"), "isn't that. Leave it out")
+
+	r = start(t, usual())
+	r.set(func(c *cloud) { c.Keys["other-kek"] = iam{Bindings: []binding{{"roles/owner", []string{"x"}}}} })
+	here(r, true, "--arena-own-bot")
+	c := r.cloud()
+	if len(c.Objects) != 2 || fmt.Sprint(c.Keys["other-kek"]) != "{[{roles/owner [x]}] []}" {
+		t.Error(c)
+	}
+	if k := c.Keys["my-bot-v1"].Bindings; len(k) != 1 || len(k[0].Members) != 1 || !strings.HasPrefix(k[0].Members[0], "principalSet:") {
+		t.Error("more than the pool has the key:", k)
+	}
+	has(t, c.Pools["my-bot-v1"][0].Condition, "project_id == 'author-proj'", "env.BUNDLE == 'gs://author-proj-my-bot-v1/bundle'")
+	move := []string{"move", "my-bot", "1", "--project", project, "--yes"}
+	has(t, r.author(false, move...), "on your whole project")
+	has(t, r.author(true, append(move, "--arena-own-bot")...), "nothing to change")
+
+	// Whoever reaches the key is named, and it stops, without --yes too: there is no question to say yes to.
+	for _, who := range []string{bots, runner, "user:someone-else@example.com"} {
+		for _, role := range []string{"roles/cloudkms.cryptoKeyDecrypter", "roles/cloudkms.admin", "roles/iam.workloadIdentityPoolAdmin", "roles/editor", "roles/owner"} {
+			r = start(t, usual(binding{role, []string{who}}))
+			has(t, here(r, false, "--arena-own-bot"), who+": "+role+" on the project", "nobody else may")
+			none(r)
+		}
+		r = start(t, usual())
+		r.set(func(c *cloud) {
+			c.Rings["sealed"] = iam{Bindings: []binding{{"roles/cloudkms.cryptoKeyDecrypter", []string{who}}}}
+		})
+		has(t, here(r, false, "--arena-own-bot"), who+": roles/cloudkms.cryptoKeyDecrypter on the key ring")
+		none(r)
+	}
+	for _, role := range []string{"roles/storage.objectViewer", "roles/secretmanager.secretAccessor"} {
+		r = start(t, usual(binding{role, []string{runner}}))
+		has(t, here(r, false, "--arena-own-bot"), runner+" has "+role)
+		none(r)
+	}
+	r = start(t, usual(binding{"roles/logging.logWriter", []string{"allUsers"}}))
+	has(t, here(r, false, "--arena-own-bot"), "allUsers has")
+	none(r)
+	// The published policy is still compared word for word.
+	x := usual()
+	x.Condition = " || true"
+	r = start(t, x)
+	has(t, here(r, false, "--arena-own-bot"), "the policy isn't the published one")
+	none(r)
 }
