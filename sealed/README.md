@@ -35,7 +35,8 @@ Ubuntu 23.10 and later block the sandbox of a container image by default: use Cl
   its sandbox: moving first, moving second and in fog. It says what is wrong if the bot prints extra lines,
   is too slow, makes no move or makes one that isn't legal. Its games are easier than a season's: 12 days on a small map,
   where a season's last up to 30 on bigger ones, so a slow bot can pass here and be too slow there. It needs
-  no Google account.
+  no Google account. The season has no fog, so failing that game is only a warning. The arena's machines have two
+  threads of one core, so a bot that uses two CPUs can be slower there than on your computer.
 - **`seal`** turns on five Google APIs in your project (Cloud KMS, IAM, IAM Credentials, STS and Storage; Secret
   Manager too if you keep the second copy below) and the whole project's audit log of key use; nothing else in
   the project's own policy changes. It does the check again, makes a key, a bucket and an identity pool for

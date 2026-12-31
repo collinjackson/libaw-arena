@@ -440,11 +440,15 @@ func check(bot []byte, o options) (digest string) {
 		if err := json.Unmarshal([]byte(l), &r); err != nil {
 			stop("%v", err)
 		}
-		if !r.OK {
+		if !r.OK && r.Game != "in fog" {
 			cmd.Wait()
 			stop("%s", explain(r))
 		}
 		games++
+		if !r.OK {
+			say("       warning: %s\n       The season has no fog, so your bot can be sealed as it is.", explain(r))
+			continue
+		}
 		slowest, perDay = max(slowest, r.Slowest), max(perDay, r.Bot/int64(max(r.Day, 1)))
 		result := "lost or undecided"
 		if r.Won {
@@ -491,7 +495,7 @@ func explain(r report) string {
 	case "strikes":
 		s = "it gives answers a referee would refuse, and each ends its turn:\n  " + strings.Join(r.Strikes, "\n  ")
 	case "idle":
-		s = "it made no move. A bot that never asked the bot API anything may have the address written in its code: it must read BATTLE_LAB_BOT_URL."
+		s = "it made no move: it only ended its turns, or they ended without an answer. What it printed may say why. If it never reached the bot API, see that it reads the address from BATTLE_LAB_BOT_URL."
 	default:
 		s = r.Problem
 	}

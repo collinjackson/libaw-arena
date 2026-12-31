@@ -272,6 +272,13 @@ func fakeDocker(args []string) {
 			fmt.Println(`CHECK {"game":"moving first","ok":false,"problem":"idle: x"}`)
 			os.Exit(1)
 		}
+		if os.Getenv("FOG_FAILS") != "" {
+			for range 2 {
+				fmt.Println(`CHECK {"game":"moving first","ok":true,"sandbox":"image","decisions":5}`)
+			}
+			fmt.Println(`CHECK {"game":"in fog","ok":false,"problem":"idle: x"}`)
+			return
+		}
 		for range 3 {
 			fmt.Println(`CHECK {"game":"a game","ok":true,"sandbox":"namespaces+seccomp","decisions":5}`)
 		}
@@ -731,4 +738,11 @@ func TestASystemThatBlocksTheSandbox(t *testing.T) {
 	if out := r.author(false, "check", "."); strings.Contains(out, "blocks the sandbox") {
 		t.Error(out)
 	}
+}
+
+// The season has no fog, so a bot that can't play in it is told so and can still be sealed.
+func TestFogIsOnlyAWarning(t *testing.T) {
+	r := start(t, cloud{})
+	r.env = append(r.env, "FOG_FAILS=1")
+	has(t, r.author(true, "check", "bot"), "warning: the bot failed the check, in fog", "The season has no fog", "Ready to seal")
 }

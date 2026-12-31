@@ -27,9 +27,9 @@ type begin struct {
 // bases are the images a folder gets when it has no Dockerfile, by the first word of its start command.
 var bases = map[string]string{"python": "python:3.13-slim", "python3": "python:3.13-slim", "node": "node:26-slim", "npm": "node:26-slim", "npx": "node:26-slim", "java": "eclipse-temurin:25-jre"}
 
-// imageOf finds or builds the author's image, and gives its name. PATH is a folder with a Dockerfile, a folder and a
+// imageOf finds or builds the author's image, and gives its name and whether it built it. PATH is a folder with a Dockerfile, a folder and a
 // start command, a .py file, or else the name of an image in this computer's Docker.
-func imageOf(name string, o options) string {
+func imageOf(name string, o options) (image string, built bool) {
 	path := name
 	if !filepath.IsAbs(path) {
 		path = filepath.Join(os.Getenv("AUTHOR_WD"), path)
@@ -42,7 +42,7 @@ func imageOf(name string, o options) string {
 				stop("there is no file, folder or image called %s here.\n%s", name, out)
 			}
 		}
-		return name
+		return name, false
 	}
 	dir, start := path, o.start
 	if !st.IsDir() {
@@ -82,7 +82,7 @@ func imageOf(name string, o options) string {
 		}
 		stop("the image didn't build:\n%s", out)
 	}
-	return strings.TrimSpace(string(out))
+	return strings.TrimSpace(string(out)), true
 }
 
 // leftOut never goes into an image made from a folder: secrets, history, and what the build makes again.
@@ -108,7 +108,7 @@ func dockerfile(dir, start string) string {
 }
 
 // imageTar is the image as the loader wants it.
-func imageTar(image string) []byte {
+func imageTar(image string, built bool) []byte {
 	out, err := exec.Command("docker", "image", "inspect", image).Output()
 	if err != nil {
 		stop("Docker can't read the image %s: %v", image, err)
@@ -116,6 +116,7 @@ func imageTar(image string) []byte {
 	var info []struct {
 		Architecture, Os string
 		Size             int64
+		RepoTags         []string
 		Config           struct {
 			Entrypoint, Cmd, Env []string
 			WorkingDir           string
@@ -125,6 +126,9 @@ func imageTar(image string) []byte {
 		stop("Docker says something else than expected about %s: %v", image, err)
 	}
 	c := info[0]
+	if built && len(c.RepoTags) == 0 { // ours, not one the author named: as large as the bot, and no use once packed
+		defer quiet("docker", "image", "rm", image)
+	}
 	if c.Os != "linux" || c.Architecture != "amd64" {
 		stop("the image is for %s on %s, and the arena's machines run Linux on amd64. Build it with: docker build --platform linux/amd64", c.Os, c.Architecture)
 	}
