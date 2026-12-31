@@ -1,0 +1,549 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// These tests run the whole program, with stand-ins on PATH for gcloud (a small Google Cloud that remembers what
+// was made), docker and go. Nothing reaches Google. AUTHOR_BINARY runs another build of the program.
+
+var src, _ = filepath.Abs("..") // before any test moves
+
+func TestMain(m *testing.M) {
+	switch os.Getenv("STAND_IN") {
+	case "":
+		os.Exit(m.Run())
+	case "author":
+		main()
+	case "gcloud":
+		fakeGcloud(os.Args[1:])
+	case "docker":
+		fakeDocker(os.Args[1:])
+	case "go":
+		fakeGo(os.Args[1:])
+	}
+}
+
+type binding struct {
+	Role    string   `json:"role"`
+	Members []string `json:"members"`
+}
+type iam struct {
+	Bindings     []binding        `json:"bindings,omitempty"`
+	AuditConfigs []map[string]any `json:"auditConfigs,omitempty"`
+}
+type provider struct {
+	Name      string         `json:"name"`
+	Condition string         `json:"attributeCondition"`
+	Oidc      map[string]any `json:"oidc"`
+}
+type cloud struct {
+	KMS       bool // the API is on
+	Policy    iam
+	Rings     map[string]iam
+	Keys      map[string]iam
+	Buckets   map[string]iam
+	Objects   map[string]string
+	Pools     map[string][]provider
+	Fail      map[string]string // part of a command: its error
+	Condition string            // added to every policy
+	Lax       bool              // every new pool gets a second provider
+	Log       []string
+}
+
+const project, me = "author-proj", "me@example.com"
+
+func (c *cloud) save() {
+	b, _ := json.Marshal(c)
+	os.WriteFile(os.Getenv("CLOUD"), b, 0o600)
+}
+
+func fakeGcloud(args []string) {
+	var c cloud
+	json.Unmarshal(read(os.Getenv("CLOUD")), &c)
+	line := strings.Join(args, " ")
+	c.Log = append(c.Log, line)
+	c.save()
+	for part, why := range c.Fail {
+		if strings.Contains(line, part) {
+			fmt.Fprintln(os.Stderr, "ERROR: "+why)
+			os.Exit(1)
+		}
+	}
+	var words []string
+	opt := map[string]string{}
+	for i := 0; i < len(args); i++ {
+		if k, v, ok := strings.Cut(args[i], "="); ok && strings.HasPrefix(k, "--") {
+			opt[k] = v
+		} else if slices.Contains([]string{"--quiet", "-q", "--enabled", "--recursive", "--uniform-bucket-level-access", "--public-access-prevention", "--show-deleted"}, args[i]) {
+			opt[args[i]] = "yes"
+		} else if strings.HasPrefix(args[i], "--") {
+			opt[args[i]] = args[i+1]
+			i++
+		} else {
+			words = append(words, args[i])
+		}
+	}
+	show := func(v any) { b, _ := json.Marshal(v); fmt.Println(string(b)) }
+	last := words[len(words)-1]
+	is := func(s string) bool { return strings.HasPrefix(strings.Join(words, " ")+" ", s+" ") }
+	add := func(p iam) iam {
+		p.Bindings = append(p.Bindings, binding{opt["--role"], []string{opt["--member"]}})
+		return p
+	}
+	pool := opt["--workload-identity-pool"]
+	path := "projects/123/locations/global/workloadIdentityPools/" + pool + "/providers/"
+	switch {
+	case is("auth list"):
+		fmt.Println(me)
+	case is("auth print-access-token"):
+		fmt.Println("token")
+	case is("billing projects describe"):
+		fmt.Println("True")
+	case is("projects describe"):
+		fmt.Println("123")
+	case is("projects get-iam-policy"):
+		show(c.Policy)
+	case is("projects set-iam-policy"):
+		c.Policy = iam{}
+		json.Unmarshal(read(last), &c.Policy)
+	case is("projects get-ancestors-iam-policy"):
+		show([]any{map[string]any{"id": project, "type": "project", "policy": c.Policy}})
+	case is("services list"):
+		if c.KMS {
+			fmt.Println("cloudkms.googleapis.com")
+		}
+	case is("services enable"):
+		c.KMS = true
+	case is("iam roles describe"):
+		show(map[string]any{"includedPermissions": map[string][]string{
+			"roles/owner":                         {"resourcemanager.projects.setIamPolicy", "storage.buckets.get"},
+			"roles/cloudkms.cryptoKeyDecrypter":   {"cloudkms.cryptoKeyVersions.useToDecrypt"},
+			"roles/cloudkms.admin":                {"cloudkms.cryptoKeys.setIamPolicy"},
+			"roles/iam.workloadIdentityPoolAdmin": {"iam.googleapis.com/workloadIdentityPoolProviders.update"},
+		}[last]})
+	case is("kms keyrings list"):
+		list := []map[string]string{}
+		for n := range c.Rings {
+			list = append(list, map[string]string{"name": "projects/p/locations/us-central1/keyRings/" + n})
+			if opt["--format"] != "json" {
+				fmt.Println(list[len(list)-1]["name"])
+			}
+		}
+		if opt["--format"] == "json" {
+			show(list)
+		}
+	case is("kms keyrings create"):
+		if _, ok := c.Rings[last]; !ok {
+			c.Rings[last] = iam{}
+		}
+	case is("kms keyrings get-iam-policy"):
+		show(c.Rings[last])
+	case is("kms keys list"):
+		for n := range c.Keys {
+			fmt.Println("projects/p/locations/us-central1/keyRings/sealed/cryptoKeys/" + n)
+		}
+	case is("kms keys create"):
+		if _, ok := c.Keys[last]; !ok {
+			c.Keys[last] = iam{}
+		}
+	case is("kms keys get-iam-policy"):
+		show(c.Keys[last])
+	case is("kms keys add-iam-policy-binding"):
+		c.Keys[last] = add(c.Keys[last])
+	case is("kms keys versions destroy"):
+		delete(c.Keys, opt["--key"])
+	case is("storage buckets create"):
+		n := strings.TrimPrefix(last, "gs://")
+		if _, ok := c.Buckets[n]; !ok {
+			c.Buckets[n] = iam{}
+		}
+	case is("storage buckets list"):
+		if n := strings.TrimPrefix(opt["--filter"], "name="); c.Buckets[n].Bindings != nil {
+			fmt.Println(n)
+		}
+	case is("storage buckets get-iam-policy"):
+		show(c.Buckets[strings.TrimPrefix(last, "gs://")])
+	case is("storage buckets add-iam-policy-binding"):
+		c.Buckets[strings.TrimPrefix(last, "gs://")] = add(c.Buckets[strings.TrimPrefix(last, "gs://")])
+	case is("storage cp"):
+		if c.Objects[last] != "" && opt["--if-generation-match"] == "0" {
+			fmt.Fprintln(os.Stderr, "ERROR: HTTP 412: precondition failed")
+			os.Exit(1)
+		}
+		c.Objects[last] = string(read(words[2]))
+	case is("storage rm"):
+		for o := range c.Objects {
+			if strings.HasPrefix(o, last) {
+				delete(c.Objects, o)
+			}
+		}
+		delete(c.Buckets, strings.TrimPrefix(last, "gs://"))
+	case is("iam workload-identity-pools create"):
+		if _, ok := c.Pools[last]; !ok {
+			c.Pools[last] = []provider{}
+			if c.Lax {
+				c.Pools[last] = append(c.Pools[last], provider{"projects/123/locations/global/workloadIdentityPools/" + last + "/providers/old", "true", nil})
+			}
+		}
+	case is("iam workload-identity-pools delete"):
+		delete(c.Pools, last)
+	case is("iam workload-identity-pools providers list"):
+		if opt["--format"] == "json" {
+			show(c.Pools[pool])
+			return
+		}
+		for _, p := range c.Pools[pool] {
+			fmt.Println(filepath.Base(p.Name))
+		}
+	case is("iam workload-identity-pools providers describe"):
+		for _, p := range c.Pools[pool] {
+			if p.Name == path+last {
+				fmt.Println(p.Condition)
+				return
+			}
+		}
+		fmt.Fprintln(os.Stderr, "ERROR: NOT_FOUND")
+		os.Exit(1)
+	case is("iam workload-identity-pools providers create-oidc"), is("iam workload-identity-pools providers update-oidc"):
+		c.Pools[pool] = slices.DeleteFunc(c.Pools[pool], func(p provider) bool { return p.Name == path+last })
+		c.Pools[pool] = append(c.Pools[pool], provider{path + last, opt["--attribute-condition"] + c.Condition,
+			map[string]any{"issuerUri": "https://confidentialcomputing.googleapis.com/", "allowedAudiences": []string{"https://sts.googleapis.com"}}})
+	case is("secrets create"):
+	default:
+		fmt.Fprintln(os.Stderr, "ERROR: the stand-in doesn't know: "+line)
+		os.Exit(1)
+	}
+	c.save()
+}
+
+func fakeDocker(args []string) {
+	switch args[0] {
+	case "version":
+		fmt.Println("29.0 amd64")
+	case "run":
+		if slot := os.Getenv("CHECK_WAITS"); slot != "" {
+			os.WriteFile(slot, nil, 0o600)
+			time.Sleep(time.Minute)
+		}
+		if os.Getenv("CHECK_FAILS") != "" {
+			fmt.Println(`CHECK {"game":"moving first","ok":false,"problem":"idle: x"}`)
+			os.Exit(1)
+		}
+		for range 3 {
+			fmt.Println(`CHECK {"game":"a game","ok":true,"sandbox":"namespaces+seccomp","decisions":5}`)
+		}
+	}
+}
+
+func fakeGo(args []string) {
+	for i, a := range args {
+		if a == "-out" {
+			for _, x := range []string{"enc", "dek", "salt"} {
+				os.WriteFile(args[i+1]+"."+x, []byte("new "+x), 0o600)
+			}
+			fmt.Println("commitment abc\nciphertext_sha256 def")
+		}
+	}
+}
+
+type run struct {
+	t   *testing.T
+	dir string
+	env []string
+}
+
+func start(t *testing.T, c cloud) *run {
+	dir := t.TempDir()
+	for _, d := range []string{"tmp", "home", "bin", "sealed/out", "runners", "bot"} {
+		os.MkdirAll(filepath.Join(dir, d), 0o755)
+	}
+	for _, f := range []string{"LOADERS", "RUNNERS", "go.mod", "loader", "transcript", "seal", "build-loader.sh", "owner-setup.sh"} {
+		os.Symlink(filepath.Join(src, f), filepath.Join(dir, "sealed", f))
+	}
+	for _, f := range []string{"runner", "python-runner", "opponent"} {
+		os.WriteFile(filepath.Join(dir, "runners", f), []byte("x"), 0o755)
+	}
+	exe, _ := os.Executable()
+	for _, f := range []string{"gcloud", "docker", "go"} {
+		os.WriteFile(filepath.Join(dir, "bin", f), []byte("#!/bin/sh\nSTAND_IN="+f+" exec '"+exe+"' \"$@\"\n"), 0o755)
+	}
+	os.WriteFile(filepath.Join(dir, "bot", "bot"), hello(t, "amd64"), 0o755)
+	os.WriteFile(filepath.Join(dir, "bot", "bot.env"), []byte("API_TOKEN=supersecret\n"), 0o600)
+	// As the program writes it after it has rebuilt the loader.
+	t.Chdir(filepath.Join(dir, "sealed"))
+	want := regexp.MustCompile(`(?m)^sha256:\w+`).FindAllString(string(read("LOADERS")), -1)
+	os.WriteFile("out/loader.digest", []byte(want[len(want)-1]+" "+source()), 0o600)
+	for _, m := range []*map[string]iam{&c.Rings, &c.Keys, &c.Buckets} {
+		if *m == nil {
+			*m = map[string]iam{}
+		}
+	}
+	if c.Objects == nil {
+		c.Objects = map[string]string{}
+	}
+	if c.Pools == nil {
+		c.Pools = map[string][]provider{}
+	}
+	c.Policy.Bindings = append(c.Policy.Bindings, binding{"roles/owner", []string{"user:" + me}})
+	r := &run{t: t, dir: dir}
+	r.env = append(os.Environ(), "HOME="+dir+"/home", "TMPDIR="+dir+"/tmp", "PATH="+dir+"/bin:"+os.Getenv("PATH"), "AUTHOR_WD="+dir+"/bot", "ARENA_RUNNERS="+dir+"/runners",
+		"CLOUD="+dir+"/cloud.json", "STAND_IN=author")
+	r.set(func(x *cloud) { *x = c })
+	return r
+}
+
+func (r *run) cloud() (c cloud) {
+	b, _ := os.ReadFile(r.dir + "/cloud.json")
+	json.Unmarshal(b, &c)
+	return c
+}
+func (r *run) set(f func(*cloud)) {
+	c := r.cloud()
+	f(&c)
+	b, _ := json.Marshal(c)
+	os.WriteFile(r.dir+"/cloud.json", b, 0o600)
+}
+
+func (r *run) command(args ...string) *exec.Cmd {
+	exe, _ := os.Executable()
+	if b := os.Getenv("AUTHOR_BINARY"); b != "" {
+		exe = b
+	}
+	c := exec.Command(exe, args...)
+	c.Env = r.env
+	return c
+}
+
+func (r *run) author(ok bool, args ...string) string {
+	r.t.Helper()
+	b, err := r.command(args...).CombinedOutput()
+	if (err == nil) != ok {
+		r.t.Errorf("%v: %v\n%s", args, err, b)
+	}
+	r.nothingLeft()
+	return string(b)
+}
+
+// nothingLeft looks for the bot and its environment, as they are, outside the author's own folder.
+func (r *run) nothingLeft() {
+	r.t.Helper()
+	if l, _ := filepath.Glob(r.dir + "/tmp/arena*"); len(l) > 0 {
+		r.t.Error("left behind:", l)
+	}
+	if l, _ := filepath.Glob(r.dir + "/home/.arena-bots/*/*/bot"); len(l) > 0 {
+		r.t.Error("left behind:", l)
+	}
+}
+
+func (r *run) seal(ok bool, more ...string) string {
+	r.t.Helper()
+	return r.author(ok, append([]string{"seal", "my-bot", "bot", "--project", project, "--operator", "bots@arena-op.iam.gserviceaccount.com", "--yes"}, more...)...)
+}
+
+func has(t *testing.T, out string, want ...string) {
+	t.Helper()
+	for _, w := range want {
+		if !strings.Contains(out, w) {
+			t.Errorf("it doesn't say %q:\n%s", w, out)
+		}
+	}
+}
+
+// Review finding 1.
+func TestNothingIsLeftBehind(t *testing.T) {
+	r := start(t, cloud{})
+	r.env = append(r.env, "CHECK_FAILS=1")
+	has(t, r.author(false, "check", "bot", "--env", "bot.env"), "it only ended its turns")
+
+	r = start(t, cloud{Fail: map[string]string{"print-access-token": "sign in again"}})
+	has(t, r.seal(false), "sign in again")
+
+	r = start(t, cloud{})
+	r.env = append(r.env, "CHECK_WAITS="+r.dir+"/waiting")
+	c := r.command("check", "bot", "--env", "bot.env")
+	c.Start()
+	for i := 0; ; i++ {
+		if _, err := os.Stat(r.dir + "/waiting"); err == nil {
+			break
+		} else if i > 200 {
+			t.Fatal("the check never started")
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	l, _ := filepath.Glob(r.dir + "/tmp/arena*")
+	if len(l) != 1 {
+		t.Fatal(l)
+	}
+	for f, want := range map[string]os.FileMode{l[0]: 0o700, l[0] + "/bot": 0o700, l[0] + "/env": 0o600} {
+		if st, err := os.Stat(f); err != nil || st.Mode().Perm() != want {
+			t.Errorf("%s: %v %v, want %v", f, st.Mode(), err, want)
+		}
+	}
+	c.Process.Signal(syscall.SIGTERM)
+	c.Wait()
+	r.nothingLeft()
+}
+
+// Review finding 2.
+func TestAVersionIsNeverReplaced(t *testing.T) {
+	r := start(t, cloud{})
+	r.seal(true)
+	playing := r.cloud()
+	if len(playing.Objects) != 2 {
+		t.Fatal(playing.Objects)
+	}
+	// Another computer, or a new Cloud Shell: nothing here says that there is a version.
+	os.RemoveAll(r.dir + "/home/.arena-bots")
+	same := func() {
+		t.Helper()
+		now := r.cloud()
+		for o, b := range playing.Objects {
+			if now.Objects[o] != b {
+				t.Error("replaced", o)
+			}
+		}
+		for p, l := range playing.Pools {
+			if fmt.Sprint(now.Pools[p]) != fmt.Sprint(l) {
+				t.Error("changed the pool", p)
+			}
+		}
+	}
+	r.set(func(c *cloud) {
+		for o := range c.Objects {
+			c.Objects[o] = "playing"
+			playing.Objects[o] = "playing"
+		}
+	})
+	for _, part := range []string{"services list", "keyrings list", "keys list", "providers list"} {
+		r.set(func(c *cloud) { c.Fail = map[string]string{part: "503 backend error"} })
+		has(t, r.seal(false), "503 backend error")
+		same()
+	}
+	r.set(func(c *cloud) { c.Fail = nil })
+	os.RemoveAll(r.dir + "/home/.arena-bots")
+	r.seal(true)
+	same()
+	if c := r.cloud(); len(c.Objects) != 4 {
+		t.Error(c.Objects)
+	}
+
+	// A salt whose version was never finished stays, and so does a bundle that is there already.
+	r = start(t, cloud{})
+	os.MkdirAll(r.dir+"/home/.arena-bots/my-bot/v1", 0o700)
+	os.WriteFile(r.dir+"/home/.arena-bots/my-bot/v1/sealed.salt", []byte("old"), 0o600)
+	r.seal(true)
+	if b := read(r.dir + "/home/.arena-bots/my-bot/v1/sealed.salt"); string(b) != "old" {
+		t.Error("the old salt is gone")
+	}
+	r = start(t, cloud{Objects: map[string]string{"gs://author-proj-my-bot-v1/bundle.enc": "playing", "gs://author-proj-my-bot/v1.enc": "playing"}})
+	has(t, r.seal(false), "precondition")
+}
+
+// Review finding 3.
+func TestTheAuditLogIsOn(t *testing.T) {
+	r := start(t, cloud{Fail: map[string]string{"set-iam-policy": "PERMISSION_DENIED"}})
+	has(t, r.seal(false), "the audit log of your keys isn't on")
+
+	kms := func(l ...map[string]any) []map[string]any {
+		return []map[string]any{{"service": "cloudkms.googleapis.com", "auditLogConfigs": l}}
+	}
+	read, write := map[string]any{"logType": "DATA_READ"}, map[string]any{"logType": "DATA_WRITE"}
+	// Only half of it is on: the other half is added.
+	r = start(t, cloud{Policy: iam{AuditConfigs: kms(write)}})
+	has(t, r.seal(true), "turned on the audit log")
+	if b, _ := json.Marshal(r.cloud().Policy); !logged(string(b)) {
+		t.Errorf("it isn't on: %s", b)
+	}
+	r = start(t, cloud{Policy: iam{AuditConfigs: kms(read, write)}})
+	has(t, r.seal(true), "already on")
+	r = start(t, cloud{Policy: iam{AuditConfigs: kms(write, map[string]any{"logType": "DATA_READ", "exemptedMembers": []string{"user:x@example.com"}})}})
+	has(t, r.seal(false), "the audit log of your keys isn't on")
+}
+
+// Review finding 4.
+func TestWhoCanUseTheKey(t *testing.T) {
+	other := []string{"user:someone-else@example.com"}
+	for _, role := range []string{"roles/cloudkms.cryptoKeyDecrypter", "roles/cloudkms.admin", "roles/iam.workloadIdentityPoolAdmin", "roles/owner"} {
+		r := start(t, cloud{Policy: iam{Bindings: []binding{{role, other}}}})
+		has(t, r.seal(false), other[0]+": "+role+" on the project")
+		r = start(t, cloud{KMS: true, Rings: map[string]iam{"sealed": {Bindings: []binding{{role, other}}}}})
+		has(t, r.seal(false), other[0]+": "+role+" on the key ring")
+	}
+	r := start(t, cloud{Policy: iam{Bindings: []binding{{"roles/viewer", other}}}})
+	has(t, r.seal(true), "checked: ")
+
+	r = start(t, cloud{Condition: " || true"})
+	has(t, r.seal(false), "the policy isn't the published one")
+	r = start(t, cloud{Lax: true})
+	has(t, r.seal(false), "has 2 providers")
+
+	// The author's shell has no say in the policy.
+	r = start(t, cloud{})
+	r.env = append(r.env, "MIN_SWVERSION=1", "AUDIT=0")
+	r.seal(true)
+	for _, l := range r.cloud().Pools {
+		has(t, l[0].Condition, ">= "+minSW)
+	}
+}
+
+// Review finding 5.
+func TestVersionsShareNothing(t *testing.T) {
+	r := start(t, cloud{})
+	r.seal(true)
+	has(t, r.seal(true), "sealed/author retire my-bot 1")
+	c := r.cloud()
+	if len(c.Pools) != 2 || len(c.Keys) != 2 || len(c.Buckets) != 2 {
+		t.Fatalf("%d pools, %d keys, %d buckets", len(c.Pools), len(c.Keys), len(c.Buckets))
+	}
+	for _, all := range []map[string]iam{c.Keys, c.Buckets} {
+		seen := map[string]bool{}
+		for n, p := range all {
+			if len(p.Bindings) != 1 || seen[p.Bindings[0].Members[0]] {
+				t.Error(n, p)
+			}
+			seen[p.Bindings[0].Members[0]] = true
+		}
+	}
+	r.author(true, "retire", "my-bot", "1", "--project", project, "--yes")
+	c = r.cloud()
+	if len(c.Pools["my-bot-v2"]) != 1 || len(c.Pools) != 1 || len(c.Buckets) != 1 || len(c.Objects) != 2 || len(c.Keys) != 1 {
+		t.Error(c)
+	}
+}
+
+func TestTheHintKeepsTheOptions(t *testing.T) {
+	r := start(t, cloud{})
+	has(t, r.author(true, "check", "bot", "--env", "bot.env"), "seal NAME bot --env bot.env")
+	has(t, r.seal(true), "no second copy", "Public.", "Not public.")
+}
+
+func TestFolderKeepsPackages(t *testing.T) {
+	dir := t.TempDir()
+	for _, n := range []string{"bot.py", "env/__init__.py", "tests/book.json", ".env", "mine/pyvenv.cfg", "mine/lib/x.py", "node_modules/x.js", "a/__pycache__/x.pyc"} {
+		os.MkdirAll(filepath.Dir(filepath.Join(dir, n)), 0o755)
+		os.WriteFile(filepath.Join(dir, n), []byte("x"), 0o644)
+	}
+	os.Symlink("bot.py", filepath.Join(dir, "link.py"))
+	files, left, err := folder(dir)
+	var names []string
+	for _, f := range files {
+		names = append(names, f.name)
+	}
+	if got := strings.Join(names, " "); err != nil || got != "bot.py env/__init__.py tests/book.json" {
+		t.Error(got, err)
+	}
+	if got := strings.Join(left, " "); got != ".env link.py mine/ node_modules/" {
+		t.Error(got)
+	}
+}

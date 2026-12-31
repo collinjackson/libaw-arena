@@ -18,7 +18,7 @@ security audit; the open items are in
 ## Seal your bot
 
 You need a Google Cloud project of your own with billing on, best one that holds nothing else. Sealing
-costs about 6 cents a month a bot. Open [Google Cloud Shell](https://shell.cloud.google.com) (free, nothing
+costs about 6 cents a month for each version, until you retire it. Open [Google Cloud Shell](https://shell.cloud.google.com) (free, nothing
 to install), upload your bot with its **Upload** button, and:
 
     git clone https://github.com/collinjackson/libaw-arena
@@ -31,17 +31,24 @@ an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon includ
 
 - **`check`** rebuilds the loader, compares it with [`LOADERS`](LOADERS), and plays three short games in
   its sandbox: moving first, moving second and in fog. It says what is wrong if the bot prints extra lines,
-  is too slow or makes a move that isn't legal. It needs no Google account.
-- **`seal`** does the check again, makes the key, the bucket and the key's policy in your project, turns on the
-  whole project's audit log of key use (nothing else in the project's own policy changes), checks that
-  only the loader can use them, and encrypts and uploads the bot. It ends with the one block to send us.
+  is too slow or makes a move that isn't legal. Its games are easier than a season's: 12 days on a small map,
+  where a season's last up to 30 on bigger ones, so a slow bot can pass here and be too slow there. It needs
+  no Google account.
+- **`seal`** turns on five Google APIs in your project (Cloud KMS, IAM, IAM Credentials, STS and Storage; Secret
+  Manager too if you keep the second copy below) and the whole project's audit log of key use; nothing else in
+  the project's own policy changes. It does the check again, makes a key, a bucket and an identity pool for
+  this version alone, and looks at what it made: the whole policy, who the key and the bucket name, and who
+  else has a role in the project that reaches the key. Then it encrypts and uploads the bot, and prints the two
+  blocks to send us.
   It takes a minute or two; the first `check` can take 8, to rebuild the loader.
-- **A new version** is the same `seal` command again: a new entry, with a new rating. The old version plays
-  until we enter the new one. Then stop it with `sealed/author retire my-bot 1`.
+- **A new version** is the same `seal` command again. In the league it plays 6 placement games, starting from the
+  old version's rating with a wide ±, and can end up in a higher or lower league. That happens at most once in 7
+  days: a version that comes sooner keeps the rating and the league. The old games stay on the bot's page.
+  The old version plays until we enter the new one. Then stop it with `sealed/author retire my-bot 1`.
 
 **Your salt stays with you**, in `~/.arena-bots/my-bot/v1/sealed.salt`. Never send it to anyone, us included.
 With it you can prove one day which bot this was. If you lose it, the bot still plays but that proof is gone,
-and the only way back is a new version with a new rating. `seal` offers to keep a second copy in your own
+and the only way back is a new version, with new placement games. `seal` offers to keep a second copy in your own
 project's Secret Manager. Take it in Cloud Shell, which deletes the files of a shell nobody opens for 120 days.
 
 ### Which bots
@@ -70,7 +77,8 @@ answered in that program, so `urllib`, `http.client` and `requests` work as they
     {"id": 7, "status": 200, "body": {"schemaVersion": 1, "games": [...]}}
 
 **Where the API differs** from Battle Lab's: there is one game, already started, with its CO chosen; a
-turn's 300 seconds become 140 for each decision, and then the turn ends; there are no rate limits and no
+turn's 300 seconds become 110 for each decision, and then the turn ends (a rated reply that takes over 120
+is a strike, so it ends before that); there are no rate limits and no
 test games. Your bot sees the same positions and options.
 
 Everything below is what `author` does for you, and how to do it by hand.
@@ -126,10 +134,10 @@ differ, don't seal anything and say so publicly.
 **3. Make your key and seal the bot**, in your own project:
 
     gcloud kms keyrings create sealed --location us-central1 --project PROJECT
-    gcloud kms keys create my-bot-kek --keyring sealed --location us-central1 \
+    gcloud kms keys create my-bot-v1 --keyring sealed --location us-central1 \
         --purpose encryption --project PROJECT
     TOKEN=$(gcloud auth print-access-token) go run ./seal \
-        -key projects/PROJECT/locations/us-central1/keyRings/sealed/cryptoKeys/my-bot-kek \
+        -key projects/PROJECT/locations/us-central1/keyRings/sealed/cryptoKeys/my-bot-v1 \
         -bot ./bot -env bot.env -out my-bot
 
 It writes `my-bot.enc` and `my-bot.dek` (upload both), `my-bot.salt` (**keep it private**: with it
@@ -138,14 +146,15 @@ you can later open the commitment to a judge), and prints the **commitment** and
 
 **4. Set up your project and upload**:
 
-    PROJECT=PROJECT RING=sealed KEY=my-bot-kek POOL=my-bot-pool PROVIDER=my-bot \
+    PROJECT=PROJECT RING=sealed KEY=my-bot-v1 POOL=my-bot-v1 PROVIDER=my-bot-v1 \
     BUNDLE=gs://BUCKET/my-bot DIGEST=sha256:... \
     OPERATOR_PROJECT=... OPERATOR_SA=... ./owner-setup.sh
     gcloud storage cp my-bot.enc my-bot.dek gs://BUCKET/
 
 `OPERATOR_PROJECT` and `OPERATOR_SA` (the project the bot VMs run in and their service account)
 come from the arena's operator. The script prints `BUNDLE`, `KMS_KEY` and `WIP`, which the operator
-needs to launch your bot. One pool per sealed bot: the grants go to every identity in the pool.
+needs to launch your bot. One key, pool and bucket for each
+version of a bot: the grants go to every identity in the pool.
 Then check the key's and the bucket's IAM policies: only your pool should be able to use them.
 
 **5. Register** the commitment, the ciphertext SHA-256 and the loader digest you pinned in a

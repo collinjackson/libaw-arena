@@ -5,14 +5,14 @@
 # pool and nothing else, and Cloud KMS data-access audit logs. Reruns skip what exists and update
 # the policy, so rerun it with a new DIGEST to move to a new loader. README.md explains each clause.
 #
-#   PROJECT=my-project RING=sealed KEY=my-bot-kek POOL=my-bot-pool PROVIDER=my-bot \
-#   BUNDLE=gs://my-bucket/my-bot DIGEST=sha256:... \
+#   PROJECT=my-project RING=sealed KEY=my-bot-v1 POOL=my-bot-v1 PROVIDER=my-bot-v1 \
+#   BUNDLE=gs://my-project-my-bot-v1/bundle DIGEST=sha256:... \
 #   OPERATOR_PROJECT=... OPERATOR_SA=...@....iam.gserviceaccount.com ./owner-setup.sh
 #
 # Required:
 #   PROJECT           your project (holds the key, the bucket and the pool)
-#   KEY, POOL, PROVIDER   names for the key, the pool and its provider. One pool per sealed bot:
-#                     the key and bucket grants go to every identity in the pool
+#   KEY, POOL, PROVIDER   names for the key, the pool and its provider. One key, one pool and one
+#                     bucket for each version of a bot: the grants go to every identity in the pool
 #   BUNDLE            gs://BUCKET/PREFIX where you upload PREFIX.enc and PREFIX.dek (seal writes them)
 #   DIGEST            the loader digest you rebuilt (build-loader.sh local). A comma-separated list
 #                     during a loader update: add the new one, then drop the old one
@@ -74,12 +74,28 @@ g storage buckets add-iam-policy-binding "gs://$BUCKET" \
 # naming the attested VM, that the operator can't suppress. Reconcile them against the published
 # schedule (README.md). Project-wide for the KMS service.
 if [ "${AUDIT:-1}" = 1 ]; then
-  T=$(mktemp); gcloud projects get-iam-policy "$PROJECT" --format=json > "$T"
-  if ! grep -q cloudkms.googleapis.com "$T"; then
-    python3 -I -c 'import json,sys; p=json.load(open(sys.argv[1])); p.setdefault("auditConfigs",[]).append({"service":"cloudkms.googleapis.com","auditLogConfigs":[{"logType":"DATA_READ"},{"logType":"DATA_WRITE"}]}); json.dump(p,open(sys.argv[1],"w"))' "$T"
+  # Exits 0 if both kinds are logged with nobody exempted; with "add", first adds the kinds that are missing.
+  logged() { python3 -I -c '
+import json, sys
+p = json.load(open(sys.argv[1]))
+rows = [l for a in p.get("auditConfigs", []) if a["service"] in ("cloudkms.googleapis.com", "allServices") for l in a.get("auditLogConfigs", [])]
+missing = {"DATA_READ", "DATA_WRITE"} - {l["logType"] for l in rows}
+if sys.argv[2:] == ["add"] and missing:
+    all_ = p.setdefault("auditConfigs", [])
+    mine = next((a for a in all_ if a["service"] == "cloudkms.googleapis.com"), None)
+    if mine is None:
+        mine = {"service": "cloudkms.googleapis.com"}
+        all_.append(mine)
+    mine.setdefault("auditLogConfigs", []).extend({"logType": t} for t in sorted(missing))
+    json.dump(p, open(sys.argv[1], "w"))
+sys.exit(1 if missing or any(l.get("exemptedMembers") for l in rows) else 0)' "$@"; }
+  T=$(mktemp); trap 'rm -f "$T"' EXIT
+  gcloud projects get-iam-policy "$PROJECT" --format=json > "$T"
+  if ! logged "$T" add; then
     g projects set-iam-policy "$PROJECT" "$T"
+    gcloud projects get-iam-policy "$PROJECT" --format=json > "$T"
+    logged "$T" || { echo "The audit log of Cloud KMS isn't on for every use of a key (Data Read and Data Write, nobody exempted)." >&2; exit 1; }
   fi
-  rm -f "$T"
 fi
 # What the operator needs to launch your bot (and what your policy pins):
 echo "BUNDLE=$BUNDLE"

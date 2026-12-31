@@ -13,9 +13,10 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-/// The loader ends the game after 150 seconds without a reply, so a bot that thinks this long loses
-/// the rest of its turn instead.
-pub const REPLY: Duration = Duration::from_secs(140);
+/// How long a bot may think before its turn is ended for it. A rated reply after 120 seconds is a strike, and
+/// one after 150 ends the game (../CONTRACT.md), so this leaves the reply time to arrive.
+pub const REPLY: Duration = Duration::from_secs(110);
+const _: () = assert!(REPLY.as_secs() + 10 <= 120, "a slow bot must lose its turn before the reply is a strike");
 /// How long a submission waits to answer with the next position.
 const SETTLE: Duration = Duration::from_secs(20);
 const PAGE: usize = 24;

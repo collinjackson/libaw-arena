@@ -100,13 +100,21 @@ func main() {
 	json.Unmarshal(rb, &r)
 	wrapped, _ := base64.StdEncoding.DecodeString(r.Ciphertext)
 	clear(dek)
+	// The salt first, and never over another: a lost one can't be made again.
+	f, err := os.OpenFile(*out+".salt", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err == nil {
+		_, err = f.Write(salt)
+	}
+	if err == nil {
+		err = f.Close()
+	}
+	if err != nil {
+		log.Fatal(err)
+	}
 	if err := os.WriteFile(*out+".enc", sealed, 0o600); err != nil {
 		log.Fatal(err)
 	}
 	if err := os.WriteFile(*out+".dek", wrapped, 0o600); err != nil {
-		log.Fatal(err)
-	}
-	if err := os.WriteFile(*out+".salt", salt, 0o600); err != nil {
 		log.Fatal(err)
 	}
 	c := transcript.Commitment(salt, binb, envb)

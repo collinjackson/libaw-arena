@@ -117,23 +117,36 @@ func program(b []byte) string {
 	return ""
 }
 
-var skipped = []string{"__pycache__", "node_modules", "venv", "env", "tests", "test"}
-
-// folder reads a Python bot's files. Hidden files (.env, .git) and what isn't part of a bot stay out.
-func folder(dir string) (files []file, err error) {
+// folder reads a Python bot's files, and names what it left out: hidden files (.env, .git), links, virtual
+// environments and what Python or Node keep there.
+func folder(dir string) (files []file, left []string, err error) {
 	total := 0
 	err = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
+		rel, _ := filepath.Rel(dir, p)
+		rel = filepath.ToSlash(rel)
 		name := d.Name()
-		if p != dir && (strings.HasPrefix(name, ".") || d.IsDir() && slices.Contains(skipped, name)) {
-			if d.IsDir() {
+		if d.IsDir() {
+			if p == dir {
+				return nil
+			}
+			_, venv := os.Stat(filepath.Join(p, "pyvenv.cfg"))
+			if strings.HasPrefix(name, ".") || name == "node_modules" || venv == nil {
+				left = append(left, rel+"/")
+				return filepath.SkipDir
+			}
+			if name == "__pycache__" {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if d.IsDir() || !d.Type().IsRegular() || strings.HasSuffix(name, ".pyc") {
+		if strings.HasSuffix(name, ".pyc") {
+			return nil
+		}
+		if strings.HasPrefix(name, ".") || !d.Type().IsRegular() {
+			left = append(left, rel)
 			return nil
 		}
 		b, err := os.ReadFile(p)
@@ -143,11 +156,10 @@ func folder(dir string) (files []file, err error) {
 		if total += len(b); total > 200<<20 {
 			return errors.New("the bot's folder is over 200 MB")
 		}
-		rel, _ := filepath.Rel(dir, p)
-		files = append(files, file{filepath.ToSlash(rel), b})
+		files = append(files, file{rel, b})
 		return nil
 	})
-	return files, err
+	return files, left, err
 }
 
 // isPython says whether this is a Python bot, packed.

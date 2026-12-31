@@ -377,7 +377,7 @@ archive under a new AES-256-GCM data key, and has KMS wrap the data key. It writ
   bot's hash and the env file's hash, and the **SHA-256 of `<PREFIX>.enc`**.
 
 The salt means nobody can confirm a guess at your bot by hashing candidates. A new commitment is a
-new rating entry: sealing a new version starts a new one.
+new version, which plays placement games again ([sealed/README.md](../sealed/README.md#seal-your-bot)).
 
 ### 3. Set up your own project
 
@@ -391,7 +391,7 @@ pool, provider, grants and audit logs); the commands below are what it runs.
         --uniform-bucket-level-access --public-access-prevention --project <OWNER_PROJECT>
     gcloud storage cp <PREFIX>.enc <PREFIX>.dek gs://<BUCKET>/
 
-**One workload identity pool and provider per sealed bot.** The grants below go to every identity
+**One key, bucket, workload identity pool and provider for each version of a sealed bot.** The grants below go to every identity
 in the pool, so a pool must never serve two bots.
 
     gcloud iam workload-identity-pools create <POOL> --location global --project <OWNER_PROJECT>

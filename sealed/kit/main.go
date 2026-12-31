@@ -15,11 +15,14 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
+	"syscall"
 	"time"
 )
 
@@ -39,8 +42,54 @@ or a Linux x86-64 program.
   --yes            don't ask to go on
 `
 
+// Files that hold the bot or its environment as they are. They go however this ends: see tidy.
+var (
+	temps  []string
+	tempMu sync.Mutex
+)
+
+func temporary(path string) string {
+	tempMu.Lock()
+	defer tempMu.Unlock()
+	temps = append(temps, path)
+	return path
+}
+
+// tempDir is a new folder that only this user can open.
+func tempDir() string {
+	t, err := os.MkdirTemp("", "arena")
+	if err != nil {
+		stop("%v", err)
+	}
+	return temporary(t)
+}
+
+// tidy removes every temporary file. It runs at the end, at a stop and at a signal: os.Exit skips defers.
+func tidy() {
+	tempMu.Lock()
+	defer tempMu.Unlock()
+	for _, t := range temps {
+		if err := os.RemoveAll(t); err != nil {
+			fmt.Fprintf(os.Stderr, "\nCouldn't remove %s, which may hold your bot. Remove it yourself: %v\n", t, err)
+		}
+	}
+	temps = nil
+}
+
+func tidyOnSignal() {
+	c := make(chan os.Signal, 1)
+	signal.Notify(c, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+	go func() {
+		<-c
+		tidy()
+		fmt.Fprintln(os.Stderr, "\nStopped.")
+		os.Exit(130)
+	}()
+}
+
 // stop is a problem said plainly: what is wrong, and what to do.
 func stop(f string, a ...any) {
+	tidy()
 	fmt.Fprintf(os.Stderr, "\nStopped: "+f+"\n", a...)
 	os.Exit(1)
 }
@@ -58,6 +107,8 @@ type options struct {
 }
 
 func main() {
+	tidyOnSignal()
+	defer tidy()
 	var o options
 	f := flag.NewFlagSet("author", flag.ExitOnError)
 	f.Usage = func() { fmt.Fprint(os.Stderr, usage) }
@@ -86,16 +137,22 @@ func main() {
 		}
 		return filepath.Join(os.Getenv("AUTHOR_WD"), p)
 	}
+	again := "" // the options that sealing needs too
+	if o.api {
+		again += " --api"
+	}
+	if o.main != "" {
+		again += " --main " + o.main
+	}
+	if o.env != "" {
+		again += " --env " + o.env
+	}
 	o.env = here(o.env)
 	switch {
 	case len(words) == 2 && words[0] == "check":
 		machine()
 		check(prepare(here(words[1]), o), o)
-		also := ""
-		if o.api {
-			also = " --api"
-		}
-		say("\nReady to seal: sealed/author seal NAME %s%s", words[1], also)
+		say("\nReady to seal: sealed/author seal NAME %s%s", words[1], again)
 	case len(words) == 3 && words[0] == "seal":
 		seal(words[1], here(words[2]), o)
 	case len(words) == 3 && words[0] == "retire":
@@ -178,9 +235,12 @@ func python(path string, dir bool, main string) ([]file, string) {
 	if !dir {
 		return []file{{filepath.Base(path), read(path)}}, filepath.Base(path)
 	}
-	files, err := folder(path)
+	files, left, err := folder(path)
 	if err != nil {
 		stop("%v", err)
+	}
+	if len(left) > 0 {
+		say("       left out of the bot: %s", strings.Join(left, ", "))
 	}
 	has := func(n string) bool { return slices.ContainsFunc(files, func(f file) bool { return f.name == n }) }
 	if main == "" {
@@ -206,14 +266,13 @@ func python(path string, dir bool, main string) ([]file, string) {
 	}
 	if has("requirements.txt") && !slices.ContainsFunc(files, func(f file) bool { return strings.HasPrefix(f.name, "site-packages/") }) {
 		step("installing requirements.txt beside the bot")
-		t, _ := os.MkdirTemp("", "bot")
-		defer os.RemoveAll(t)
+		t := tempDir()
 		out, err := exec.Command("python3", "-m", "pip", "install", "-q", "--disable-pip-version-check", "--no-compile", "--only-binary", ":all:",
 			"--python-version", "3.13", "--platform", "any", "--target", t, "-r", filepath.Join(path, "requirements.txt")).CombinedOutput()
 		if err != nil {
 			stop("pip couldn't install requirements.txt for a sealed bot, which can use only packages written in Python alone (no numpy or torch):\n%s", out)
 		}
-		more, err := folder(t)
+		more, _, err := folder(t)
 		if err != nil {
 			stop("%v", err)
 		}
@@ -245,7 +304,7 @@ func theRunner(name string) []byte {
 			return b
 		}
 		step("downloading %s", w[2])
-		r, err := http.Get(w[2])
+		r, err := (&http.Client{Timeout: 10 * time.Minute}).Get(w[2])
 		if err != nil {
 			stop("%v", err)
 		}
@@ -347,22 +406,18 @@ type report struct {
 func check(bot []byte, o options) (digest string) {
 	digest, image := theLoader()
 	step("the loader is the approved one: %s", digest)
-	kit, err := os.MkdirTemp("", "arena")
-	if err != nil {
-		stop("%v", err)
-	}
-	defer os.RemoveAll(kit)
-	os.Chmod(kit, 0o755)
-	put := func(name string, b []byte) {
-		if err := os.WriteFile(filepath.Join(kit, name), b, 0o755); err != nil {
+	// Only this user can open the folder. The container reads it as root.
+	kit := tempDir()
+	put := func(name string, b []byte, mode os.FileMode) {
+		if err := os.WriteFile(filepath.Join(kit, name), b, mode); err != nil {
 			stop("%v", err)
 		}
 	}
-	put("bot", bot)
-	put("opponent", theRunner("opponent"))
+	put("bot", bot, 0o700)
+	put("opponent", theRunner("opponent"), 0o700)
 	env := []string{"-e", "AUTHOR_BOT=/kit/bot", "-e", "AUTHOR_OPPONENT=/kit/opponent"}
 	if o.env != "" {
-		put("env", read(o.env))
+		put("env", read(o.env), 0o600)
 		env = append(env, "-e", "AUTHOR_ENV=/kit/env")
 	}
 	if isPython(bot) {
@@ -416,7 +471,7 @@ func check(bot []byte, o options) (digest string) {
 	if slowest > 100_000 {
 		stop("a reply took %d s. In a rated game one over 120 s is a strike, and one over 150 s ends the game. Make it answer within a minute or so.", slowest/1000)
 	}
-	step("the check passed")
+	step("the check passed. Its games last 12 days on a small map; a season's can last 30 on a bigger one, where a slow bot is slower")
 	return digest
 }
 
