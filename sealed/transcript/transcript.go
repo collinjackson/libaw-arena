@@ -12,10 +12,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 )
 
 const (
-	// Version is what this loader signs: every decision has the bot's time. V1, from loaders before it, has none.
+	// Version is what this loader signs: every decision has the bot's time, and there is a Summary. V1, from loaders before it, has neither.
 	Version = "awbw-cs-transcript-v2"
 	V1      = "awbw-cs-transcript-v1"
 	// SeatAudience is the custom attestation token's audience. Not https://sts.googleapis.com, so
@@ -103,6 +104,69 @@ func FinalMessage(nonce string, head []byte, n int, end string) []byte {
 	return append(m, end...)
 }
 
+// Final is what FinalSig signs in a transcript of tx's version, with the chain's head: FinalMessage in version 1. In version 2,
+// "awbw-cs-final-v2" || nonce || head || count (8 bytes) || SHA-256(summary), so everything in the summary is signed as it is
+// written. It fails if a field outside the summary says something else. extra: what the summary has and this program doesn't
+// know, from a later loader. That is signed too, and no reason to fail.
+func Final(tx *Transcript, head []byte) (msg []byte, sum Summary, extra []string, err error) {
+	n := len(tx.Entries)
+	if tx.Version == V1 {
+		if tx.Summary != "" {
+			return nil, sum, nil, errors.New("version 1 signs no summary")
+		}
+		return FinalMessage(tx.Nonce, head, n, tx.End), Summary{End: tx.End}, nil, nil
+	}
+	var all map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(tx.Summary), &all); err != nil {
+		return nil, sum, nil, fmt.Errorf("the summary: %w", err)
+	}
+	if err := json.Unmarshal([]byte(tx.Summary), &sum); err != nil {
+		return nil, sum, nil, fmt.Errorf("the summary: %w", err)
+	}
+	if sum.End != tx.End || sum.CiphertextSHA256 != tx.CiphertextSHA256 || sum.Sandbox != tx.Sandbox || sum.CPU != tx.CPU || sum.Cores != tx.Cores {
+		return nil, sum, nil, errors.New("the summary and the transcript's own fields differ")
+	}
+	if (sum.End == "bot" || sum.End == "cap") != (sum.Unanswered != nil) {
+		return nil, sum, nil, errors.New("a position without an answer goes with the ends bot and cap, and no others")
+	}
+	if u := sum.Unanswered; u != nil {
+		if b, err := hex.DecodeString(u.Obs); err != nil || len(b) != 32 || u.MS < 0 || u.APIMS < 0 {
+			return nil, sum, nil, errors.New("the position without an answer isn't in the form the loader writes")
+		}
+	}
+	for k := range all {
+		if !slices.Contains([]string{"end", "unanswered", "terms", "ciphertext_sha256", "sandbox", "cpu", "cores"}, k) {
+			extra = append(extra, k)
+		}
+	}
+	slices.Sort(extra)
+	h := sha256.Sum256([]byte(tx.Summary))
+	msg = append([]byte("awbw-cs-final-v2"), tx.Nonce...)
+	msg = append(msg, head...)
+	msg = binary.BigEndian.AppendUint64(msg, uint64(n))
+	return append(msg, h[:]...), sum, extra, nil
+}
+
+// Summary is what version 2 signs at the end, beside the entries.
+type Summary struct {
+	End              string          `json:"end"`
+	Unanswered       *Unanswered     `json:"unanswered,omitempty"`
+	Terms            json.RawMessage `json:"terms,omitempty"` // what the referee said of the game before the first decision (POST /terms)
+	CiphertextSHA256 string          `json:"ciphertext_sha256"`
+	Sandbox          string          `json:"sandbox"`
+	CPU              string          `json:"cpu"`
+	Cores            int             `json:"cores"`
+}
+
+// Unanswered is the position that ended the game: the bot was asked and gave no answer, or was over the cap (then it
+// wasn't shown it). Without its hash a referee could end a game with a position that isn't the game's.
+type Unanswered struct {
+	Obs   string `json:"obs_sha256"`
+	Why   string `json:"why"` // exited, unread (its input), silent or cap
+	MS    int64  `json:"ms"`  // from asking to giving up, as in an entry
+	APIMS int64  `json:"api_ms"`
+}
+
 // Transcript is what the loader signs and hands the referee at the end of the game.
 type Transcript struct {
 	Version          string  `json:"version"`
@@ -117,9 +181,10 @@ type Transcript struct {
 	CPU              string  `json:"cpu"`
 	Cores            int     `json:"cores"`
 	Entries          []Entry `json:"entries"`
-	Chain            string  `json:"chain"`     // the head after the last entry
-	End              string  `json:"end"`       // why this seat's game ended: finish, cap, idle, bot
-	FinalSig         string  `json:"final_sig"` // over FinalMessage
+	Chain            string  `json:"chain"`             // the head after the last entry
+	End              string  `json:"end"`               // why this seat's game ended: finish, cap, idle, bot
+	Summary          string  `json:"summary,omitempty"` // version 2: a Summary as JSON text, signed as it is written
+	FinalSig         string  `json:"final_sig"`         // over Final
 }
 
 // Entry is one decision: the observation's hash, the action exactly as sent, the bot's time and the bot API's

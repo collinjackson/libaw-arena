@@ -25,7 +25,6 @@ package main
 import (
 	"bufio"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -72,6 +71,7 @@ func (s *sandboxed) timed(line []byte, ttl time.Duration) (reply []byte, t took,
 		API    int64           `json:"api_us"`
 	}
 	if err := json.Unmarshal(raw, &a); err != nil || a.API < 0 {
+		s.kill()
 		return nil, t, fmt.Errorf("the bot API said something else than an action: %v", err)
 	}
 	t.api = min(time.Duration(a.API)*time.Microsecond, t.bot)
@@ -83,6 +83,11 @@ func (s *sandboxed) ask(line []byte, ttl time.Duration) ([]byte, error) {
 	r, _, err := s.timed(line, ttl)
 	return r, err
 }
+
+// noAnswer is why a bot gave no answer, in a word for the transcript (transcript.Unanswered) and in more for the log.
+type noAnswer struct{ why, detail string }
+
+func (e noAnswer) Error() string { return e.detail }
 
 // line sends one request line and waits for one reply line, both within ttl: a bot may stop reading as well as
 // answering, and it can make its pipe small. After an error the bot is dead, so its game is over.
@@ -102,19 +107,19 @@ func (s *sandboxed) line(line []byte, ttl time.Duration) (reply []byte, err erro
 	select {
 	case err := <-wrote:
 		if err != nil {
-			return nil, err
+			return nil, noAnswer{"unread", err.Error()}
 		}
 	case <-late.C:
-		return nil, fmt.Errorf("it didn't read its input in %v", ttl)
+		return nil, noAnswer{"unread", fmt.Sprintf("it didn't read its input in %v", ttl)}
 	}
 	select {
 	case r, ok := <-s.out:
 		if !ok {
-			return nil, errors.New("bot exited")
+			return nil, noAnswer{"exited", "bot exited"} // or closed its output, or wrote a line that is too long
 		}
 		return r, nil
 	case <-late.C:
-		return nil, fmt.Errorf("no reply in %v", ttl)
+		return nil, noAnswer{"silent", fmt.Sprintf("no reply in %v", ttl)}
 	}
 }
 

@@ -99,7 +99,8 @@ them up. (Transcripts of version 2, `awbw-cs-transcript-v2`. Version 1, from the
   loader. A bot may think then, at no cost.
 - The first decision includes whatever is left of the bot's own start-up, such as loading its weights. Unpacking the image isn't included.
 - A bot that gives no answer in 110 seconds through the API ends its turn, and that decision's time counts. If the
-  loader gets no reply at all in 150 seconds, or the bot exits, the game ends for it (`"end": "bot"`), and that last decision has no entry.
+  loader gets no reply at all in 150 seconds, or the bot exits, the game ends for it (`"end": "bot"`), and the position it
+  didn't answer is signed in the summary (below).
 
 `GET /health` gives the referee both sums so far, so that it can stop a game that a bot has lost on time; the signed
 entries are what counts. The loader itself has no limit for a whole game, and the bot API doesn't show one
@@ -113,7 +114,23 @@ is signed too: a rule about time can limit both.
 doesn't change it. But the VM gets it from Google's host, and the attestation says nothing about it. So the times are as good as your trust in
 Google, like the rest of the seal. The arena can't edit them, but it can make a bot slower than it is:
 it picks the machine, starts the game, and sends the requests that the loader shares the CPUs with. A wrong clock could make a bot win or lose by a time rule. It can't change a
-move, the position a bot saw or anything else that is signed, and a rerun compares no times.
+move, the position a bot saw or anything else that is signed. A rerun can't recompute a time: it takes the signed ones
+and holds the game to the league's limit with them.
+
+## The summary
+
+The last signature covers a `summary`, one JSON text that the loader writes when the game ends:
+
+- `end`: how the game ended for this seat (above).
+- `unanswered`, with the ends `bot` and `cap` only: the position the bot gave no answer to. `obs_sha256` is its hash,
+  `ms` and `api_ms` the time until the loader gave up, and `why` is `exited` (or it closed its output), `unread` (it
+  didn't take its input), `silent` or `cap` (it wasn't asked: 4000 decisions). A rerun recomputes the position, so a game can't be ended
+  with a position that isn't the game's.
+- `terms`, if the referee gave any: one JSON object of at most 4 KB, sent to `POST /terms` before the first decision and
+  never after it, such as `{"clock": {...}}`. The bot doesn't see it. A rerun compares each of its fields with the record's.
+- `ciphertext_sha256`, `sandbox`, `cpu` and `cores`.
+
+`verify` shows fields it doesn't know and doesn't fail on them, so a later loader can sign more.
 
 ## The sandbox
 

@@ -266,13 +266,30 @@ func run(args []string, wd string, w io.Writer) (status int) {
 		}
 	}
 	check(bad == 0, "%d entries: indices, hash chain, signatures, reply schema%s", len(tx.Entries), map[bool]string{true: ", observation hashes", false: ""}[obs != nil])
-	if obs != nil {
-		check(len(obs) == len(tx.Entries), "%d observations for %d entries", len(obs), len(tx.Entries))
-	}
 	check(hex.EncodeToString(prev) == tx.Chain, "chain head %s", tx.Chain)
 	fs, _ := hex.DecodeString(tx.FinalSig)
-	check(ed25519.Verify(pub, transcript.FinalMessage(tx.Nonce, prev, len(tx.Entries), tx.End), fs),
-		"final signature: %d decisions, ended by %q", len(tx.Entries), tx.End)
+	final, sum, extra, err := transcript.Final(&tx, prev)
+	if err != nil {
+		check(false, "the end: %v", err)
+	}
+	check(err == nil && ed25519.Verify(pub, final, fs), "final signature: %d decisions, ended by %q", len(tx.Entries), tx.End)
+	if u := sum.Unanswered; u != nil {
+		info("no answer (%s) to one more position, sha256 %s, after %.3f s of the bot and %.3f s of the bot API: compare it with the game's, as arena rerun does", u.Why, u.Obs, float64(u.MS)/1000, float64(u.APIMS)/1000)
+	}
+	if obs != nil {
+		n := len(tx.Entries)
+		if u := sum.Unanswered; u != nil {
+			check(len(obs) > n && hex.EncodeToString(obs[n][:]) == u.Obs, "the last observation is the one that got no answer")
+			n++
+		}
+		check(len(obs) == n, "%d observations for %d positions", len(obs), n)
+	}
+	if sum.Terms != nil {
+		info("the referee's terms, given before the first decision: %s", sum.Terms)
+	}
+	if extra != nil {
+		info("the summary also has %s, which this verify doesn't know", strings.Join(extra, ", "))
+	}
 	if tx.Version == transcript.V1 {
 		info("no times: this loader didn't sign them")
 	} else {

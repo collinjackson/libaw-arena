@@ -63,6 +63,20 @@ class Intake(unittest.TestCase):
         with self.assertRaises(intake.Refused):
             intake.go_live(self.config, "my-bot")
 
+    def test_a_pending_place_counts(self):
+        self.take(*sealed(), NEW, live=False)
+        self.refused("another Google Cloud project", *sealed(2, "2", project="other-proj"))
+        self.take(*sealed(3, "3"), live=False)
+        self.refused("version 3", *sealed(2, "2"))
+        self.assertIn("new loader", self.take(*sealed(3, "3", loader=L2), live=False))
+        intake.go_live(self.config, "my-bot")
+        self.take(*sealed(5, "5"), live=False)
+        self.refused("version 5", *sealed(4, "4"))
+        # Taken out of the private list, it needs the owner's word again.
+        self.config = {"bots": {}}
+        self.refused("someone sent them", *sealed(6, "6", project="other-proj"))
+        self.assertIn("version 6", self.take(*sealed(6, "6", project="other-proj"), from_owner=True))
+
     def test_a_listed_bot_sealed_for_the_first_time(self):
         self.reg["hosted"].append({"name": "my-bot", "title": "My Bot", "owner": "someone", "source": "closed", "style": "x"})
         self.refused("someone sent them", *sealed())

@@ -94,7 +94,15 @@ func fixtureOf(t *testing.T, digest string, edit func(*transcript.Transcript)) s
 		prev = head[:]
 	}
 	tx.Chain = hex.EncodeToString(prev)
-	tx.FinalSig = hex.EncodeToString(ed25519.Sign(priv, transcript.FinalMessage(nonce, prev, len(tx.Entries), tx.End)))
+	if tx.Version == transcript.Version && tx.Summary == "" {
+		b, _ := json.Marshal(transcript.Summary{End: tx.End, Sandbox: tx.Sandbox, CPU: tx.CPU, Cores: tx.Cores})
+		tx.Summary = string(b)
+	}
+	final, _, _, err := transcript.Final(&tx, prev)
+	if err != nil {
+		final = nil
+	}
+	tx.FinalSig = hex.EncodeToString(ed25519.Sign(priv, final))
 	j, _ := json.Marshal(tx)
 	write(t, dir, "transcript.json", j)
 	return dir
@@ -112,6 +120,45 @@ func verify(t *testing.T, wd string, args ...string) (int, string) {
 	var buf bytes.Buffer
 	st := run(append(args, "transcript.json"), wd, &buf)
 	return st, buf.String()
+}
+
+func TestSummary(t *testing.T) {
+	obs := strings.Repeat("ab", 32)
+	for name, c := range map[string]struct {
+		end, summary, says string
+		st                 int
+	}{
+		"no answer":           {"bot", `{"end":"bot","unanswered":{"obs_sha256":"` + obs + `","why":"silent","ms":150000,"api_ms":2},"ciphertext_sha256":"","sandbox":"test","cpu":"test","cores":1}`, "no answer (silent) to one more position, sha256 " + obs, 0},
+		"terms and a new one": {"finish", `{"end":"finish","terms":{"clock":5},"later":1,"ciphertext_sha256":"","sandbox":"test","cpu":"test","cores":1}`, "the summary also has later", 0},
+		"no position":         {"bot", `{"end":"bot","ciphertext_sha256":"","sandbox":"test","cpu":"test","cores":1}`, "goes with the ends", 1},
+		"another end":         {"finish", `{"end":"idle","ciphertext_sha256":"","sandbox":"test","cpu":"test","cores":1}`, "differ", 1},
+		"none":                {"finish", `{}`, "differ", 1},
+	} {
+		dir := fixtureOf(t, listed, func(tx *transcript.Transcript) { tx.End, tx.Summary = c.end, c.summary })
+		st, out := verify(t, dir, "-jwks", "jwks.json", "-loaders", "LOADERS")
+		if st != c.st || !strings.Contains(out, c.says) {
+			t.Errorf("%s: status %d:\n%s", name, st, out)
+		}
+	}
+	// The positions themselves, the unanswered one last.
+	last := sha256.Sum256([]byte("x"))
+	for file, want := range map[string]int{"\x00\n\x01\nx\n": 0, "\x00\n\x01\ny\n": 1, "\x00\n\x01\n": 1} {
+		dir := fixtureOf(t, listed, func(tx *transcript.Transcript) {
+			tx.End = "bot"
+			tx.Summary = `{"end":"bot","unanswered":{"obs_sha256":"` + hex.EncodeToString(last[:]) + `","why":"silent","ms":1,"api_ms":0},"ciphertext_sha256":"","sandbox":"test","cpu":"test","cores":1}`
+		})
+		write(t, dir, "obs.jsonl", []byte(file))
+		if st, out := verify(t, dir, "-jwks", "jwks.json", "-loaders", "LOADERS", "-obs", "obs.jsonl"); st != want {
+			t.Errorf("%q: status %d:\n%s", file, st, out)
+		}
+	}
+	// A summary changed after it was signed.
+	dir := fixture(t, listed)
+	b, _ := os.ReadFile(filepath.Join(dir, "transcript.json"))
+	write(t, dir, "transcript.json", bytes.Replace(b, []byte(`\"cores\":1`), []byte(`\"cores\":1,\"terms\":{}`), 1))
+	if st, out := verify(t, dir, "-jwks", "jwks.json", "-loaders", "LOADERS"); st != 1 || !strings.Contains(out, "FAIL  final signature") {
+		t.Errorf("status %d:\n%s", st, out)
+	}
 }
 
 func TestListedLoaderPasses(t *testing.T) {

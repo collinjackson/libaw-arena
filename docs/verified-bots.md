@@ -528,7 +528,8 @@ It checks:
 - that the nonce is the hash of the transcript's public key, your commitment, the game and the
   seat;
 - every entry's index, chain link and signature, and that each action is in the strict schema;
-- the final signature over the head, the count and the end reason;
+- the final signature over the head, the count and the summary: the end reason and, if the bot gave no answer, the
+  hash of that position ([sealed/CONTRACT.md](../sealed/CONTRACT.md#the-summary));
 - with `-obs`, a file of the referee's request bodies one per line, that each observation hashes
   to what the bot signed.
 

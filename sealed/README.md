@@ -42,7 +42,8 @@ an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon includ
   else has a role in the project that reaches the key. Then it encrypts and uploads the bot, and prints two
   blocks to send to rulesdoc on Discord. The first is public: it goes in the arena's list of bots. The second
   isn't, so send it in a direct message: it says where your sealed bot is, not how to read it.
-  It takes a minute or two; the first `check` can take 8, to rebuild the loader.
+  Rebuilding the loader takes 2 to 8 minutes, and then come your bot's own games and the upload: 6 minutes in all for a small
+  program, 10 for a 1 GB image. Cloud Shell's 5 GB disk holds about two versions of a bot that large.
 - **A new version** is the same `seal` command again. In the league it plays 6 placement games, starting from the
   old version's rating with a wide ±, and can end up in a higher or lower league. That happens at most once in 7
   days: a version that comes sooner keeps the rating and the league. The old games stay on the bot's page.
@@ -124,7 +125,7 @@ what you get.
 
 | Path | What |
 |---|---|
-| `loader/main.go` | The loader. It exchanges the VM's attestation token for your key through your workload identity provider, reads and decrypts your bundle, makes a seat key that Google's attestation binds to your bundle's commitment, the game and the seat, runs the bot, and serves the referee one game: `POST /act`, `GET /attestation`, `GET /health`, `POST /finish` (returns the signed transcript and exits). Go standard library only; `arena-api`, which it starts for an image, is Rust with the crates in [`runner/Cargo.lock`](runner/Cargo.lock) |
+| `loader/main.go` | The loader. It exchanges the VM's attestation token for your key through your workload identity provider, reads and decrypts your bundle, makes a seat key that Google's attestation binds to your bundle's commitment, the game and the seat, runs the bot, and serves the referee one game: `POST /act`, `GET /attestation`, `GET /health`, `POST /terms` (what the referee says of the game before it starts), `POST /finish` (returns the signed transcript and exits). Go standard library only; `arena-api`, which it starts for an image, is Rust with the crates in [`runner/Cargo.lock`](runner/Cargo.lock) |
 | `loader/image.go` | The sandbox of a bot that is a container image: namespaces of its own, the image as a read-only root in memory, a small `/tmp`, and a loopback where the bot API answers |
 | `loader/sandbox.go` | The sandbox of a bot that is one program: an unprivileged user, a read-only root with only a C runtime, new user/network/PID/IPC/UTS/mount namespaces, a seccomp filter with no sockets, stdin/stdout as its only channel |
 | `loader/Dockerfile` | The image. Bases and the Go toolchain pinned by digest; the Confidential Space launch policy (the operator may set only `BUNDLE`, `KMS_KEY`, `WIP`, `REFEREE_IP`, `GAME_ID`, `SEAT`, not the command) |

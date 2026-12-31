@@ -11,8 +11,8 @@ anywhere: --check only says what would change. A block that doesn't fit is refus
 
 The blocks aren't proof that the bot runs, or of who sent them. So:
 1. The new place goes under "pending" in PRIVATE.json, and the arena keeps playing from the old one.
-2. Compare the owner and the Google Cloud project it prints with who sent you the blocks. A listed bot that was never
-   sealed also needs --from-owner: say that only if its listed owner sent them.
+2. Compare the owner and the Google Cloud project it prints with who sent you the blocks. A listed bot that
+   isn't in PRIVATE.json also needs --from-owner: say that only if its listed owner sent them.
 3. Copy PRIVATE.json, use --live on the copy, play one private game from it, and run `sealed/verify` on its transcript
    with this commitment and ciphertext.
 4. Merge bots.json, and use --live on PRIVATE.json. The place before stays there under "previous"."""
@@ -108,9 +108,12 @@ def take(reg, config, text, new=None, loaders=None, from_owner=False):
     else:
         if new and any(new.values()):
             raise Refused(f"{name} is in bots.json already, so its title, owner and style stay")
-        had, before, owner = old.get("verified", {}), bots.get(name, {}), old["owner"]
-        if not had and not from_owner:
-            raise Refused(f"{name} was never sealed, so nothing ties these blocks to its owner, {owner}. If {owner} sent them, add --from-owner")
+        had, owner = old.get("verified", {}), old["owner"]
+        # What we have of it, the newest first: a pending place counts as much as the one in play.
+        have = [d[name] for d in (pending, bots) if name in d]
+        before = have[0] if have else {}
+        if not have and not from_owner:
+            raise Refused(f"{name} isn't in the private list, so nothing ties these blocks to its owner, {owner}. If {owner} sent them, add --from-owner")
         if had.get("commitment") == verified["commitment"]:
             if {k: v for k, v in before.items() if k in LAUNCH} not in ({}, launch) or had.get("ciphertext") != verified["ciphertext"] or before.get("version", n) != n:
                 raise Refused("the commitment is the one we have, and yet something else than the loader changed")
@@ -118,9 +121,10 @@ def take(reg, config, text, new=None, loaders=None, from_owner=False):
                 raise Refused(f"version {n} of {name} is in bots.json already")
             did = f"{name} version {n} with a new loader: the same bot and rating"
         else:
-            if n <= before.get("version", 0):
-                raise Refused(f"we have version {before['version']} of {name}, and this says {n}")
-            if any(before.get(k) and part(before, k) != part(launch, k) for k in ("kms_key", "wip")):
+            newest = max((b.get("version", 0) for b in have), default=0)
+            if n <= newest:
+                raise Refused(f"we have version {newest} of {name}, and this says {n}")
+            if any(b.get(k) and part(b, k) != part(launch, k) for b in have for k in ("kms_key", "wip")):
                 raise Refused(f"{name} was in another Google Cloud project before. If its author says that it moved, take {name} out of the private list first")
             did = f"{name} version {n}: a new bot program, so it plays its placement games"
         if "transcripts" in had:

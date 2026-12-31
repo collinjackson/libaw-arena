@@ -175,6 +175,11 @@ pub fn loss(s: &State, loser: PlayerId, reason: &str) -> Value {
     json!({"winners": ids(w), "losers": ids(l), "reason": reason, "day": s.day})
 }
 
+/// A version 2 transcript's signed summary (sealed/transcript's Summary); Null in version 1.
+fn summary(tx: &Value) -> Value {
+    tx["summary"].as_str().and_then(|t| serde_json::from_str(t).ok()).unwrap_or(Value::Null)
+}
+
 /// Reads one seat's transcript and checks the parts that need no signature check: the version, the
 /// game and seat, the indices and every chain link up to the signed head.
 fn read_transcript(r: &mut Report, seat: PlayerId, game: &str, tx: &Value) -> Option<Vec<Entry>> {
@@ -212,6 +217,11 @@ fn read_transcript(r: &mut Report, seat: PlayerId, game: &str, tx: &Value) -> Op
         }
         let time = if timed { e["ms"].as_u64().zip(e["api_ms"].as_u64()) } else { None };
         out.push(Entry { obs: obs.to_string(), action: action.to_string(), time });
+    }
+    // Version 2 signs its end, and what else it says of it, as one text.
+    if timed {
+        let sum = summary(tx);
+        r.check(sum["end"].is_string() && sum["end"] == tx["end"], format!("{who}: the signed summary's end {} is the transcript's {}", sum["end"], tx["end"]));
     }
     match bad {
         Some(b) => r.fail(format!("{who}: {b}")),
@@ -373,6 +383,10 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
                 }
             }
             None => r.fail(format!("seat {p} is verified, but no transcript was given for it")),
+        }
+        // What the referee told this seat's loader of the game before the first decision.
+        for (k, v) in txs.get(&p).map(summary).unwrap_or(Value::Null)["terms"].as_object().into_iter().flatten() {
+            r.check(rec[k] == *v, format!("seat {p}: signed before the first decision: {k} {v}; the record has {}", rec[k]));
         }
     }
     for p in txs.keys().filter(|p| !verified.contains(p)) {
@@ -646,6 +660,15 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
         if over.is_none() && rec["result"]["reason"] == "no answer" {
             let end = txs.get(&s.current).and_then(|t| t["end"].as_str()).unwrap_or("nothing");
             r.check(end == "bot" || end == "cap", format!("seat {}, the one to move, gave no answer: its transcript ends with {end:?}, and only \"bot\" (it stopped answering) or \"cap\" (too many decisions) shows that", s.current));
+            // Without the position, a referee could end a bot's game with one that isn't the game's.
+            let tx = txs.get(&s.current).unwrap_or(&Value::Null);
+            if tx["version"] == TRANSCRIPT_VERSION {
+                r.note(format!("seat {}: its loader doesn't sign the position it gave no answer to, so that it was the game's is the referee's word", s.current));
+            } else if check_obs {
+                let last = &summary(tx)["unanswered"];
+                let h = hex(&Sha256::digest(observation_bytes(&s, s.current, &set)));
+                r.check(last["obs_sha256"] == h.as_str(), format!("seat {}: the position it gave no answer to ({}, {} ms) has the signed hash {}; the game's is {h}", s.current, last["why"].as_str().unwrap_or("?"), last["ms"], last["obs_sha256"]));
+            }
             over = Some(loss(&s, s.current, "no answer"));
         }
         if let Some(n) = open_fuel {

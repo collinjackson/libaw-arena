@@ -135,7 +135,7 @@ dropped quietly. Every void is listed in `results.json` with its reason, and on 
   seat's machine is lost again, that seat loses, also on the operator's word. If the other sealed seat is
   out of reach too, the fault is ours, and nobody loses.
 - After two such failures of one bot's machine in a season, the operator pauses the bot and looks into it.
-- A game still going after 2.5 hours is void. Both bots' limits together allow less, so that is our fault.
+- A game still going after 2.5 hours is void. Two bots with a time limit can't take that long, so that is our fault. (A bot sealed for the first loader has none.)
 - A signed answer that is lost on its way to the referee is treated the same way: played again, never struck.
 
 A dead game should be replayed from its signed transcript into a fresh VM, from the decision it

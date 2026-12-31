@@ -80,7 +80,7 @@ fn timed(tx: &Value, ms: impl Fn(usize) -> u64) -> Value {
         prev = head.to_vec();
     }
     (tx["version"], tx["chain"]) = (json!("awbw-cs-transcript-v2"), json!(hex(&prev)));
-    tx
+    ended(&tx, "finish", None)
 }
 
 #[test]
@@ -100,6 +100,18 @@ fn without_a_clock_times_are_checked_and_not_judged() {
     let mut renamed = timed(&tx, |_| 1);
     renamed["version"] = json!("awbw-cs-transcript-v1");
     assert!(run(&rec, &renamed).first_divergence.is_some());
+}
+
+#[test]
+fn what_the_referee_said_before_the_game_is_held_against_the_record() {
+    let (rec, tx) = game(false, None);
+    let (rec, mut tx) = (clocked(&rec, 3_600_000), timed(&tx, |_| 10));
+    for (limit, ok) in [(3_600_000, true), (60_000, false)] {
+        tx["summary"] = json!(json!({"end": "finish", "terms": {"clock": {"limit_ms": limit, "api_free_ms": 1_000_000}}}).to_string());
+        let r = run(&rec, &tx);
+        assert_eq!(r.ok(), ok, "{:#?}", r.lines);
+        assert!(ok || r.first_divergence.unwrap().contains("before the first decision"));
+    }
 }
 
 /// `rec` as the referee writes it with a time limit.
@@ -309,7 +321,25 @@ fn no_answer(rec: &Value, tx: &Value, i: usize) -> (Value, Value) {
     let (mut rec, mut tx) = lost_on_time(rec, tx, sealed_move(rec, i) - 1, seat);
     rec["result"]["reason"] = json!("no answer");
     tx["end"] = json!("bot");
-    (rec, tx)
+    let mut s: libaw::State = serde_json::from_value(rec["start"].clone()).unwrap();
+    let mut dice = Xorshift::new(42);
+    for m in rec["moves"].as_array().unwrap() {
+        let a = libaw::awbw::action_from_contract(&s, &m["action"]).unwrap();
+        sim::step(&mut s, &a, &mut |l, h| dice.roll(l, h)).unwrap();
+    }
+    (rec, ended(&tx, "bot", Some(&s)))
+}
+
+/// `tx` with the summary its loader signs: the end, and the position `asked` that got no answer.
+fn ended(tx: &Value, end: &str, asked: Option<&libaw::State>) -> Value {
+    let mut tx = tx.clone();
+    let mut sum = json!({"end": end});
+    if let Some(s) = asked {
+        let set = ObsSettings { game: GAME.into(), think_ms: 1000, turn_ms: None };
+        sum["unanswered"] = json!({"obs_sha256": hex(&Sha256::digest(observation_bytes(s, s.current, &set))), "why": "silent", "ms": 150_000, "api_ms": 0});
+    }
+    (tx["end"], tx["summary"]) = (json!(end), json!(sum.to_string()));
+    tx
 }
 
 #[test]
@@ -320,10 +350,23 @@ fn a_bot_that_gives_no_answer_loses_if_its_loader_signed_that() {
     let r = run(&lost, &cut);
     assert!(r.ok(), "{:#?}", r.lines);
     for end in ["finish", "idle", "expired"] {
-        let mut t = cut.clone();
+        assert!(run(&lost, &ended(&cut, end, None)).first_divergence.unwrap().contains("gave no answer"), "{end}");
+        let mut t = cut.clone(); // only the copy outside the signed summary
         t["end"] = json!(end);
-        assert!(run(&lost, &t).first_divergence.unwrap().contains("gave no answer"), "{end}");
+        assert!(run(&lost, &t).first_divergence.unwrap().contains("signed summary"), "{end}");
     }
+    // The referee asked with a position that isn't the game's, or the loader signed none.
+    let mut s: libaw::State = serde_json::from_value(rec["start"].clone()).unwrap();
+    s.day = 7;
+    for asked in [Some(&s), None] {
+        let r = run(&lost, &ended(&cut, "bot", asked));
+        assert!(r.first_divergence.as_ref().unwrap().contains("the position it gave no answer to"), "{:#?}", r.lines);
+    }
+    // The first loader signs no position, so the rerun says that it can't check it.
+    let mut old = game(false, None).1;
+    (old["entries"], old["chain"], old["end"]) = (json!(old["entries"].as_array().unwrap()[..5]), json!(old["entries"][4]["chain"]), json!("bot"));
+    let r = run(&lost, &old);
+    assert!(r.ok() && r.lines.iter().any(|l| l.contains("referee's word")), "{:#?}", r.lines);
     // Blaming the other seat.
     let mut other = lost.clone();
     (other["result"]["winners"], other["result"]["losers"]) = (lost["result"]["losers"].clone(), lost["result"]["winners"].clone());

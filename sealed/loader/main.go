@@ -75,7 +75,8 @@ const (
 	tokenFile    = "/run/container_launcher/attestation_verifier_claims_token"
 	teeSocket    = "/run/container_launcher/teeserver.sock"
 	aad          = "awbw-cs-bundle-v1"
-	maxBody      = 8 << 20  // one observation
+	maxBody      = 8 << 20 // one observation
+	maxTerms     = 4 << 10
 	maxReply     = 64 << 10 // one bot reply line
 	maxBundle    = 1 << 30  // the sealed bundle
 	maxBot       = 3 << 29  // the bot in it, unpacked: 1.5 GB
@@ -227,7 +228,7 @@ func main() {
 		srv.mu.Lock()
 		defer srv.mu.Unlock()
 		srv.last = time.Now()
-		writeJSON(w, map[string]any{"ok": !srv.ended, "game": game, "seat": seat, "commitment": tx.Commitment,
+		writeJSON(w, map[string]any{"ok": !srv.ended, "transcript": tx.Version, "game": game, "seat": seat, "commitment": tx.Commitment,
 			"ciphertext_sha256": tx.CiphertextSHA256, "public_key": tx.PublicKey, "decisions": len(tx.Entries),
 			"ms": srv.botMS, "api_ms": srv.apiMS}) // so far; it answers between decisions
 	})
@@ -236,6 +237,7 @@ func main() {
 			"ciphertext_sha256": tx.CiphertextSHA256, "game": game, "seat": seat, "nonce": nonce})
 	})
 	mux.HandleFunc("POST /act", srv.act)
+	mux.HandleFunc("POST /terms", srv.setTerms)
 	mux.HandleFunc("POST /finish", srv.finish)
 	srv.hs = &http.Server{Addr: ":" + port, Handler: onlyFrom(referee, mux), ReadHeaderTimeout: 10 * time.Second}
 	step("ready: serving referee %s on :%s", referee, port)
@@ -257,7 +259,11 @@ type server struct {
 	botMS int64 // the sums of the entries' times
 	apiMS int64
 	done  chan struct{}
-	once  sync.Once
+	// For the summary.
+	unanswered *transcript.Unanswered
+	terms      json.RawMessage
+	asked      bool // the bot has been shown a position
+	once       sync.Once
 }
 
 func (s *server) act(w http.ResponseWriter, r *http.Request) {
@@ -270,11 +276,6 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 	defer s.mu.Unlock()
 	if s.ended {
 		http.Error(w, "game over", 410)
-		return
-	}
-	if len(s.tx.Entries) >= maxDecisions {
-		s.end("cap")
-		http.Error(w, "decision cap reached", 429)
 		return
 	}
 	var req struct {
@@ -294,10 +295,21 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", 400)
 		return
 	}
+	obs := sha256.Sum256(body)
+	if len(s.tx.Entries) >= maxDecisions {
+		s.unanswered = &transcript.Unanswered{Obs: hex.EncodeToString(obs[:]), Why: "cap"}
+		s.end("cap")
+		http.Error(w, "decision cap reached", 429)
+		return
+	}
 	start := time.Now()
+	s.asked = true
 	raw, spent, err := s.bot.timed(line.Bytes(), decisionTTL)
 	if err != nil {
 		log.Printf("act: bot failed: %v", err)
+		no := noAnswer{why: "exited"}
+		errors.As(err, &no)
+		s.unanswered = &transcript.Unanswered{Obs: hex.EncodeToString(obs[:]), Why: no.why, MS: spent.bot.Milliseconds(), APIMS: spent.api.Milliseconds()}
 		s.end("bot")
 		http.Error(w, "bot failed", 502)
 		return
@@ -309,7 +321,6 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 	}
 	i := len(s.tx.Entries)
 	prev, _ := hex.DecodeString(s.tx.Chain)
-	obs := sha256.Sum256(body)
 	ms, apiMS := spent.bot.Milliseconds(), spent.api.Milliseconds()
 	head := transcript.ChainNextTimed(prev, i, obs, reply, ms, apiMS)
 	s.tx.Chain = hex.EncodeToString(head[:])
@@ -325,6 +336,28 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 		step("first move served")
 	}
 	log.Printf("act %d: %d ms, the bot %d, the API %d", i, time.Since(start).Milliseconds(), ms, apiMS)
+}
+
+// setTerms: before the first decision the referee may say what holds in this game, such as its time limit, as one JSON object. The
+// loader signs it in the transcript and does nothing else with it: the bot never sees it. So the arena can sign new
+// things without a new loader, and can't choose them once it has seen the bot play.
+func (s *server) setTerms(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(io.LimitReader(r.Body, maxTerms+1))
+	var o map[string]json.RawMessage
+	var terms bytes.Buffer
+	if err != nil || len(body) > maxTerms || json.Unmarshal(body, &o) != nil || o == nil || json.Compact(&terms, body) != nil {
+		http.Error(w, "the terms are one JSON object of at most 4096 bytes", 400)
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.last = time.Now()
+	if !bytes.Equal(s.terms, terms.Bytes()) && (s.terms != nil || s.asked || s.ended) {
+		http.Error(w, "too late: the terms are given once, before the first decision", 409)
+		return
+	}
+	s.terms = terms.Bytes()
+	w.WriteHeader(204)
 }
 
 // finish: the referee says the game is over. The signed transcript is the reply, and a minute later the loader exits.
@@ -348,7 +381,14 @@ func (s *server) seal(why string) {
 	s.ended = true
 	s.tx.End = why
 	head, _ := hex.DecodeString(s.tx.Chain)
-	s.tx.FinalSig = hex.EncodeToString(ed25519.Sign(s.priv, transcript.FinalMessage(s.tx.Nonce, head, len(s.tx.Entries), why)))
+	sum, _ := json.Marshal(transcript.Summary{End: why, Unanswered: s.unanswered, Terms: s.terms, CiphertextSHA256: s.tx.CiphertextSHA256,
+		Sandbox: s.tx.Sandbox, CPU: s.tx.CPU, Cores: s.tx.Cores})
+	s.tx.Summary = string(sum)
+	if final, _, _, err := transcript.Final(s.tx, head); err == nil {
+		s.tx.FinalSig = hex.EncodeToString(ed25519.Sign(s.priv, final))
+	} else {
+		log.Printf("the summary can't be signed: %v", err) // a mistake of ours
+	}
 	s.bot.kill()
 	step("game ended (%s) after %d decisions; chain %s", why, len(s.tx.Entries), s.tx.Chain)
 }

@@ -27,21 +27,26 @@ import (
 	"github.com/collinjackson/libaw-arena/sealed/transcript"
 )
 
-const endTurn = `{"type":"end_turn"}`
+const (
+	endTurn = `{"type":"end_turn"}`
+	strange = `"day":-7`
+)
 
 // The ways to be bad, and how the game must end for the bot. "finish": it goes on, and the referee ends it.
 var badPrograms = map[string]string{
-	"stops reading":                "bot",
-	"stops answering":              "bot",
-	"answers without reading":      "bot",
-	"floods stdout":                "bot", // its lines are taken as the answers to later questions: bad ones
-	"a line without an end":        "bot",
-	"half an answer":               "bot",
-	"closes stdin":                 "bot",
-	"closes stdout":                "bot",
-	"exits, and its child goes on": "bot",
-	"fills the memory with files":  "bot",
-	"keeps every CPU busy":         "finish",
+	"stops reading":                 "bot",
+	"stops answering":               "bot",
+	"answers without reading":       "bot",
+	"floods stdout":                 "bot", // its lines are taken as the answers to later questions: bad ones
+	"a line without an end":         "bot",
+	"half an answer":                "bot",
+	"crashes on a strange position": "bot",
+	"stalls on a strange position":  "bot",
+	"closes stdin":                  "bot",
+	"closes stdout":                 "bot",
+	"exits, and its child goes on":  "bot",
+	"fills the memory with files":   "bot",
+	"keeps every CPU busy":          "finish",
 }
 var badImages = map[string]string{
 	"exits, and its child goes on": "bot",
@@ -91,6 +96,15 @@ func bad(how string) {
 		forever()
 	}
 	switch how {
+	case "crashes on a strange position", "stalls on a strange position":
+		for l := bufio.NewReaderSize(os.Stdin, 1<<20); ; fmt.Println(endTurn) {
+			if q, _ := l.ReadString('\n'); strings.Contains(q, strange) {
+				if how[0] == 'c' {
+					panic("a position that can't be")
+				}
+				forever()
+			}
+		}
 	case "stops reading":
 		fcntl(0, 1031, 4096)
 		forever()
@@ -272,8 +286,20 @@ func play(t *testing.T, bin *[]byte, env []string, obs []byte, game, want string
 	pub, priv, _ := ed25519.GenerateKey(nil)
 	s := &server{priv: priv, bot: b, last: time.Now(), done: make(chan struct{}), hs: &http.Server{},
 		tx: &transcript.Transcript{Version: transcript.Version, Game: game, Nonce: "n", Chain: hex.EncodeToString(make([]byte, 32))}}
-	codes := []int{}
+	terms := func(body string) int {
+		w := httptest.NewRecorder()
+		s.setTerms(w, httptest.NewRequest("POST", "/terms", strings.NewReader(body)))
+		return w.Code
+	}
+	if a, b, c, d := terms("[1]"), terms(`{"clock": 5}`), terms(`{"clock":5}`), terms(`{"clock":6}`); a != 400 || b != 204 || c != 204 || d != 409 {
+		t.Error("the terms, before the first decision:", a, b, c, d)
+	}
+	codes, honest, asked := []int{}, obs, [][]byte{}
 	for i := 0; i < turns; i++ {
+		if i == 2 && strings.Contains(t.Name(), "strange") { // the referee changes the position
+			obs = bytes.Replace(honest, []byte(`"day":1`), []byte(strange), 1)
+		}
+		asked = append(asked, obs)
 		w, start := httptest.NewRecorder(), time.Now()
 		s.act(w, httptest.NewRequest("POST", "/act", bytes.NewReader(obs)))
 		codes = append(codes, w.Code)
@@ -295,7 +321,7 @@ func play(t *testing.T, bin *[]byte, env []string, obs []byte, game, want string
 	}
 	prev := make([]byte, 32)
 	for i, e := range tx.Entries {
-		head, err := transcript.Next(tx.Version, prev, i, sha256.Sum256(obs), e)
+		head, err := transcript.Next(tx.Version, prev, i, sha256.Sum256(asked[i]), e)
 		sig, _ := hex.DecodeString(e.Sig)
 		if err != nil || !ed25519.Verify(pub, head[:], sig) {
 			t.Fatalf("entry %d: %v", i, err)
@@ -303,8 +329,19 @@ func play(t *testing.T, bin *[]byte, env []string, obs []byte, game, want string
 		prev = head[:]
 	}
 	final, _ := hex.DecodeString(tx.FinalSig)
-	if !ed25519.Verify(pub, transcript.FinalMessage(tx.Nonce, prev, len(tx.Entries), tx.End), final) {
-		t.Error("the transcript isn't signed")
+	msg, sum, _, err := transcript.Final(&tx, prev)
+	if err != nil || !ed25519.Verify(pub, msg, final) {
+		t.Error("the transcript isn't signed:", err)
+	}
+	if string(sum.Terms) != `{"clock":5}` || terms(`{"clock":7}`) != 409 {
+		t.Errorf("the terms are %s", sum.Terms)
+	}
+	// The position it gave no answer to is signed as it was sent.
+	if u := sum.Unanswered; u != nil {
+		if len(asked) != len(tx.Entries)+1 || u.Obs != fmt.Sprintf("%x", sha256.Sum256(asked[len(asked)-1])) {
+			t.Error("the signed position isn't the one it was asked")
+		}
+		t.Logf("no answer: %s after %d + %d ms", u.Why, u.MS, u.APIMS)
 	}
 	last := ""
 	if n := len(tx.Entries); n > 0 {
