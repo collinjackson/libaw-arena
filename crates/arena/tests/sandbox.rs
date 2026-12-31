@@ -341,16 +341,15 @@ fn nans_are_canonical() {
     assert_eq!(r.action, Ok(Some(libaw::actions::Action::EndTurn)));
 }
 
-/// An open bot can lose a league game on fuel, so everyone has to count the same. Season 0's baseline bot
-/// (libaw's engine and float math compiled in, reading `VIEW`) against its smallest one, with the numbers an
-/// Apple M-series Mac gave: CI's x86-64 Linux has to match. A new libaw or wasmtime may move them.
+/// An open bot can lose a league game on fuel, so everyone has to count the same. Two of season 0's modules,
+/// with the numbers an Apple M-series Mac gave: CI's x86-64 Linux has to match. A new libaw or wasmtime may move them.
 #[test]
 fn fuel_is_the_same_on_every_machine() {
     let bot = |name: &str, wasm: &[u8]| WasmBot::new(name, wasm, Limits::default()).unwrap();
     let mut bots = BTreeMap::from([
-        (101, bot("baseline", include_bytes!("../../../seasons/0/modules/59eceb250644265fb4e4c258ab157fe75a58bae854e32385ed457f97be62f6ac.wasm"))),
-        (102, bot("small", include_bytes!("../../../seasons/0/modules/59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10.wasm"))),
+        (101, bot("a", include_bytes!("../../../seasons/0/modules/59701012d7a8b177135082c7e5533044a2604862b2a694ded9e473ee22ebad10.wasm"))),
+        (102, bot("b", include_bytes!("../../../seasons/0/modules/619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d.wasm"))),
     ]);
     let rec = play(&skirmish(), &mut bots, 5, Rules { max_days: 8, ..Rules::default() });
-    assert_eq!((rec["fuel"].to_string().as_str(), rec["final_hash"].as_str().unwrap()), (r#"{"101":647514,"102":102158720}"#, "aacfe68aa908eac7"));
+    assert_eq!((rec["fuel"].to_string().as_str(), rec["final_hash"].as_str().unwrap()), (r#"{"101":97956656,"102":2382063}"#, "c2c4d03c1f528728"));
 }
