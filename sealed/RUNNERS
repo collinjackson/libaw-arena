@@ -2,4 +2,4 @@
 # files from runner/, and CI (.github/workflows/sealed-runner.yml) checks that they match. Each release
 # has THIRD_PARTY_NOTICES beside them: the licenses of what they contain.
 runner 8a7689cf8d43bb3bd414be1e777b247e640b3e0b0951a54c79709369a6c40292 https://github.com/collinjackson/libaw-arena/releases/download/runners-1/runner
-opponent 8420069266493a6aff2d3f7c7baa785badd6ad66392f4ea7ace195f97f20b9ed https://github.com/collinjackson/libaw-arena/releases/download/runners-1/opponent
+opponent b4e270496cff7a66a06dc36691691338f82b7eee18445543a8c5bd8bf2c95905 https://github.com/collinjackson/libaw-arena/releases/download/runners-1/opponent
