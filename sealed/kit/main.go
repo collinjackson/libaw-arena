@@ -36,7 +36,7 @@ or a Linux x86-64 program.
   --env FILE       KEY=VALUE lines: the bot's whole environment
   --api            a Linux program that sends bot API requests on its stdout (README.md)
   --main FILE      a Python folder's file to start (bot.py, main.py or the only one)
-  --operator ACCT  the service account of the arena's bot VMs, from its operator (to seal)
+  --operator ACCT  the service account of the arena's bot VMs, to seal: ask rulesdoc on Discord
   --project ID     your Google Cloud project (the current one)
   --backup yes|no  keep the salt in your project's Secret Manager too (asks)
   --yes            don't ask to go on

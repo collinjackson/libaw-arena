@@ -25,7 +25,8 @@ to install), upload your bot with its **Upload** button, and:
     libaw-arena/sealed/author check my-bot.wasm
     libaw-arena/sealed/author seal my-bot my-bot.wasm --project PROJECT --operator ACCOUNT
 
-`ACCOUNT` is the service account of the arena's bot VMs, which its operator gives you. In a Cloud Shell
+`ACCOUNT` is the service account of the arena's bot VMs, needed only to seal: message rulesdoc on Discord for it, or for any
+help. In a Cloud Shell
 that already has a project, leave out `--project`. On your own computer you need Go, Docker, `gcloud` and
 an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon included.
 
@@ -38,8 +39,9 @@ an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon includ
   Manager too if you keep the second copy below) and the whole project's audit log of key use; nothing else in
   the project's own policy changes. It does the check again, makes a key, a bucket and an identity pool for
   this version alone, and looks at what it made: the whole policy, who the key and the bucket name, and who
-  else has a role in the project that reaches the key. Then it encrypts and uploads the bot, and prints the two
-  blocks to send us.
+  else has a role in the project that reaches the key. Then it encrypts and uploads the bot, and prints two
+  blocks to send to rulesdoc on Discord. The first is public: it goes in the arena's list of bots. The second
+  isn't, so send it in a direct message: it says where your sealed bot is, not how to read it.
   It takes a minute or two; the first `check` can take 8, to rebuild the loader.
 - **A new version** is the same `seal` command again. In the league it plays 6 placement games, starting from the
   old version's rating with a wide ±, and can end up in a higher or lower league. That happens at most once in 7

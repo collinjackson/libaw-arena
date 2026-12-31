@@ -34,7 +34,7 @@ func gcloud(project string, args ...string) (string, error) {
 func operator(account string) (project, sa string) {
 	m := regexp.MustCompile(`^[a-z0-9-]+@([a-z0-9-]+)\.iam\.gserviceaccount\.com$`).FindStringSubmatch(account)
 	if m == nil {
-		stop("which account do the arena's bot VMs run as? Your key's policy names it. Add --operator ACCOUNT, as the arena's operator gave it to you.")
+		stop("which account do the arena's bot VMs run as? Your key's policy names it. Message rulesdoc on Discord for it, and add --operator ACCOUNT.")
 	}
 	return m[1], account
 }
@@ -308,8 +308,7 @@ version, with new placement games.`, v.Salt)
 	}
 	show := func(m map[string]any) string { b, _ := json.MarshalIndent(m, "", " "); return string(b) }
 	say(`
-Done in %.0f seconds. Send these two blocks, and nothing else, privately to the arena's operator: whoever gave you
-the --operator account.
+Done in %.0f seconds. Send these two blocks, and nothing else, to rulesdoc on Discord, in a direct message.
 
 1. Public. It goes in the arena's list of bots:
 %s
