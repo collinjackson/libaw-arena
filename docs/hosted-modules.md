@@ -8,7 +8,7 @@ unranked. The module follows the same [ABI](bot-abi.md) as a ranked bot's and ru
 
 - A **public GitHub repository** with a license file, under a license that lets others share the module: every version
   that passes is listed publicly and can be downloaded, so that its games can be rerun.
-- A **release** with the module attached, at most 8 MB. [`templates/bot`](../templates/bot) makes both on a tag.
+- A **release** with the module attached, at most 8 MB. [`templates/bot`](../templates/bot) makes both on a push to `main`.
 
 A new version is a new submission.
 

@@ -1,12 +1,17 @@
-# On a tag (git tag v1 && git push origin v1): build the module with the arena's build workflow, which has GitHub sign
-# which commit it came from, attach it to a release, and put its entry for
-# https://github.com/collinjackson/libaw-arena's bots.json in the release notes.
+# On every push to main (a merged pull request too): build the module with the arena's build workflow, which has GitHub
+# sign which commit it came from. If it differs from the latest release's, attach it to a new release named after its
+# sha256 (build-1a2b3c4d5e6f), with its entry for https://github.com/collinjackson/libaw-arena's bots.json in the notes.
+# For a name of your own, push a tag: git tag v1 && git push origin v1
 name: release
 on:
   push:
+    branches: [main]
     tags: ["v*"]
 permissions:
   contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
   build:
     permissions:
@@ -27,14 +32,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           SHA: ${{ needs.build.outputs.sha256 }}
         run: |
           NAME=$(basename "$GITHUB_REPOSITORY" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_\n-' '-' | cut -c1-32)
           mv bot.wasm "$NAME.wasm"
           echo "$SHA  $NAME.wasm" | sha256sum -c -   # the file the build job made, whatever happened to the artifact
+          if [ -z "$TAG" ]; then
+            LATEST=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=1" --jq '.[].assets[] | select(.name | endswith(".wasm")) | .digest')
+            [ "$LATEST" != "sha256:$SHA" ] || { echo "The module is the latest release's: nothing to release."; exit 0; }
+            TAG="build-$(echo "$SHA" | cut -c1-12)"
+            ! gh release view "$TAG" >/dev/null 2>&1 || { echo "$TAG is already released."; exit 0; }
+          fi
           URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$NAME.wasm"
           jq -n --arg n "$NAME" --arg r "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --arg c "$GITHUB_SHA" --arg w "$URL" --arg s "$SHA" \
             '{name: $n, repo: $r, commit: $c, wasm: $w, sha256: $s}' > entry.json
           { echo "Entry for bots.json:"; echo; echo '```json'; cat entry.json; echo '```'; } > notes.md
-          gh release create "$TAG" "$NAME.wasm" --notes-file notes.md
+          gh release create "$TAG" "$NAME.wasm" --target "$GITHUB_SHA" --notes-file notes.md

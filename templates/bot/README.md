@@ -20,9 +20,9 @@ says what it gets and what it answers.
 
 ## Enter it as an open bot
 
-Make the repo public and push a tag (`git tag v1 && git push origin v1`):
-`.github/workflows/release.yml` builds the module, attaches it to a release, and puts its
-`bots.json` entry in the release notes. Submit the release at [battlelab.tv/bots](https://battlelab.tv/bots), under "On Battle
+Make the repo public and push to `main`: whenever the module changes, `.github/workflows/release.yml`
+attaches it to a new release and puts its `bots.json` entry in the notes. To name a release yourself,
+push a tag (`git tag v1 && git push origin v1`). Submit the release at [battlelab.tv/bots](https://battlelab.tv/bots), under "On Battle
 Lab": it's checked, then plays playtests there, unranked at first
 ([hosted-modules.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/hosted-modules.md)). GitHub also signs which
 commit the module came from, which ranked games need.

@@ -19,8 +19,8 @@ sandbox. The bot is one core WebAssembly module ([bot-abi.md](bot-abi.md); `bots
 Rust side) in a public GitHub repo of yours, built from the commit you name.
 
 The quickest start is [`templates/bot`](../templates/bot): copy it into a new repo, change
-`src/lib.rs`, and push a tag (`git tag v1 && git push origin v1`). Its release workflow builds the
-module, attaches it to a GitHub release, and writes its entry into the release notes.
+`src/lib.rs`, and push to `main`. Whenever the module changes, its release workflow attaches it to a
+new GitHub release and writes its entry into the release notes.
 
 You can play your module locally against the examples:
 
