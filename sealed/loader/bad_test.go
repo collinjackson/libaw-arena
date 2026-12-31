@@ -19,6 +19,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -46,7 +47,7 @@ var badPrograms = map[string]string{
 	"closes stdout":                 "bot",
 	"exits, and its child goes on":  "bot",
 	"fills the memory with files":   "bot",
-	"keeps every CPU busy":          "finish",
+	"keeps every CPU busy":          "finish or bot", // it may starve its own answer: the test's limit is 4 s
 }
 var badImages = map[string]string{
 	"exits, and its child goes on": "bot",
@@ -348,7 +349,7 @@ func play(t *testing.T, bin *[]byte, env []string, obs []byte, game, want string
 		last = fmt.Sprintf("; the last: %s in %d + %d ms", tx.Entries[n-1].Action, *tx.Entries[n-1].MS, *tx.Entries[n-1].APIMS)
 	}
 	t.Logf("/act answered %v; the transcript has %d decisions and ends with %q%s", codes, len(tx.Entries), tx.End, last)
-	if tx.End != want {
+	if !slices.Contains(strings.Split(want, " or "), tx.End) {
 		t.Errorf("it ended with %q, not %q", tx.End, want)
 	}
 	if dead := s.bot.cmd.Process.Signal(syscall.Signal(0)); dead == nil {
