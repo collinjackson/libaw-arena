@@ -87,10 +87,21 @@ answered in that program, so `urllib`, `http.client` and `requests` work as they
     {"id": 7, "method": "GET", "path": "/games", "body": null}
     {"id": 7, "status": 200, "body": {"schemaVersion": 1, "games": [...]}}
 
-**Where the API differs** from Battle Lab's: there is one game, already started, with its CO chosen; a
-turn's 300 seconds become 110 for each decision, and then the turn ends (a rated reply that takes over 120
-is a strike, so it ends before that); there are no rate limits and no
-test games. Your bot sees the same positions and options.
+**Where the API differs** from Battle Lab's:
+
+- there is one game, already started, with its CO chosen, and no test games;
+- a turn's 300 seconds become 110 for each decision, and then the turn ends (a rated reply that takes over 120 is a
+  strike, so it ends before that);
+- there are no rate limits, and every option stays valid until your next action (Battle Lab forgets the oldest
+  when there are very many);
+- `fogOfWar` says whether the game is in fog. Battle Lab always says `false`;
+- game, version and option ids are the packed API's own.
+
+Your bot sees the same positions, the same options in the same order, and the same previews.
+
+**Checking the packed API.** `runner/tests/parity.py` puts the same positions through Battle Lab's own code and the packed
+API, and compares every answer: the board, each unit's and building's options, a preview of each kind of action,
+requests that must be refused, and the end of the turn. CI does it on two maps for every change.
 
 Everything below is what `author` does for you, and how to do it by hand.
 

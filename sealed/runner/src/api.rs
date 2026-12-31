@@ -78,7 +78,7 @@ impl Api {
             None => {
                 let game = obs["game"].as_str().unwrap_or("game").to_string();
                 let seed = Sha256::digest(format!("botSeed\0{game}\0{me}"))[..8].iter().map(|b| format!("{b:02x}")).collect();
-                *g = Some(Seat { game: format!("{game}-p{}", number(&v, me)), seed, view: v, me, version: 1, mine: true, answer: None, turn_started: now(), legal: None,
+                *g = Some(Seat { game: format!("{game}-p{me}"), seed, view: v, me, version: 1, mine: true, answer: None, turn_started: now(), legal: None,
                     generation: 1, lease: None, paused: false, updated: now(), receipts: BTreeMap::new() });
             }
         }
@@ -252,7 +252,7 @@ fn version(body: &Value) -> Result<u64, (u16, &'static str)> {
 }
 
 impl Seat {
-    fn name(&self, p: PlayerId) -> String { format!("p{}", number(&self.view, p)) }
+    fn name(&self, p: PlayerId) -> String { format!("p{}", (p)) }
     fn current(&self) -> String {
         let other = self.view.players.iter().find(|p| p.id != self.me).map_or(self.me, |p| p.id);
         self.name(if self.mine { self.me } else { other })
@@ -303,7 +303,7 @@ impl Seat {
     fn cos(&self) -> Value {
         let mine = self.view.player(self.me).map(|p| co_id(p.co.name()));
         let players: Vec<Value> = self.view.players.iter().map(|p| json!({"playerId": self.name(p.id), "coId": co_id(p.co.name()), "ready": true})).collect();
-        let cos: Vec<Value> = data().cos.as_object().into_iter().flatten().map(|(n, _)| {
+        let cos: Vec<Value> = data().co_names.0.iter().map(|n| {
             let mut c = co_doc(n);
             let ok = Some(co_id(n)) == mine;
             for (k, v) in [("id", json!(co_id(n))), ("name", json!(n)), ("nameZh", json!(n)), ("baseTier", Value::Null), ("tags", json!([])), ("available", json!(ok))] {
@@ -429,11 +429,15 @@ impl Seat {
 
 // ---------- names ----------
 
-struct Data { terrain: Value, units: Value, cos: Value }
+struct Data { terrain: Value, units: Value, cos: Value, unit_names: Names, co_names: Names }
 fn data() -> &'static Data {
     static D: OnceLock<Data> = OnceLock::new();
-    let read = |t| serde_json::from_str(t).expect("libaw's data");
-    D.get_or_init(|| Data { terrain: read(include_str!("../data/terrain.json")), units: read(include_str!("../data/units.json")), cos: read(include_str!("../data/cos.json")) })
+    const UNITS: &str = include_str!("../data/units.json");
+    const COS: &str = include_str!("../data/cos.json");
+    fn read<T: serde::de::DeserializeOwned>(t: &str) -> T {
+        serde_json::from_str(t).expect("libaw's data")
+    }
+    D.get_or_init(|| Data { terrain: read(include_str!("../data/terrain.json")), units: read(UNITS), cos: read(COS), unit_names: read(UNITS), co_names: read(COS) })
 }
 
 /// A libaw unit name as the API's.
@@ -482,11 +486,26 @@ fn co_id(name: &str) -> String {
         n => n.to_lowercase().chars().filter(char::is_ascii_alphanumeric).collect(),
     }
 }
-/// A player's number, 1 for the first to move.
-fn number(v: &State, p: PlayerId) -> usize {
-    let mut o: Vec<_> = v.players.iter().map(|p| (p.order, p.id)).collect();
-    o.sort_unstable();
-    1 + o.iter().position(|x| x.1 == p).unwrap_or(0)
+/// The names in one of libaw's tables, in the order of its file. A map read by serde_json loses it.
+struct Names(Vec<String>);
+impl<'de> serde::Deserialize<'de> for Names {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Keys;
+        impl<'de> serde::de::Visitor<'de> for Keys {
+            type Value = Names;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a table")
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(self, mut m: A) -> Result<Names, A::Error> {
+                let mut out = vec![];
+                while let Some((k, _)) = m.next_entry::<String, serde::de::IgnoredAny>()? {
+                    out.push(k);
+                }
+                Ok(Names(out))
+            }
+        }
+        d.deserialize_map(Keys)
+    }
 }
 fn unit_id(v: &State, id: UnitId) -> String {
     v.units.get(&id).map_or_else(|| format!("unit_{id}"), |u| format!("{}_{id}", unit_type(u.kind.name()).to_lowercase()))
@@ -556,8 +575,8 @@ fn reference() -> &'static (Value, Value) {
         let rename = |m: &Value| Value::Object(m.as_object().into_iter().flatten().map(|(k, v)| (unit_type(k), v.clone())).collect());
         let damage: Map<String, Value> = r["damage"].as_object().into_iter().flatten()
             .map(|(a, slots)| (unit_type(a), Value::Object(slots.as_object().into_iter().flatten().map(|(s, row)| (s.clone(), rename(row))).collect()))).collect();
-        let units: Vec<Value> = tables().units().map(|(k, _)| {
-            let (name, u) = (k.name(), &data().units[k.name()]);
+        let units: Vec<Value> = data().unit_names.0.iter().map(|name| {
+            let (name, u) = (name.as_str(), &data().units[name]);
             let armed = r["damage"].get(name).is_some();
             let how = match u["move_type"].as_str().unwrap_or("") {
                 _ if name == "Sub" => "SEA_SUB",
@@ -575,9 +594,12 @@ fn reference() -> &'static (Value, Value) {
 }
 
 fn board(v: &State, me: PlayerId, current: &str) -> Value {
-    let p = |id: PlayerId| format!("p{}", number(v, id));
+    let p = |id: PlayerId| format!("p{id}");
     let (mut props, mut structures) = (vec![], vec![]);
-    for (&(x, y), b) in &v.buildings {
+    // In the order of the observation: places by column then row, and units by number, all compared as text.
+    let mut places: Vec<_> = v.buildings.iter().collect();
+    places.sort_by_key(|((x, y), _)| (x.to_string(), y.to_string()));
+    for (&(x, y), b) in places {
         let t = tile_type(b.terrain);
         let id = place_id(v, (x, y));
         if t == "PIPE_SEAM" {
@@ -596,7 +618,7 @@ fn board(v: &State, me: PlayerId, current: &str) -> Value {
         }
     }
     let mut order: Vec<_> = v.players.iter().collect();
-    order.sort_by_key(|p| p.order);
+    order.sort_by_key(|p| p.id);
     let players: Vec<Value> = order.iter().map(|q| {
         let name = q.co.name();
         let base = data().cos[name]["scop"]["PowerStars"].as_i64().unwrap_or(0) * 90_000;
@@ -604,7 +626,9 @@ fn board(v: &State, me: PlayerId, current: &str) -> Value {
         json!({"id": p(q.id), "coId": co_id(name), "funds": q.funds, "powerMeter": q.meter / 10, "powerState": match q.power { Power::None => "NONE", Power::Cop => "COP", Power::Scop => "SCOP" },
             "powerUses": uses, "teamId": null, "eliminated": q.eliminated, "co": co_doc(name)})
     }).collect();
-    let units: Vec<Value> = v.units.values().filter(|u| u.owner == me || u.carried_by.is_none()).map(|u| {
+    let mut sorted: Vec<_> = v.units.values().collect();
+    sorted.sort_by_key(|u| u.id.to_string());
+    let units: Vec<Value> = sorted.into_iter().filter(|u| u.owner == me || u.carried_by.is_none()).map(|u| {
         let (x, y) = u.carried_by.and_then(|t| v.units.get(&t)).map_or((u.x, u.y), |t| (t.x, t.y));
         let mut o = json!({"id": unit_id(v, u.id), "type": unit_type(u.kind.name()), "ownerId": p(u.owner), "x": x, "y": y, "hp": u.hp.display().map(|h| 10 * h as u32), "fuel": u.fuel,
             "ammo": if tables().unit(u.kind).ammo == 0 { -1 } else { u.ammo }, "hasActed": u.moved || u.stunned, "ghost": false, "stunned": u.stunned,

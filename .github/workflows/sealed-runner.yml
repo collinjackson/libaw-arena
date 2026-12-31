@@ -99,3 +99,30 @@ jobs:
           printf '#!/bin/sh\n' > bad/bot;                                                       refused bad/bot "It's a script"
           (cd bad && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);            refused bad/bot "built for AARCH64"
           (cd bad && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);           refused bad/bot "It's a Mac program"
+
+  # The packed bot API answers as Battle Lab's own does (sealed/README.md, "Checking the packed API"). It
+  # follows Battle Lab's main branch, so it can also fail when that changes: then the runner needs the change too.
+  same-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: collinjackson/battle-lab
+          path: battle-lab
+      - name: Build libaw's awbw-replay at the runner's own version, and the packed API
+        shell: bash
+        run: |
+          rev=$(grep -oE 'git\+https://github.com/collinjackson/libaw(\?[^#"]*)?#[0-9a-f]{40}' sealed/runner/Cargo.lock | head -1 | cut -d'#' -f2)
+          git init -q libaw && git -C libaw fetch -q --depth 1 https://github.com/collinjackson/libaw "$rev" && git -C libaw checkout -q FETCH_HEAD
+          (cd libaw && cargo build --release --bin awbw-replay)
+          (cd sealed/runner && cargo build --release --locked --features parity --bin parity && cargo test --release --locked --lib)
+          pip install -q aiohttp
+      - name: The same positions through both
+        shell: bash
+        run: |
+          python3 sealed/runner/tests/straits.py > straits.json
+          P=sealed/runner/target/release/parity
+          for seed in 1 2 3 4 5 6; do $P play straits.json $seed 14 70; $P play maps/skirmish.json $seed 14 70; done > positions
+          python3 sealed/runner/tests/parity.py battle-lab libaw/target/release/awbw-replay libaw/data $P --show 2 < positions
