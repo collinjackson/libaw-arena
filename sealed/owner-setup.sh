@@ -65,10 +65,12 @@ else
     --issuer-uri https://confidentialcomputing.googleapis.com/ --allowed-audiences https://sts.googleapis.com \
     --attribute-mapping "$MAP" --attribute-condition "$COND"
 fi
-# The pool, and nobody else, may use the key and read the bundle.
-g kms keys add-iam-policy-binding "$KEY" --location "$REGION" --keyring "$RING" \
+# The pool, and nobody else, may use the key and read the bundle. A new pool takes a moment to be known everywhere.
+E=$(mktemp); trap 'rm -f "$E"' EXIT
+grant() { local i; for i in $(seq 24); do gcloud "$@" --project "$PROJECT" -q >/dev/null 2>"$E" && return; sleep "${GRANT_WAIT:-5}"; done; cat "$E" >&2; exit 1; }
+grant kms keys add-iam-policy-binding "$KEY" --location "$REGION" --keyring "$RING" \
   --member "principalSet://iam.googleapis.com/$POOLPATH/*" --role roles/cloudkms.cryptoKeyDecrypter
-g storage buckets add-iam-policy-binding "gs://$BUCKET" \
+grant storage buckets add-iam-policy-binding "gs://$BUCKET" \
   --member "principalSet://iam.googleapis.com/$POOLPATH/*" --role roles/storage.objectViewer
 # Cloud KMS data-access audit logs: every key release (Decrypt) is then a log line in your project,
 # naming the attested VM, that the operator can't suppress. Reconcile them against the published
@@ -89,7 +91,7 @@ if sys.argv[2:] == ["add"] and missing:
     mine.setdefault("auditLogConfigs", []).extend({"logType": t} for t in sorted(missing))
     json.dump(p, open(sys.argv[1], "w"))
 sys.exit(1 if missing or any(l.get("exemptedMembers") for l in rows) else 0)' "$@"; }
-  T=$(mktemp); trap 'rm -f "$T"' EXIT
+  T=$(mktemp); trap 'rm -f "$E" "$T"' EXIT
   gcloud projects get-iam-policy "$PROJECT" --format=json > "$T" && [ -s "$T" ] || { echo "Couldn't read the project's IAM policy, so the audit log wasn't changed." >&2; exit 1; }
   if ! logged "$T" add; then
     g projects set-iam-policy "$PROJECT" "$T"

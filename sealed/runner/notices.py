@@ -1,8 +1,8 @@
 """Writes THIRD_PARTY_NOTICES: the license of everything inside the programs that build-runner.sh builds. It runs in
-that build (Dockerfile), on the sources it used, and fails if one has no license text or one it doesn't know.
+that build (Dockerfile), with the Python it packs, on the sources it used, and fails if one has no license text or one it doesn't know.
 
   notices.py PYTHON_DIST CARGO_METADATA_JSON MUSL_COPYRIGHT RUST_DOC_DIR > THIRD_PARTY_NOTICES"""
-import collections, html, json, pathlib, re, sys
+import collections, html, json, pathlib, platform, re, sys
 
 dist, meta, musl, rust = sys.argv[1:5]
 dist = pathlib.Path(dist)
@@ -29,6 +29,11 @@ found = {re.sub(r"^LICENSE\.|\.txt$", "", f.name): f for f in (dist / "licenses"
 for key, name in PYTHON.items():
     add(name, *[found[key]] if key in found else [])
 unknown = set(found) - set(PYTHON) - LEFT_OUT
+# What CPython has inside, which its LICENSE leaves out: its documentation lists it (Doc/license.rst of that version).
+# This runs on the Python that is shipped, so another version stops here until its list is added.
+here = pathlib.Path(__file__).parent / "licenses"
+add("Software inside CPython", here / f"CPython-{platform.python_version()}.rst")
+add("HACL*, inside CPython (its hash functions)", here / "HACL.txt")
 add("musl, the C library", musl)
 add("The Rust standard library and what it contains", *(pathlib.Path(rust) / f for f in ("rust/COPYRIGHT-library.html", "cargo/LICENSE-MIT", "cargo/LICENSE-APACHE")))
 

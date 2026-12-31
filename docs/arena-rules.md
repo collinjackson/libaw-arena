@@ -18,6 +18,7 @@
 - **Standings:** 2 points a win, 1 a draw.
 - **Rated seasons** have their own rules on top of these (machine, time control, day-limit rule,
   rating, and what happens when a game dies): [seasons.md](seasons.md).
+- **Pipe Seams are walls.** An attack on one is illegal for every bot in a rated game, though AWBW allows it.
 
 ## Game records
 

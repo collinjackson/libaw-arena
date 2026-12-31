@@ -100,8 +100,9 @@ jobs:
           (cd bad && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);            refused bad/bot "built for AARCH64"
           (cd bad && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);           refused bad/bot "It's a Mac program"
 
-  # The packed bot API answers as Battle Lab's own does (sealed/README.md, "Checking the packed API"). It
-  # follows Battle Lab's main branch, so it can also fail when that changes: then the runner needs the change too.
+  # The packed bot API answers as Battle Lab's own does (sealed/README.md, "Checking the packed API"). Battle
+  # Lab is at a fixed commit. After a change to its server/bot_api.py, make the same change in sealed/runner
+  # and move `ref` to it.
   same-api:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -110,6 +111,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: collinjackson/battle-lab
+          ref: 087df866a4e91a1cbc954f286a689e0db7b7e389
           path: battle-lab
       - name: Build libaw's awbw-replay at the runner's own version, and the packed API
         shell: bash
@@ -126,3 +128,8 @@ jobs:
           P=sealed/runner/target/release/parity
           for seed in 1 2 3 4 5 6; do $P play straits.json $seed 14 70; $P play maps/skirmish.json $seed 14 70; done > positions
           python3 sealed/runner/tests/parity.py battle-lab libaw/target/release/awbw-replay libaw/data $P --show 2 < positions
+      - name: The same whole games through both
+        shell: bash
+        run: |
+          for seed in 1 2 3; do echo "straits.json $seed 14"; echo "maps/skirmish.json $seed 14"; done |
+            python3 sealed/runner/tests/games.py battle-lab libaw/target/release/awbw-replay libaw/data sealed/runner/target/release/parity

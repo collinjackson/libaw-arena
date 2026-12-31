@@ -1,2 +1,6 @@
 # The programs `sealed/author` packs a bot in: name, SHA-256, where it is. build-runner.sh builds the same
-# files from runner/, and CI (.github/workflows/sealed-runner.yml) checks that they match.
+# files from runner/, and CI (.github/workflows/sealed-runner.yml) checks that they match. Each release
+# has THIRD_PARTY_NOTICES beside them: the licenses of what they contain.
+runner 5cc21065d6eb321af70a1c3efb760f1b98f207875ba3daa3364bc26828ecac94 https://github.com/collinjackson/libaw-arena/releases/download/runners-1/runner
+python-runner 09bfc1ab21ffe8954a5a7b7ece3861b614bad14c2f15a34d15d4add32d77eec7 https://github.com/collinjackson/libaw-arena/releases/download/runners-1/python-runner
+opponent 9691c70fc43ca9fdd5c8293138582af73112693dc11ef80d95b1a84c7d967508 https://github.com/collinjackson/libaw-arena/releases/download/runners-1/opponent

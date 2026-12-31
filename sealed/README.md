@@ -95,13 +95,16 @@ answered in that program, so `urllib`, `http.client` and `requests` work as they
 - there are no rate limits, and every option stays valid until your next action (Battle Lab forgets the oldest
   when there are very many);
 - `fogOfWar` says whether the game is in fog. Battle Lab always says `false`;
+- attacks on Pipe Seams aren't offered. In rated games they are illegal for every bot; Battle Lab's playtests allow them;
 - game, version and option ids are the packed API's own.
 
 Your bot sees the same positions, the same options in the same order, and the same previews.
 
 **Checking the packed API.** `runner/tests/parity.py` puts the same positions through Battle Lab's own code and the packed
 API, and compares every answer: the board, each unit's and building's options, a preview of each kind of action,
-requests that must be refused, and the end of the turn. CI does it on two maps for every change.
+requests that must be refused, and the end of the turn. `runner/tests/games.py` plays whole games through each, with the
+same bot and the same dice, and compares every request, answer and move. CI does both on two maps for every change,
+against a fixed commit of Battle Lab.
 
 Everything below is what `author` does for you, and how to do it by hand.
 
@@ -124,7 +127,7 @@ what you get.
 | `seal/` | Packs your bot, its env file and a random salt, encrypts them (AES-256-GCM) under a fresh data key, and has your KMS key wrap that key. Prints the commitment and the ciphertext's SHA-256 to publish |
 | `verify/` | Checks a seat's signed transcript: Google's signature on the seat token, its claims, the loader digest, the nonce, the commitment, every chain link and signature, and optionally every observation's hash |
 | `author`, `kit/` | The command above. It runs `build-loader.sh`, `owner-setup.sh` and `seal` for you, and checks what they made |
-| `runner/`, [`RUNNERS`](RUNNERS) | The programs a WebAssembly module, a Python bot or an `--api` program is packed in, and their SHA-256s. They run inside the sandbox, as the bot. `build-runner.sh` rebuilds them |
+| `runner/`, [`RUNNERS`](RUNNERS) | The programs a WebAssembly module, a Python bot or an `--api` program is packed in, and their SHA-256s. They run inside the sandbox, as the bot. `build-runner.sh` rebuilds them, with `THIRD_PARTY_NOTICES`: the licenses of what they contain, [published beside them](https://github.com/collinjackson/libaw-arena/releases/tag/runners-1) |
 | `owner-setup.sh` | Sets up your side in your project: key, bucket, one pool and provider whose attribute condition is your key-release policy, the grants, and KMS audit logs. Rerun it to move to a new loader digest |
 | [`LOADERS`](LOADERS) | The approved loader digests, each with the commit it builds from, the date and a one-line changelog. `verify` and the registry check accept only these (see [Approved loaders](#approved-loaders)) |
 | `build-loader.sh` | The reproducible build: `local` (Docker) or `cloud` (Cloud Build into your own Artifact Registry). Prints the digest |

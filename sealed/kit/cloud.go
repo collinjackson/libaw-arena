@@ -216,7 +216,7 @@ func seal(name, path string, o options) {
 		stop("the project's own IAM grants changed during the setup, which this doesn't do. Nothing was sealed. If you or someone else didn't change them, compare them with %s.",
 			filepath.Join(dir, "policy-before.json"))
 	}
-	if !logged(after) {
+	if !logged(after) && (serr == nil || strings.Contains(string(out), "audit log")) { // else it stopped before that
 		stop("the audit log of your keys isn't on for every use of them, and it's how you'd notice one you didn't expect. Nothing was sealed. Turn on Data Read and Data Write for Cloud KMS, with nobody exempted, and try again: https://console.cloud.google.com/iam-admin/audit?project=%s\n%s", project, tail())
 	}
 	if serr != nil {

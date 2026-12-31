@@ -58,6 +58,7 @@ type cloud struct {
 	Fail      map[string]string // part of a command: its error
 	Condition string            // added to every policy
 	Lax       bool              // every new pool gets a second provider
+	Slow      int               // how many more grants fail, since a new pool isn't known everywhere yet
 	Log       []string
 }
 
@@ -79,6 +80,12 @@ func fakeGcloud(args []string) {
 			fmt.Fprintln(os.Stderr, "ERROR: "+why)
 			os.Exit(1)
 		}
+	}
+	if c.Slow > 0 && strings.Contains(line, "add-iam-policy-binding") {
+		c.Slow--
+		c.save()
+		fmt.Fprintln(os.Stderr, "ERROR: NOT_FOUND: Requested entity was not found.")
+		os.Exit(1)
 	}
 	var words []string
 	opt := map[string]string{}
@@ -605,6 +612,15 @@ func TestTheProofIsKept(t *testing.T) {
 	if v.Program != sum(read(dir+"bot")) || v.Env != sum(read(dir+"env")) {
 		t.Error(v)
 	}
+}
+
+func TestANewPoolTakesAMoment(t *testing.T) {
+	r := start(t, cloud{Slow: 3})
+	r.env = append(r.env, "GRANT_WAIT=0")
+	r.seal(true)
+	r = start(t, cloud{Slow: 1000})
+	r.env = append(r.env, "GRANT_WAIT=0")
+	has(t, r.seal(false), "the setup failed", "Requested entity was not found")
 }
 
 func TestRetireGoesOnAfterAFailure(t *testing.T) {
