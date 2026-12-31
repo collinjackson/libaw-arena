@@ -438,6 +438,8 @@ func explain(r report) string {
 		s = "it prints more than its answers: " + detail + ". The loader takes every line on stdout as the next answer, so print anything else to stderr."
 	case "noreply":
 		s = "it didn't answer (" + detail + "). It can write only to /tmp, and reach only the bot API, at the address in BATTLE_LAB_BOT_URL."
+	case "slow":
+		s = "it chose no action in 110 seconds (" + detail + "), and in a game its turn would end there. If it was waiting: it can reach only the bot API, at the address in BATTLE_LAB_BOT_URL."
 	case "schema":
 		s = "an answer isn't an action the loader accepts (" + detail + "). sealed/CONTRACT.md has the form."
 	case "strikes":

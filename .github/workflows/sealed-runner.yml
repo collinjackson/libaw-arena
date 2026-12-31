@@ -77,6 +77,7 @@ jobs:
           for l in python node java go; do docker build -q -t "bot-$l" "sealed/tests/images/$l"; sealed/author check "bot-$l"; done
           sealed/author check sealed/kit/testdata/bot.py
           mkdir one && cp sealed/tests/images/node/bot.mjs one/ && echo 'KEY=1' > one/.env
+          echo '{"dependencies": {"@node-rs/crc32": "1.10.6"}}' > one/package.json
           sealed/author check one --start "node bot.mjs"
       - name: A WebAssembly module (Counterpoint v4, from its own repository)
         run: |
@@ -94,7 +95,7 @@ jobs:
           prog '' 'fmt.Println(`{"type":"end_turn"}`)';                            refused "made no move" bad/bot
           (cd bad && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);  refused "built for AARCH64" bad/bot
           printf 'import sys\nsys.exit(3)\n' > idle/bot.py;                       refused "ended" idle --start "python bot.py"
-          printf 'import time\ntime.sleep(1e6)\n' > idle/bot.py;                  refused "no answer\|slow\|time" idle --start "python bot.py"
+          printf 'import time\ntime.sleep(1e6)\n' > idle/bot.py;                  refused "no action in 110 seconds" idle --start "python bot.py"
           docker build -q -t none - <<< $'FROM scratch\nLABEL a=b' && refused "no command\|--start\|CMD" none
       - uses: actions/checkout@v5
         with:

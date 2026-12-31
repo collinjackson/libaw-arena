@@ -173,6 +173,9 @@ func authorGame(bin, env []byte, args []string) (r gameReport) {
 				r.Reply = short(raw)
 				return fail("schema: decision %d: %v", r.Decisions, err)
 			}
+			if bytes.Contains(action, []byte(`"error":"no answer in time"`)) { // arena-api's (runner/src/api.rs)
+				return fail("slow: decision %d", r.Decisions)
+			}
 			if !bytes.Contains(action, []byte(`"type":"end_turn"`)) {
 				r.Moves++
 			}
