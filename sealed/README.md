@@ -32,7 +32,8 @@ an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon includ
 - **`check`** rebuilds the loader, compares it with [`LOADERS`](LOADERS), and plays three short games in
   its sandbox: moving first, moving second and in fog. It says what is wrong if the bot prints extra lines,
   is too slow or makes a move that isn't legal. It needs no Google account.
-- **`seal`** does the check again, makes the key, the bucket and the key's policy in your project, checks that
+- **`seal`** does the check again, makes the key, the bucket and the key's policy in your project, turns on the
+  whole project's audit log of key use (nothing else in the project's own policy changes), checks that
   only the loader can use them, and encrypts and uploads the bot. It ends with the one block to send us.
 - **A new version** is the same `seal` command again: a new entry, with a new rating. The old version plays
   until we enter the new one. Then stop it with `sealed/author retire my-bot 1`.

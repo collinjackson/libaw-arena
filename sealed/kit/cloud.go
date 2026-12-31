@@ -116,6 +116,10 @@ func seal(name, path string, o options) {
 	checkName(name)
 	opProject, opAccount := operator(o.operator)
 	project := preflight(o, opProject)
+	before, err := gcloud(project, "projects", "get-iam-policy", project, "--format=json")
+	if err != nil {
+		stop("%v", err)
+	}
 	pool, key, bucket := name+"-pool", name+"-kek", project+"-"+name
 	if len(bucket) > 63 {
 		stop("the bucket's name, %s, would be over 63 characters. Use a shorter name for the bot.", bucket)
@@ -137,7 +141,7 @@ func seal(name, path string, o options) {
 	provider := fmt.Sprintf("%s-v%d", name, n)
 	bundle := fmt.Sprintf("gs://%s/v%d", bucket, n)
 	if !o.yes {
-		what := "In " + project + " this makes a key, a bucket, an identity pool and an audit log setting for " + name + ", for about 6 cents a month."
+		what := "In " + project + " this makes a key, a bucket and an identity pool for " + name + ", and turns on the whole project's audit log of key use, for about 6 cents a month."
 		if n > 1 {
 			what = fmt.Sprintf("This makes version %d of %s in %s. A new version is a new entry with a new rating.", n, name, project)
 		}
@@ -162,6 +166,20 @@ func seal(name, path string, o options) {
 		"OPERATOR_PROJECT="+opProject, "OPERATOR_SA="+opAccount)
 	out, err := setup.CombinedOutput()
 	os.WriteFile(filepath.Join(dir, "setup.log"), out, 0o600)
+	after, perr := gcloud(project, "projects", "get-iam-policy", project, "--format=json")
+	if perr != nil {
+		stop("%v", perr)
+	}
+	if strings.Contains(before, "cloudkms.googleapis.com") {
+		step("the audit log of your keys was already on")
+	} else {
+		step("turned on the audit log of your keys, a setting of the whole project %s: each time a key is used, you get a line", project)
+	}
+	if a, b := grants(before), grants(after); a != b {
+		os.WriteFile(filepath.Join(dir, "policy-before.json"), []byte(before), 0o600)
+		stop("the project's own IAM grants changed during the setup, which this doesn't do. Nothing was sealed. If you or someone else didn't change them, compare them with %s.",
+			filepath.Join(dir, "policy-before.json"))
+	}
 	tail := func() string { s := string(out); return s[max(0, len(s)-2500):] }
 	if err != nil {
 		stop("the setup failed:\n%s", tail())
@@ -255,6 +273,24 @@ version: a new entry with a new rating.`, v.Salt)
 	if n > 1 {
 		say("Version %d plays until we enter this one. After that: sealed/author retire %s %d", n-1, name, n-1)
 	}
+}
+
+// grants is a project's IAM policy without its audit settings and etag, in one fixed order.
+func grants(policy string) string {
+	var p struct{ Bindings []map[string]any }
+	if err := json.Unmarshal([]byte(policy), &p); err != nil {
+		stop("the project's IAM policy: %v", err)
+	}
+	var list []string
+	for _, b := range p.Bindings {
+		if m, ok := b["members"].([]any); ok {
+			slices.SortFunc(m, func(x, y any) int { return strings.Compare(fmt.Sprint(x), fmt.Sprint(y)) })
+		}
+		j, _ := json.Marshal(b)
+		list = append(list, string(j))
+	}
+	slices.Sort(list)
+	return strings.Join(list, "\n")
 }
 
 // audit looks at the key, the bucket and the policy as they are now: "" or what is wrong.
