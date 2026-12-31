@@ -1,5 +1,5 @@
 # The programs `sealed/author` uses: name, SHA-256, where it is. build-runner.sh builds the same
 # files from runner/, and CI (.github/workflows/sealed-runner.yml) checks that they match. Each release
 # has THIRD_PARTY_NOTICES beside them: the licenses of what they contain.
-runner 4eaa825cc454c64888d589fa856766f7d508610678f92abc7e67d7803d5b9c01 https://github.com/collinjackson/libaw-arena/releases/download/runners-1/runner
-opponent 77fbbbbebacbfdbcf75f9b001be4a0dbbe7116704fc291bb038d42fb61806d58 https://github.com/collinjackson/libaw-arena/releases/download/runners-1/opponent
+runner d5343a3a42ec1815630a13bd36ba339ac6d77bec46d15aaf01cf1d7d072975f7 https://github.com/collinjackson/libaw-arena/releases/download/runners-1/runner
+opponent be5d3b1fd7876c79ac3f21649edc222410681eed5e12f649cc22c47c2c87dfc7 https://github.com/collinjackson/libaw-arena/releases/download/runners-1/opponent
