@@ -611,8 +611,12 @@ before: native bots on a clock don't replay, so their transcripts are what's che
 
 Exit status 0 means every check passed; 1, one failed; 3, the replay passed but the signatures
 weren't checked (`--no-signatures`, or no Go). `--verify BIN` uses a `verify` you built. State
-hashes are libaw's, so verify a game with the libaw this repo pinned when it was played. The formats,
-and what a pre-canonical game leaves unchecked, are in [observations.md](observations.md).
+hashes are libaw's, and a newer libaw can hash a state differently. If an old game fails for that, build the tool with
+the libaw that its record names (`libaw`), or, if it names none, the one this repo pinned on the day it was played:
+
+    cargo update -p libaw --precise COMMIT && cargo build --release --bin arena
+
+The formats, and what a pre-canonical game leaves unchecked, are in [observations.md](observations.md).
 
 ## Not built yet
 

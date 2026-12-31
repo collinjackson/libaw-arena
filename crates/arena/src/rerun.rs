@@ -324,10 +324,12 @@ fn own_libaw() -> &'static str {
     include_str!("../../../Cargo.lock").split_once("collinjackson/libaw#").map_or("", |(_, c)| c.get(..40).unwrap_or(""))
 }
 
-/// For a fuel mismatch: a module pays by the byte for the host's answers, and `VIEW` can be longer in another libaw.
+/// For a mismatch that another libaw could explain: it may hash the state differently, and a module pays fuel by the byte
+/// for the host's answers, which can be longer.
 fn other_libaw(rec: &Value) -> String {
     match rec["libaw"].as_str() {
-        Some(c) if !own_libaw().starts_with(c) => format!(" (the game was played with libaw {c} and this tool has {}: fuel compares only on the same one)", own_libaw()),
+        Some(c) if !own_libaw().starts_with(c) => format!(" (the game was played with libaw {c} and this tool has {}: hashes and fuel compare for certain only on the same one, docs/verified-bots.md)", own_libaw()),
+        None => format!(" (the record doesn't say which libaw the game was played with; this tool has {})", own_libaw()),
         _ => String::new(),
     }
 }
@@ -514,7 +516,7 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
                             let h = hex(&Sha256::digest(observation_bytes(&s, me, &set)));
                             r.observations_checked += 1;
                             if h != e.obs {
-                                r.fail(format!("{at}: the observation the seat signed ({}) isn't the one recomputed from the game ({h})", e.obs));
+                                r.fail(format!("{at}: the observation the seat signed ({}) isn't the one recomputed from the game ({h}){}", e.obs, other_libaw(rec)));
                                 break;
                             }
                         }
@@ -612,7 +614,7 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
         }
         let h = view::state_hash(&s);
         if m["state"] != h.as_str() {
-            r.fail(format!("{at}: the state after {} is {h}, not the record's {}", m["action"], m["state"]));
+            r.fail(format!("{at}: the state after {} is {h}, not the record's {}{}", m["action"], m["state"], other_libaw(rec)));
             break;
         }
         r.moves += 1;
