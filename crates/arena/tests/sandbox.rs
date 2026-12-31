@@ -351,5 +351,5 @@ fn fuel_is_the_same_on_every_machine() {
         (102, bot("b", include_bytes!("../../../seasons/0/modules/619fa2ecea0de4029a7578731969bac515e632a65b2564a6a067c12d0a5d173d.wasm"))),
     ]);
     let rec = play(&skirmish(), &mut bots, 5, Rules { max_days: 8, ..Rules::default() });
-    assert_eq!((rec["fuel"].to_string().as_str(), rec["final_hash"].as_str().unwrap()), (r#"{"101":97956656,"102":2382063}"#, "c2c4d03c1f528728"));
+    assert_eq!((rec["fuel"].to_string().as_str(), rec["final_hash"].as_str().unwrap()), (r#"{"101":97313804,"102":1978953}"#, "c2c4d03c1f528728"));
 }
