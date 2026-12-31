@@ -395,7 +395,7 @@ func has(t *testing.T, out string, want ...string) {
 func TestNothingIsLeftBehind(t *testing.T) {
 	r := start(t, cloud{})
 	r.env = append(r.env, "CHECK_FAILS=1")
-	has(t, r.author(false, "check", "bot", "--env", "bot.env"), "it only ended its turns")
+	has(t, r.author(false, "check", "bot", "--env", "bot.env"), "it made no move")
 
 	r = start(t, cloud{Fail: map[string]string{"print-access-token": "sign in again"}})
 	has(t, r.seal(false), "sign in again")

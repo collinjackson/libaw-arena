@@ -1,4 +1,4 @@
-# The Confidential Space loader image. Build context: sealed/ (see build-loader.sh, which builds it
+# The Confidential Space loader image. Build context: made by build-loader.sh, which builds it
 # reproducibly: BuildKit, SOURCE_DATE_EPOCH, rewrite-timestamp).
 # Both bases are pinned by digest (linux/amd64 manifests), and so is the Go toolchain (go1.25.14 in
 # that golang image; GOTOOLCHAIN=local so it never downloads another). The loader is a static Go
@@ -10,6 +10,13 @@ COPY go.mod ./
 COPY transcript/ transcript/
 COPY loader/ loader/
 RUN go build -trimpath -buildvcs=false -ldflags="-buildid= -s -w" -o /loader ./loader && go version && sha256sum /loader
+
+# The bot API that a bot in a container image talks to (image.go): a static Rust program from this repository.
+FROM --platform=linux/amd64 rust:1.99-alpine@sha256:44819b27be4c97b0e4d7203bd2e02c4820f97700211b6a37fb4c246a2de59383 AS api
+ENV RUSTUP_TOOLCHAIN=1.99.1 CARGO_INCREMENTAL=0 RUSTFLAGS="--remap-path-prefix=/usr/local/cargo=/cargo"
+COPY api/ /src/
+WORKDIR /src/sealed/runner
+RUN cargo build --release --locked --no-default-features --bin arena-api && cp target/release/arena-api /arena-api && sha256sum /arena-api
 
 # The runtime base: distroless cc-debian12 (glibc, root), since the bot is an ordinary glibc binary.
 FROM --platform=linux/amd64 gcr.io/distroless/cc-debian12@sha256:6dc8478fd8e790ae427aeff51e588573dec83b13adb7e5d10505a717927009b5 AS base
@@ -25,6 +32,7 @@ RUN rm -rf /sbx/tmp /sbx/var/tmp /sbx/run /sbx/home /sbx/root /sbx/var/lib/dpkg 
 FROM base
 COPY --from=sandbox /sbx /sandbox
 COPY --from=build /loader /loader
+COPY --from=api /arena-api /arena-api
 # Confidential Space launch policy: the operator may set only these variables, may not change the
 # command, and the container's own log goes to Cloud Logging (the loader logs its steps and the
 # attestation claims; never the bot's output). Owners' key-release conditions pin BUNDLE, KMS_KEY

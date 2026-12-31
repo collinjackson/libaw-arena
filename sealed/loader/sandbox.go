@@ -23,6 +23,7 @@
 package main
 
 import (
+	"bufio"
 	"errors"
 	"fmt"
 	"io"
@@ -74,9 +75,12 @@ func (s *sandboxed) kill() {
 	}
 }
 
-// startSandboxed runs bin as `bot stdio` in the sandbox: with namespaces if the container allows
+// startSandboxed runs an image as it is (image.go), and a program as `bot stdio` in the sandbox: with namespaces if the container allows
 // them, else with the filter alone.
 func startSandboxed(bin []byte, env []string) (*sandboxed, error) {
+	if isImage(bin) {
+		return startImage(bin, env)
+	}
 	f, err := memfd(bin)
 	if err != nil {
 		return nil, fmt.Errorf("memfd: %w", err)
@@ -186,8 +190,9 @@ func sandboxChild() {
 
 // Seccomp (x86_64). Default allow, with the calls below refused (EPERM): no new sockets of any
 // family, so no network at all, and none of the usual ways out of a sandbox.
+var noSockets = []uint32{41, 42, 43, 49, 50, 53, 288} // socket connect accept bind listen socketpair accept4
+
 var denied = []uint32{
-	41, 42, 43, 49, 50, 53, 288, // socket connect accept bind listen socketpair accept4
 	101, 310, 311, // ptrace process_vm_readv process_vm_writev
 	165, 166, 155, 161, 272, 308, // mount umount2 pivot_root chroot unshare setns
 	425, 426, 427, // io_uring_*
@@ -199,6 +204,39 @@ var denied = []uint32{
 }
 
 func filter() []syscall.SockFilter {
+	return calls(append(append([]uint32{}, noSockets...), denied...), nil)
+}
+
+// botFilter is for a program in an image (image.go): the same, but it may use TCP over IPv4 and unnamed socket
+// pairs. Any other family gets "not supported", as on a machine without it: IPv6, UDP, raw, packet, netlink, named
+// or abstract unix sockets, and vsock, which no network namespace holds back.
+func botFilter() []syscall.SockFilter {
+	const (
+		ld, jeq, and, ret = 0x20, 0x15, 0x54, 0x06
+		allow, none       = 0x7fff0000, 0x00050000 | 97 // EAFNOSUPPORT
+	)
+	return calls(denied, []syscall.SockFilter{
+		{Code: jeq, Jt: 0, Jf: 10, K: 41}, // socket
+		{Code: ld, K: 16},                 // the family
+		{Code: jeq, Jt: 0, Jf: 7, K: syscall.AF_INET},
+		{Code: ld, K: 24}, // the type, without its flags
+		{Code: and, K: 0xf},
+		{Code: jeq, Jt: 0, Jf: 4, K: syscall.SOCK_STREAM},
+		{Code: ld, K: 32}, // the protocol
+		{Code: jeq, Jt: 1, Jf: 0, K: 0},
+		{Code: jeq, Jt: 0, Jf: 1, K: syscall.IPPROTO_TCP},
+		{Code: ret, K: allow},
+		{Code: ret, K: none},
+		{Code: jeq, Jt: 0, Jf: 4, K: 53}, // socketpair
+		{Code: ld, K: 16},
+		{Code: jeq, Jt: 0, Jf: 1, K: syscall.AF_UNIX},
+		{Code: ret, K: allow},
+		{Code: ret, K: none},
+	})
+}
+
+// calls is a filter that refuses the given calls and namespace flags, asks more about some, and allows the rest.
+func calls(refused []uint32, more []syscall.SockFilter) []syscall.SockFilter {
 	const (
 		ld     = 0x20 // BPF_LD|BPF_W|BPF_ABS
 		jeq    = 0x15 // BPF_JMP|BPF_JEQ|BPF_K
@@ -221,9 +259,10 @@ func filter() []syscall.SockFilter {
 		{Code: jeq, Jt: 0, Jf: 1, K: 435}, // clone3: ENOSYS, so libc falls back to clone (checked below)
 		{Code: ret, K: enosy},
 	}
-	for _, nr := range denied {
+	for _, nr := range refused {
 		p = append(p, syscall.SockFilter{Code: jeq, Jt: 0, Jf: 1, K: nr}, syscall.SockFilter{Code: ret, K: eperm})
 	}
+	p = append(p, more...)
 	return append(p,
 		syscall.SockFilter{Code: jeq, Jt: 0, Jf: 3, K: 56}, // clone with any namespace flag
 		syscall.SockFilter{Code: ld, K: 16},                // args[0], low 32 bits
@@ -250,16 +289,19 @@ func selftest() {
 		log.Fatal(err)
 	}
 	step("selftest: bot in the sandbox (%s)", sb.mode)
-	b, _ := io.ReadAll(os.Stdin)
-	for _, l := range strings.Split(string(b), "\n") {
-		if strings.TrimSpace(l) == "" {
-			continue
+	in := bufio.NewReader(os.Stdin)
+	for {
+		l, err := in.ReadString('\n')
+		if strings.TrimSpace(l) != "" {
+			r, err := sb.ask([]byte(strings.TrimSpace(l)), decisionTTL)
+			if err != nil {
+				log.Fatalf("selftest: %v", err)
+			}
+			fmt.Println(string(r))
 		}
-		r, err := sb.ask([]byte(l), 60*time.Second)
 		if err != nil {
-			log.Fatalf("selftest: %v", err)
+			break
 		}
-		fmt.Println(string(r))
 	}
 	sb.kill()
 }

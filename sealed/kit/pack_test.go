@@ -31,15 +31,3 @@ func TestProgram(t *testing.T) {
 		}
 	}
 }
-
-func TestFolderLeavesSecretsOut(t *testing.T) {
-	dir := t.TempDir()
-	for _, n := range []string{"bot.py", ".env", "venv/pyvenv.cfg", "venv/x.py", "data/book.json"} {
-		os.MkdirAll(filepath.Dir(filepath.Join(dir, n)), 0o755)
-		os.WriteFile(filepath.Join(dir, n), []byte("x"), 0o644)
-	}
-	files, main := python(dir, true, "")
-	if len(files) != 2 || main != "bot.py" {
-		t.Errorf("%d files, starting %s", len(files), main)
-	}
-}

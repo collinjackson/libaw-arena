@@ -12,12 +12,16 @@ publish = false
 [workspace]
 
 [features]
+default = ["arena"]
+# The referee's crate and its WebAssembly engine. arena-api needs neither, so the loader builds quickly.
+arena = ["dep:libaw-arena", "dep:arena-abi"]
 python = []
-parity = []
+parity = ["arena"]
 
 [[bin]]
 name = "runner"
 path = "src/main.rs"
+required-features = ["arena"]
 
 [[bin]]
 name = "python-runner"
@@ -27,6 +31,7 @@ required-features = ["python"]
 [[bin]]
 name = "opponent"
 path = "src/opponent.rs"
+required-features = ["arena"]
 
 # The comparison with Battle Lab's API (tests/parity.py), never shipped.
 [[bin]]
@@ -34,14 +39,19 @@ name = "parity"
 path = "src/parity.rs"
 required-features = ["parity"]
 
+# The bot API for a bot that is a container image: part of the loader (../loader/Dockerfile).
+[[bin]]
+name = "arena-api"
+path = "src/arena_api.rs"
+
 [lib]
 name = "sealed_runner"
 path = "src/lib.rs"
 
 [dependencies]
 # The referee's own wasm sandbox and rules, so a module plays sealed as it does in the open.
-libaw-arena = { path = "../../crates/arena" }
-arena-abi = { path = "../../crates/abi" }
+libaw-arena = { path = "../../crates/arena", optional = true }
+arena-abi = { path = "../../crates/abi", optional = true }
 libaw = { git = "https://github.com/collinjackson/libaw" }
 serde = "1"
 serde_json = "1"

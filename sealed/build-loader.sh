@@ -13,7 +13,7 @@
 # linux/amd64, SOURCE_DATE_EPOCH=0 with rewrite-timestamp (every file and the image config get the
 # same fixed time), no provenance or SBOM attestations (they carry build times and hosts), OCI media
 # types. loader/Dockerfile pins both bases and the Go toolchain by digest and builds with -trimpath
-# and no build ID. The build context is only go.mod, loader/ and transcript/ (no tests).
+# and no build ID. The build context is go.mod, loader/ and transcript/ (no tests), and the Rust crates of arena-api.
 #
 # The same source gives the same digest from either builder. An owner runs `local` and pins the
 # digest it prints, not one anyone handed them.
@@ -37,6 +37,9 @@ cp "$HERE/loader/Dockerfile" "$CTX/loader/"
 for f in "$HERE"/loader/*.go "$HERE"/transcript/*.go; do
   case $f in *_test.go) ;; *) cp "$f" "$CTX/$(basename "$(dirname "$f")")/" ;; esac
 done
+# arena-api: the tracked and new files of the crates it is built from.
+(cd "$HERE/.." && for f in Cargo.toml Cargo.lock crates sealed/runner; do [ -e "$f" ] && find "$f" -name target -prune -o -type f -print; done \
+  | grep -v -e '/tests/' -e '^sealed/runner/python/' -e '^sealed/runner/licenses/' | sort | tar cf - -T -) | (mkdir -p "$CTX/api" && tar xf - -C "$CTX/api")
 if [ "$WHERE" = local ]; then
   docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
     docker buildx create --name "$BUILDER" --driver docker-container --driver-opt "image=$BUILDKIT" >/dev/null

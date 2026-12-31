@@ -161,14 +161,3 @@ func folder(dir string) (files []file, left []string, err error) {
 	})
 	return files, left, err
 }
-
-// isPython says whether this is a Python bot, packed.
-func isPython(bot []byte) bool {
-	i := bytes.LastIndex(bot, []byte(magic))
-	if i < 0 || len(bot) < i+20 {
-		return false
-	}
-	n := int(binary.LittleEndian.Uint32(bot[i+16:]))
-	var h struct{ Kind string }
-	return n <= len(bot)-i-20 && json.Unmarshal(bot[i+20:i+20+n], &h) == nil && h.Kind == "python"
-}

@@ -63,6 +63,7 @@ import (
 	"net/url"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -76,6 +77,8 @@ const (
 	aad          = "awbw-cs-bundle-v1"
 	maxBody      = 8 << 20  // one observation
 	maxReply     = 64 << 10 // one bot reply line
+	maxBundle    = 1 << 30  // the sealed bundle
+	maxBot       = 3 << 29  // the bot in it, unpacked: 1.5 GB
 	port         = "8080"
 	maxDecisions = 4000              // one game: the 2026-12-06 pilot game took 858
 	decisionTTL  = 150 * time.Second // one reply
@@ -109,6 +112,12 @@ func must(v string) string {
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == sandboxArg {
 		sandboxChild() // the sandbox's own first stage (sandbox.go); never returns
+	}
+	if len(os.Args) > 1 && os.Args[1] == imageArg {
+		imageChild() // the same for an image (image.go), and its last step before the bot
+	}
+	if len(os.Args) > 1 && os.Args[1] == botArg {
+		botChild()
 	}
 	log.SetFlags(log.LstdFlags | log.LUTC)
 	if len(os.Args) > 1 && os.Args[1] == "selftest" {
@@ -192,6 +201,8 @@ func main() {
 		log.Fatalf("loader: start bot: %v", err)
 	}
 	step("bot started in the sandbox (%s)", bot.mode)
+	bin, plain, sealed = nil, nil, nil
+	debug.FreeOSMemory() // the sandbox has its own copy
 
 	tx := &transcript.Transcript{
 		Version: transcript.Version, Game: game, Seat: seat,
@@ -503,13 +514,13 @@ func call(method, u, tok string, body []byte, out any) error {
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	c := &http.Client{Timeout: 60 * time.Second}
+	c := &http.Client{Timeout: 5 * time.Minute} // an image can be a few hundred MB
 	resp, err := c.Do(req)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
-	b, err := io.ReadAll(io.LimitReader(resp.Body, 512<<20))
+	b, err := io.ReadAll(io.LimitReader(resp.Body, maxBundle))
 	if err != nil {
 		return err
 	}
@@ -535,7 +546,7 @@ func open(dek, sealed []byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return g.Open(nil, sealed[:12], sealed[12:], []byte(aad))
+	return g.Open(sealed[12:12], sealed[:12], sealed[12:], []byte(aad)) // in place: an image is large
 }
 
 func untar(tgz []byte) (bin, env, salt []byte, err error) {
@@ -552,9 +563,12 @@ func untar(tgz []byte) (bin, env, salt []byte, err error) {
 		if err != nil {
 			return nil, nil, nil, err
 		}
-		b, err := io.ReadAll(io.LimitReader(tr, 512<<20))
+		b, err := io.ReadAll(io.LimitReader(tr, maxBot+1))
 		if err != nil {
 			return nil, nil, nil, err
+		}
+		if len(b) > maxBot {
+			return nil, nil, nil, fmt.Errorf("%s is over %d MB", h.Name, maxBot>>20)
 		}
 		switch strings.TrimPrefix(h.Name, "./") {
 		case "bot":

@@ -18,7 +18,6 @@ import (
 	"os/signal"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -32,12 +31,11 @@ sealed/author move NAME VERSION         let the arena's new loader run it too: t
 sealed/author move NAME VERSION --done  then, once the arena has switched, stop the old loader
 sealed/author retire NAME VERSION       stop an old version, once the new one plays
 
-BOT is a WebAssembly module (.wasm), a Python file or folder that uses Battle Lab's bot API,
-or a Linux x86-64 program.
+BOT is a container image, a folder with a Dockerfile, or a folder and --start. The bot runs as it is, in any
+language, and finds Battle Lab's bot API at the address in BATTLE_LAB_BOT_URL.
 
-  --env FILE       KEY=VALUE lines: the bot's whole environment
-  --api            a Linux program that sends bot API requests on its stdout (README.md)
-  --main FILE      a Python folder's file to start (bot.py, main.py or the only one)
+  --start COMMAND  how a folder's bot starts, such as "node bot.js" or "python bot.py"
+  --env FILE       KEY=VALUE lines to add to the bot's environment
   --operator ACCT  the service account of the arena's bot VMs, to seal: ask rulesdoc on Discord
   --project ID     your Google Cloud project (the current one)
   --backup yes|no  keep the salt in your project's Secret Manager too (asks)
@@ -104,8 +102,8 @@ func step(f string, a ...any) {
 }
 
 type options struct {
-	env, main, project, backup, operator string
-	api, yes, done                       bool
+	env, start, project, backup, operator string
+	api, yes, done                        bool
 }
 
 func main() {
@@ -115,7 +113,7 @@ func main() {
 	f := flag.NewFlagSet("author", flag.ExitOnError)
 	f.Usage = func() { fmt.Fprint(os.Stderr, usage) }
 	f.StringVar(&o.env, "env", "", "")
-	f.StringVar(&o.main, "main", "", "")
+	f.StringVar(&o.start, "start", "", "")
 	f.StringVar(&o.project, "project", "", "")
 	f.StringVar(&o.operator, "operator", os.Getenv("ARENA_OPERATOR"), "")
 	f.StringVar(&o.backup, "backup", "", "")
@@ -134,18 +132,12 @@ func main() {
 	if o.backup != "" && o.backup != "yes" && o.backup != "no" {
 		stop("--backup is yes or no.")
 	}
-	here := func(p string) string {
-		if p == "" || filepath.IsAbs(p) {
-			return p
-		}
-		return filepath.Join(os.Getenv("AUTHOR_WD"), p)
-	}
 	again := "" // the options that sealing needs too
 	if o.api {
 		again += " --api"
 	}
-	if o.main != "" {
-		again += " --main " + o.main
+	if o.start != "" {
+		again += fmt.Sprintf(" --start %q", o.start)
 	}
 	if o.env != "" {
 		again += " --env " + o.env
@@ -154,10 +146,14 @@ func main() {
 	switch {
 	case len(words) == 2 && words[0] == "check":
 		machine()
-		check(prepare(here(words[1]), o), o)
+		check(prepare(words[1], o), o)
 		say("\nReady to seal: sealed/author seal NAME %s%s", words[1], again)
+	case len(words) == 3 && words[0] == "pack": // only the file that would be sealed, for tests/images.py
+		if err := os.WriteFile(here(words[2]), prepare(words[1], o), 0o644); err != nil {
+			stop("%v", err)
+		}
 	case len(words) == 3 && words[0] == "seal":
-		seal(words[1], here(words[2]), o)
+		seal(words[1], words[2], o)
 	case len(words) == 3 && words[0] == "move":
 		move(words[1], words[2], o)
 	case len(words) == 3 && words[0] == "retire":
@@ -166,6 +162,14 @@ func main() {
 		fmt.Fprint(os.Stderr, usage)
 		os.Exit(2)
 	}
+}
+
+// here is a path as the author wrote it, from the folder they are in.
+func here(p string) string {
+	if p == "" || filepath.IsAbs(p) {
+		return p
+	}
+	return filepath.Join(os.Getenv("AUTHOR_WD"), p)
 }
 
 func read(p string) []byte {
@@ -197,13 +201,16 @@ func sum(b []byte) string { return fmt.Sprintf("sha256:%x", sha256.Sum256(b)) }
 
 // prepare gives the one Linux program that is sealed, whatever the author's bot is.
 func prepare(path string, o options) []byte {
-	st, err := os.Stat(path)
-	if err != nil {
-		stop("%v", err)
-	}
 	if o.env != "" {
 		checkEnv(read(o.env))
 	}
+	// A WebAssembly module or one Linux program is sealed as it is. Anything else becomes a container image.
+	st, err := os.Stat(here(path))
+	single := err == nil && !st.IsDir() && !strings.HasSuffix(path, ".py")
+	if !single {
+		return imageTar(imageOf(path, o))
+	}
+	path = here(path)
 	packed := func(runner, kind, main string, files []file) []byte {
 		r := theRunner(runner)
 		packedIn = sum(r)
@@ -212,11 +219,6 @@ func prepare(path string, o options) []byte {
 			stop("%v", err)
 		}
 		return b
-	}
-	if st.IsDir() || strings.HasSuffix(path, ".py") {
-		files, main := python(path, st.IsDir(), o.main)
-		step("a Python bot: %s and %d more files, packed with Python 3.13", main, len(files)-1)
-		return packed("python-runner", "python", main, files)
 	}
 	b := read(path)
 	if strings.HasPrefix(string(b), "\x00asm") {
@@ -241,63 +243,6 @@ func checkEnv(b []byte) {
 			stop("the env file's line %d isn't KEY=VALUE, and the loader would skip it.", i+1)
 		}
 	}
-}
-
-func python(path string, dir bool, main string) ([]file, string) {
-	if !dir {
-		return []file{{filepath.Base(path), read(path)}}, filepath.Base(path)
-	}
-	files, left, err := folder(path)
-	if err != nil {
-		stop("%v", err)
-	}
-	if len(left) > 0 {
-		say("       left out of the bot: %s", strings.Join(left, ", "))
-	}
-	has := func(n string) bool { return slices.ContainsFunc(files, func(f file) bool { return f.name == n }) }
-	if main == "" {
-		var top []string
-		for _, f := range files {
-			if strings.HasSuffix(f.name, ".py") && !strings.Contains(f.name, "/") {
-				top = append(top, f.name)
-			}
-		}
-		switch {
-		case has("bot.py"):
-			main = "bot.py"
-		case has("main.py"):
-			main = "main.py"
-		case len(top) == 1:
-			main = top[0]
-		default:
-			stop("which file starts the bot? Say it with --main FILE.")
-		}
-	}
-	if !has(main) {
-		stop("the folder has no %s.", main)
-	}
-	if has("requirements.txt") && !slices.ContainsFunc(files, func(f file) bool { return strings.HasPrefix(f.name, "site-packages/") }) {
-		step("installing requirements.txt beside the bot")
-		t := tempDir()
-		out, err := exec.Command("python3", "-m", "pip", "install", "-q", "--disable-pip-version-check", "--no-compile", "--only-binary", ":all:",
-			"--python-version", "3.13", "--platform", "any", "--target", t, "-r", filepath.Join(path, "requirements.txt")).CombinedOutput()
-		if err != nil {
-			stop("pip couldn't install requirements.txt for a sealed bot, which can use only packages written in Python alone (no numpy or torch):\n%s", out)
-		}
-		more, _, err := folder(t)
-		if err != nil {
-			stop("%v", err)
-		}
-		for _, f := range more {
-			files = append(files, file{"site-packages/" + f.name, f.data})
-		}
-	}
-	for _, f := range files {
-		if strings.HasSuffix(f.name, ".so") || strings.HasSuffix(f.name, ".pyd") {
-			stop("%s is compiled code. A sealed Python bot can use only packages written in Python alone (README.md, \"What a Python bot can't do\").", f.name)
-		}
-	}
-	return files, main
 }
 
 // theRunner is one of the programs a bot is packed in: RUNNERS pins it by its SHA-256.
@@ -432,17 +377,14 @@ func check(bot []byte, o options) (digest string) {
 		put("env", read(o.env), 0o600)
 		env = append(env, "-e", "AUTHOR_ENV=/kit/env")
 	}
-	if isPython(bot) {
-		imports(kit, image)
-	}
 	build := exec.Command("go", "test", "-c", "-o", filepath.Join(kit, "check.test"), "./loader")
 	build.Env = append(os.Environ(), "GOOS=linux", "GOARCH=amd64", "CGO_ENABLED=0")
 	if out, err := build.CombinedOutput(); err != nil {
 		stop("the check didn't build:\n%s", out)
 	}
 	step("playing three short games in the loader's sandbox (2 CPUs, 8 GB, no network)")
-	// The two options let the sandbox make its own namespaces, as it can in Confidential Space.
-	args := append([]string{"run", "--rm", "--network", "none", "--cpus", "2", "--memory", "8g", "--cap-add", "SYS_ADMIN", "--security-opt", "seccomp=unconfined",
+	// The rights a container has in Confidential Space: Docker's usual ones, and no filter or profile of its own.
+	args := append([]string{"run", "--rm", "--network", "none", "--cpus", "2", "--memory", "8g", "--security-opt", "no-new-privileges", "--security-opt", "seccomp=unconfined",
 		"--security-opt", "apparmor=unconfined", "-v", kit + ":/kit:ro", "--entrypoint", "/kit/check.test"}, env...)
 	cmd := exec.Command("docker", append(args, image, "-test.run", "^TestAuthorCheck$", "-test.timeout", "60m")...)
 	pipe, _ := cmd.StdoutPipe()
@@ -487,34 +429,6 @@ func check(bot []byte, o options) (digest string) {
 	return digest
 }
 
-// imports asks the packed Python bot, in the loader's image, which of its imports can't work.
-func imports(kit, image string) {
-	out, err := exec.Command("docker", "run", "--rm", "--network", "none", "-v", kit+":/kit:ro", "--entrypoint", "/kit/bot", image, "imports").Output()
-	if err != nil {
-		stop("Python couldn't read the bot's files: %v\n%s", err, out)
-	}
-	bad := 0
-	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		var m struct {
-			File, Name, Problem string
-			Line                int
-			Optional            bool
-		}
-		if json.Unmarshal([]byte(l), &m) != nil {
-			continue
-		}
-		if m.Optional {
-			say("       note: %s, line %d: %s", m.File, m.Line, m.Problem)
-			continue
-		}
-		bad++
-		fmt.Fprintf(os.Stderr, "\n%s, line %d: %s\n", m.File, m.Line, m.Problem)
-	}
-	if bad > 0 {
-		stop("the bot can't run sealed with %d of its lines as they are (above).", bad)
-	}
-}
-
 func scanner(r io.Reader) *bufio.Scanner {
 	s := bufio.NewScanner(r)
 	s.Buffer(nil, 1<<20)
@@ -525,16 +439,18 @@ func explain(r report) string {
 	kind, detail, _ := strings.Cut(r.Problem, ": ")
 	var s string
 	switch kind {
+	case "started":
+		s = detail + "."
 	case "extra":
 		s = "it prints more than its answers: " + detail + ". The loader takes every line on stdout as the next answer, so print anything else to stderr."
 	case "noreply":
-		s = "it didn't answer (" + detail + "). If it needs a file, the network or another program: the sandbox has none."
+		s = "it didn't answer (" + detail + "). It can write only to /tmp, and reach only the bot API, at the address in BATTLE_LAB_BOT_URL."
 	case "schema":
 		s = "an answer isn't an action the loader accepts (" + detail + "). sealed/CONTRACT.md has the form."
 	case "strikes":
 		s = "it gives answers a referee would refuse, and each ends its turn:\n  " + strings.Join(r.Strikes, "\n  ")
 	case "idle":
-		s = "it only ended its turns."
+		s = "it made no move. A bot that never asked the bot API anything may have the address written in its code: it must read BATTLE_LAB_BOT_URL."
 	default:
 		s = r.Problem
 	}
@@ -543,7 +459,7 @@ func explain(r report) string {
 		s += "\nIt wrote: " + r.Reply
 	}
 	if t := strings.TrimSpace(r.Said); t != "" {
-		s += "\nThe end of its stderr:\n" + t
+		s += "\nThe end of what it printed:\n" + t
 	}
 	return s
 }
