@@ -407,7 +407,7 @@ func check(bot []byte, o options) (digest string) {
 		if r.Won {
 			result = "won"
 		}
-		say("       %s: %d replies, slowest %.1f s (the first %.1f s), %.1f s of thinking in all, %s on day %d", r.Game, r.Decisions, float64(r.Slowest)/1000, float64(r.First)/1000, float64(r.Bot)/1000, result, r.Day)
+		say("       %s: %d replies, slowest %.1f s (the first %.1f s), %.1f s of thinking in all (%.1f s a day), %s on day %d", r.Game, r.Decisions, float64(r.Slowest)/1000, float64(r.First)/1000, float64(r.Bot)/1000, float64(r.Bot)/1000/float64(max(r.Day, 1)), result, r.Day)
 		if r.Sandbox != "namespaces+seccomp" && r.Sandbox != "image" {
 			say("       note: Docker here refused the sandbox its own namespaces, so this check was a little looser than a real game")
 		}

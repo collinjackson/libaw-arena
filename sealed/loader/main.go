@@ -219,7 +219,8 @@ func main() {
 		srv.mu.Lock()
 		defer srv.mu.Unlock()
 		writeJSON(w, map[string]any{"ok": !srv.ended, "game": game, "seat": seat, "commitment": tx.Commitment,
-			"ciphertext_sha256": tx.CiphertextSHA256, "public_key": tx.PublicKey, "decisions": len(tx.Entries)})
+			"ciphertext_sha256": tx.CiphertextSHA256, "public_key": tx.PublicKey, "decisions": len(tx.Entries),
+			"ms": srv.botMS, "api_ms": srv.apiMS}) // so far; it answers between decisions
 	})
 	mux.HandleFunc("GET /attestation", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"seat_token": seatToken, "public_key": tx.PublicKey, "commitment": tx.Commitment,
@@ -244,6 +245,8 @@ type server struct {
 	hs    *http.Server
 	last  time.Time
 	ended bool
+	botMS int64 // the sums of the entries' times
+	apiMS int64
 	done  chan struct{}
 	once  sync.Once
 }
@@ -303,6 +306,7 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 	s.tx.Chain = hex.EncodeToString(head[:])
 	s.tx.Entries = append(s.tx.Entries, transcript.Entry{I: i, Obs: hex.EncodeToString(obs[:]), Action: string(reply), MS: &ms, APIMS: &apiMS,
 		Chain: s.tx.Chain, Sig: hex.EncodeToString(ed25519.Sign(s.priv, head[:]))})
+	s.botMS, s.apiMS = s.botMS+ms, s.apiMS+apiMS
 	s.last = time.Now()
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("X-Decision", fmt.Sprint(i))

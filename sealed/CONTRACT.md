@@ -97,6 +97,10 @@ them up. (Transcripts of version 2, `awbw-cs-transcript-v2`. Version 1, from the
 - A bot that gives no answer in 110 seconds through the API ends its turn, and that decision's time counts. If the
   loader gets no reply at all in 150 seconds, or the bot exits, the game ends for it (`"end": "bot"`), and that last decision has no entry.
 
+`GET /health` gives the referee both sums so far, so that it can stop a game that a bot has lost on time; the signed
+entries are what counts. The loader itself has no limit for a whole game, and the bot API doesn't show one
+(`clockInitialSeconds` is null): a limit is a rule of the league or event, which can change without a new loader.
+
 A bot can think in one thread while another keeps the API busy, and `ms` then leaves out part of its thinking. That is why `api_ms`
 is signed too: a rule about time can limit both.
 

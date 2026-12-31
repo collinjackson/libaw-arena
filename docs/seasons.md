@@ -89,7 +89,7 @@ These formats are stable for the pilot; a change gets a new version string and a
   sealed seat; older games' records are at the same place, `records/GAME.json`), and for each sealed seat `transcripts.SEAT`:
   `url`, `jwks` (Google's keys saved at the time), `sha256` (of the transcript's bytes),
   `decisions`, `end`, `verify`, `loader`, `commitment`, `cpu`, `cores`.
-- **Transcripts** are the loader's own format, unchanged: `awbw-cs-transcript-v1`
+- **Transcripts** are the loader's own format, unchanged: `awbw-cs-transcript-v1`, or `-v2` from newer loaders
   ([sealed/transcript](../sealed/transcript/transcript.go)). Each entry signs the decision's index,
   the sha256 of the observation (the referee's raw request body, byte for byte) and the exact reply.
 - **Observations** are the referee's request bodies to the seat. Since 2026-12-13 a verified seat
