@@ -102,7 +102,7 @@ jobs:
 
   # The packed bot API answers as Battle Lab's own does (sealed/README.md, "Checking the packed API"). Battle
   # Lab is at a fixed commit. After a change to its server/bot_api.py, make the same change in sealed/runner
-  # and move `ref` to it.
+  # and move `ref` to it, and libaw's to the one Battle Lab runs then.
   same-api:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -113,11 +113,14 @@ jobs:
           repository: collinjackson/battle-lab
           ref: 087df866a4e91a1cbc954f286a689e0db7b7e389
           path: battle-lab
-      - name: Build libaw's awbw-replay at the runner's own version, and the packed API
+      - uses: actions/checkout@v5
+        with: # the rules Battle Lab runs, for its own side of the comparison
+          repository: collinjackson/libaw
+          ref: 204d18e171088a607748f8ef954660fc7ab236db
+          path: libaw
+      - name: Build Battle Lab's rules and the packed API
         shell: bash
         run: |
-          rev=$(grep -oE 'git\+https://github.com/collinjackson/libaw(\?[^#"]*)?#[0-9a-f]{40}' sealed/runner/Cargo.lock | head -1 | cut -d'#' -f2)
-          git init -q libaw && git -C libaw fetch -q --depth 1 https://github.com/collinjackson/libaw "$rev" && git -C libaw checkout -q FETCH_HEAD
           (cd libaw && cargo build --release --bin awbw-replay)
           (cd sealed/runner && cargo build --release --locked --features parity --bin parity && cargo test --release --locked --lib)
           pip install -q aiohttp
