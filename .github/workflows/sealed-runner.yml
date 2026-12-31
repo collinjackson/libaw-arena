@@ -113,10 +113,10 @@ jobs:
           (cd libaw && cargo build --release --bin awbw-replay)
           (cd sealed/runner && cargo build --release --locked --features parity --bin parity)
           pip install -q aiohttp; mkdir packed; P=$PWD/sealed/runner/target/release/parity
-          for l in python node java go; do sealed/author pack "bot-$l" "packed/$l.tar"; done
+          for l in python node java go; do sealed/author pack "bot-$l" "packed/bot-$l.tar"; done
           python3 sealed/runner/tests/straits.py > straits.json
           printf '%s\n' "$PWD/straits.json 1 8" "$PWD/maps/skirmish.json 2 8" |
-            python3 sealed/tests/images.py battle-lab libaw/target/release/awbw-replay libaw/data "$P" loader:ci packed python node java go
+            python3 sealed/tests/images.py battle-lab libaw/target/release/awbw-replay libaw/data "$P" loader:ci packed bot-python bot-node bot-java bot-go
 
   # The bot API in the loader answers as Battle Lab's own does (sealed/README.md, "Checking the arena's API"). Battle
   # Lab is at a fixed commit. After a change to its server/bot_api.py, make the same change in sealed/runner
