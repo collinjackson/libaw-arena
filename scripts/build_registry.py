@@ -9,7 +9,8 @@ matches. Nothing of theirs is built or run here outside the sandbox. repo is
 https://github.com/OWNER/REPO, commit the full 40-hex commit of the source it was built from (for
 readers; not built), and wasm a URL in that same repo: a release asset
 (https://github.com/OWNER/REPO/releases/download/TAG/FILE.wasm) or a file at a commit
-(https://raw.githubusercontent.com/OWNER/REPO/COMMIT/PATH.wasm).
+(https://raw.githubusercontent.com/OWNER/REPO/COMMIT/PATH.wasm). A module built from that commit
+for an owner who published none may be a release asset of this repo instead.
 
 An example bot in this repo is {"name", "repo": "", "commit": "", "path"} and is built here from
 path, at this repo's own commit.
@@ -33,6 +34,8 @@ HASH = re.compile(r"^[0-9a-f]{64}$")
 SEG = r"[A-Za-z0-9_.+-]+"
 WASM = re.compile(r"^https://(?:github\.com/(?P<o1>[A-Za-z0-9_.-]+)/(?P<r1>[A-Za-z0-9_.-]+)/releases/download/" + SEG + "/" + SEG
                   + r"|raw\.githubusercontent\.com/(?P<o2>[A-Za-z0-9_.-]+)/(?P<r2>[A-Za-z0-9_.-]+)/[0-9a-f]{40}(?:/" + SEG + ")+)$")
+# The arena may host the module itself, built from the entry's repo and commit.
+ARENA = "https://github.com/collinjackson/libaw-arena"
 MAX_WASM = 32 << 20
 EXAMPLE = {"name", "repo", "commit", "path"}
 SUBMITTED = {"name", "repo", "commit", "wasm", "sha256"}
@@ -198,8 +201,8 @@ def problems(reg, loaders=None):
         if not w:
             out.append(f"{where}: wasm must be a release asset (https://github.com/OWNER/REPO/releases/download/TAG/FILE) "
                        "or a file at a commit (https://raw.githubusercontent.com/OWNER/REPO/COMMIT/PATH)")
-        elif REPO.match(repo) and w != repo.lower():
-            out.append(f"{where}: wasm must be in the bot's own repo, {repo}")
+        elif REPO.match(repo) and w != repo.lower() and not b["wasm"].startswith(ARENA + "/releases/download/"):
+            out.append(f"{where}: wasm must be in the bot's own repo, {repo}, or built from it by the arena and in a release of {ARENA}")
     for i, b in enumerate(reg.get("hosted", [])):
         n = b.get("name") if isinstance(b, dict) and isinstance(b.get("name"), str) else ""
         where = f"hosted[{i}] {n!r}"

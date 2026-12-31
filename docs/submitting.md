@@ -41,7 +41,8 @@ When your bot joins the ranked games we add its entry, which looks like this:
 - `commit`: the full id of the commit the module was built from, so readers can see its source.
 - `wasm`: where the module is, in the same repo: a release asset
   (`https://github.com/OWNER/REPO/releases/download/TAG/FILE`) or a file at a commit
-  (`https://raw.githubusercontent.com/OWNER/REPO/COMMIT/PATH`). At most 32 MiB.
+  (`https://raw.githubusercontent.com/OWNER/REPO/COMMIT/PATH`). At most 32 MiB. If your repo has no
+  build of that commit, we can build it and host it in a release here.
 - `sha256`: the module's sha256 (`sha256sum my-bot.wasm`). The arena downloads the module and
   refuses it unless the hash matches, so replacing the file later changes nothing; the hash is
   the bot.

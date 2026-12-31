@@ -160,6 +160,12 @@ class Entries(unittest.TestCase):
         self.assertTrue(any("own repo" in e for e in errs(dict(MINE, wasm=REL.replace("Alice/mine", "mallory/x")))))
         self.assertEqual(errs(dict(MINE, wasm=REL.replace("Alice", "alice"))), [])  # GitHub names ignore case
 
+    def test_or_in_a_release_of_the_arenas_repo(self):
+        arena = "https://github.com/collinjackson/libaw-arena/releases/download/mine-1/mine.wasm"
+        self.assertEqual(errs(dict(MINE, wasm=arena)), [])
+        # Not a file at a commit: GitHub serves a fork's commits under the parent repo's name too.
+        self.assertTrue(errs(dict(MINE, wasm=f"https://raw.githubusercontent.com/collinjackson/libaw-arena/{C1}/mine.wasm")))
+
     def test_other_urls_are_refused(self):
         for url in ["http://github.com/Alice/mine/releases/download/v1/mine.wasm",
                     "https://example.com/mine.wasm",
