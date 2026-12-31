@@ -22,8 +22,8 @@ costs about 6 cents a month for each version, until you retire it. Open [Google 
 to install), upload your bot with its **Upload** button, and:
 
     git clone https://github.com/collinjackson/libaw-arena
-    libaw-arena/sealed/author check my-bot.wasm
-    libaw-arena/sealed/author seal my-bot my-bot.wasm --project PROJECT --operator ACCOUNT
+    libaw-arena/sealed/author check my-folder --start "node bot.js"
+    libaw-arena/sealed/author seal my-bot my-folder --start "node bot.js" --project PROJECT --operator ACCOUNT
 
 `ACCOUNT` is the service account of the arena's bot VMs, needed only to seal: message rulesdoc on Discord for it, or for any
 help. In a Cloud Shell
@@ -32,7 +32,7 @@ an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon includ
 
 - **`check`** rebuilds the loader, compares it with [`LOADERS`](LOADERS), and plays three short games in
   its sandbox: moving first, moving second and in fog. It says what is wrong if the bot prints extra lines,
-  is too slow or makes a move that isn't legal. Its games are easier than a season's: 12 days on a small map,
+  is too slow, makes no move or makes one that isn't legal. Its games are easier than a season's: 12 days on a small map,
   where a season's last up to 30 on bigger ones, so a slow bot can pass here and be too slow there. It needs
   no Google account.
 - **`seal`** turns on five Google APIs in your project (Cloud KMS, IAM, IAM Credentials, STS and Storage; Secret
@@ -64,28 +64,30 @@ A project that holds nothing else and belongs to you alone avoids the question.
 
 ### Which bots
 
-| Your bot | What to give | Changes |
-|---|---|---|
-| A WebAssembly module ([docs/bot-abi.md](../docs/bot-abi.md)) | the `.wasm` | none |
-| Python, written for Battle Lab's bot API | the `.py`, or its folder | none |
-| Go, Rust, C# or C++, written for the bot API | a static Linux x86-64 program, with `--api` | the function that sends a request |
-| A Linux program that speaks `bot stdio` ([CONTRACT.md](CONTRACT.md)) | the program | none |
-| Node, Java, or a program with other files | not yet | |
+Any bot that plays through Battle Lab's bot API, in any language, as it is. `sealed/author` takes:
 
-**Python** runs in one program with Python 3.13 and its standard library inside. Requests to the bot API are
-answered in that program, so `urllib`, `http.client` and `requests` work as they are. Packages in
-`requirements.txt` are packed too. What a Python bot can't do:
+| What | How |
+|---|---|
+| A container image | its name: `sealed/author check my-bot:latest` |
+| A folder with a `Dockerfile` | the folder |
+| A folder without one | the folder and `--start "node bot.js"`. Python, Node and Java get an image with their runtime, and what `requirements.txt` or `package.json` name is installed |
+| One Python file | the file |
+| A WebAssembly module ([docs/bot-abi.md](../docs/bot-abi.md)) | the `.wasm` |
+| One Linux program that speaks `bot stdio` ([CONTRACT.md](CONTRACT.md)) | the program |
 
-- use compiled packages: no numpy, pandas or torch (`check` names the file and line);
-- write files, start other programs or use `multiprocessing`; threads work;
-- reach any other address: every request gets the bot API's answer;
-- use `aiohttp` or `websockets`, which need real sockets.
+**The bot must read the API's address from `BATTLE_LAB_BOT_URL`**, as the API's own example does. In the sandbox that is
+`http://127.0.0.1:8080/playtest/api/bot/v1`. An address in another variable or in the start command is changed for you; one
+that is written in the code isn't, and then the check says that the bot made no move.
 
-**With `--api`**, a request is one line on stdout and its answer one line on stdin, and the environment has
-`BATTLE_LAB_PIPE=1`. Print everything else to stderr:
+What else differs from your own computer:
 
-    {"id": 7, "method": "GET", "path": "/games", "body": null}
-    {"id": 7, "status": 200, "body": {"schemaVersion": 1, "games": [...]}}
+- the bot can reach nothing but the API: no DNS, no other host. Bring books, weights and packages in the image;
+- it can write only to `/tmp` (128 MB) and `/dev/shm`;
+- it runs as user 1000, whatever the image's `USER` is;
+- `/proc` has only a few fixed files, such as `cpuinfo` and `meminfo`;
+- it may have 1,024 threads and processes in all. The machine has 2 CPUs and 8 GB, which the unpacked image shares;
+- an image may be up to 1.5 GB unpacked;
+- when the image's command ends, so does the bot's game.
 
 **Where the API differs** from Battle Lab's:
 
@@ -96,15 +98,16 @@ answered in that program, so `urllib`, `http.client` and `requests` work as they
   when there are very many);
 - `fogOfWar` says whether the game is in fog. Battle Lab always says `false`;
 - attacks on Pipe Seams aren't offered. In rated games they are illegal for every bot; Battle Lab's playtests allow them;
-- game, version and option ids are the packed API's own.
+- game, version and option ids are its own, and the key is `sealed`.
 
 Your bot sees the same positions, the same options in the same order, and the same previews.
 
-**Checking the packed API.** `runner/tests/parity.py` puts the same positions through Battle Lab's own code and the packed
-API, and compares every answer: the board, each unit's and building's options, a preview of each kind of action,
+**Checking the arena's API.** `runner/tests/parity.py` puts the same positions through Battle Lab's own code and the
+arena's API, and compares every answer: the board, each unit's and building's options, a preview of each kind of action,
 requests that must be refused, and the end of the turn. `runner/tests/games.py` plays whole games through each, with the
 same bot and the same dice, and compares every request, answer and move. CI does both on two maps for every change,
-against a fixed commit of Battle Lab.
+against a fixed commit of Battle Lab. `tests/images.py` plays one bot in Python (with numpy), Node, Java and Go, unsealed
+against Battle Lab's code and then in the loader's sandbox, and every move must be the same.
 
 Everything below is what `author` does for you, and how to do it by hand.
 
@@ -121,13 +124,15 @@ what you get.
 | Path | What |
 |---|---|
 | `loader/main.go` | The loader. It exchanges the VM's attestation token for your key through your workload identity provider, reads and decrypts your bundle, makes a seat key that Google's attestation binds to your bundle's commitment, the game and the seat, runs the bot, and serves the referee one game: `POST /act`, `GET /attestation`, `GET /health`, `POST /finish` (returns the signed transcript and exits). Go standard library only |
-| `loader/sandbox.go` | The bot's sandbox: an unprivileged user, a read-only root with only a C runtime, new user/network/PID/IPC/UTS/mount namespaces, a seccomp filter with no sockets, stdin/stdout as its only channel |
+| `loader/image.go` | The sandbox of a bot that is a container image: namespaces of its own, the image as a read-only root in memory, a small `/tmp`, and a loopback where the bot API answers |
+| `loader/sandbox.go` | The sandbox of a bot that is one program: an unprivileged user, a read-only root with only a C runtime, new user/network/PID/IPC/UTS/mount namespaces, a seccomp filter with no sockets, stdin/stdout as its only channel |
 | `loader/Dockerfile` | The image. Bases and the Go toolchain pinned by digest; the Confidential Space launch policy (the operator may set only `BUNDLE`, `KMS_KEY`, `WIP`, `REFEREE_IP`, `GAME_ID`, `SEAT`, not the command) |
 | `transcript/` | The evidence format shared by the loader and `verify`: the commitment, the seat nonce, the hash chain, the final signature, and the strict reply schema (`ValidAction`) with its tests |
 | `seal/` | Packs your bot, its env file and a random salt, encrypts them (AES-256-GCM) under a fresh data key, and has your KMS key wrap that key. Prints the commitment and the ciphertext's SHA-256 to publish |
 | `verify/` | Checks a seat's signed transcript: Google's signature on the seat token, its claims, the loader digest, the nonce, the commitment, every chain link and signature, and optionally every observation's hash |
 | `author`, `kit/` | The command above. It runs `build-loader.sh`, `owner-setup.sh` and `seal` for you, and checks what they made |
-| `runner/`, [`RUNNERS`](RUNNERS) | The programs a WebAssembly module, a Python bot or an `--api` program is packed in, and their SHA-256s. They run inside the sandbox, as the bot. `build-runner.sh` rebuilds them, with `THIRD_PARTY_NOTICES`: the licenses of what they contain, [published beside them](https://github.com/collinjackson/libaw-arena/releases/tag/runners-1) |
+| `runner/`, [`RUNNERS`](RUNNERS) | `arena-api`, the bot API inside the loader; `runner`, which a WebAssembly module is packed in; `opponent`, the check's referee. `RUNNERS` has the SHA-256s of the last two. `build-runner.sh` rebuilds them, with `THIRD_PARTY_NOTICES`: the licenses of what they contain, [published beside them](https://github.com/collinjackson/libaw-arena/releases/tag/runners-1) |
+| `test-sandbox.sh`, `tests/` | What a bot can reach, tried from inside the sandbox; and whole games by the same bot in four languages, sealed and not |
 | `owner-setup.sh` | Sets up your side in your project: key, bucket, one pool and provider whose attribute condition is your key-release policy, the grants, and KMS audit logs. Rerun it to move to a new loader digest |
 | [`LOADERS`](LOADERS) | The approved loader digests, each with the commit it builds from, the date and a one-line changelog. `verify` and the registry check accept only these (see [Approved loaders](#approved-loaders)) |
 | `build-loader.sh` | The reproducible build: `local` (Docker) or `cloud` (Cloud Build into your own Artifact Registry). Prints the digest |

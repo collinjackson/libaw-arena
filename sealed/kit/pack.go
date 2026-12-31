@@ -7,9 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 )
@@ -78,7 +75,7 @@ var runtimeLibs = []string{"libc.so.6", "libm.so.6", "libgcc_s.so.1", "libstdc++
 func program(b []byte) string {
 	switch {
 	case bytes.HasPrefix(b, []byte("#!")):
-		return "It's a script, and the sandbox has no interpreter to run it. A Python bot that uses Battle Lab's bot API can be sealed as it is: give its .py file or its folder."
+		return "It's a script. Give its folder and how it starts, such as --start \"python bot.py\"."
 	case bytes.HasPrefix(b, []byte("MZ")):
 		return "It's a Windows program. Build it for Linux on x86-64."
 	case len(b) > 4 && slices.Contains([]uint32{0xfeedfacf, 0xfeedface, 0xbebafeca}, binary.LittleEndian.Uint32(b)):
@@ -86,7 +83,7 @@ func program(b []byte) string {
 	}
 	e, err := elf.NewFile(bytes.NewReader(b))
 	if err != nil {
-		return "It isn't a Linux program, a WebAssembly module or a Python file."
+		return "It isn't a Linux program, a WebAssembly module, a Python file, a folder or a container image."
 	}
 	if e.Machine != elf.EM_X86_64 || e.Class != elf.ELFCLASS64 {
 		return fmt.Sprintf("It's built for %s. The verified games' machines are x86-64: build it for that.", strings.TrimPrefix(e.Machine.String(), "EM_"))
@@ -115,49 +112,4 @@ func program(b []byte) string {
 		}
 	}
 	return ""
-}
-
-// folder reads a Python bot's files, and names what it left out: hidden files (.env, .git), links, virtual
-// environments and what Python or Node keep there.
-func folder(dir string) (files []file, left []string, err error) {
-	total := 0
-	err = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, _ := filepath.Rel(dir, p)
-		rel = filepath.ToSlash(rel)
-		name := d.Name()
-		if d.IsDir() {
-			if p == dir {
-				return nil
-			}
-			_, venv := os.Stat(filepath.Join(p, "pyvenv.cfg"))
-			if strings.HasPrefix(name, ".") || name == "node_modules" || venv == nil {
-				left = append(left, rel+"/")
-				return filepath.SkipDir
-			}
-			if name == "__pycache__" {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if strings.HasSuffix(name, ".pyc") {
-			return nil
-		}
-		if strings.HasPrefix(name, ".") || !d.Type().IsRegular() {
-			left = append(left, rel)
-			return nil
-		}
-		b, err := os.ReadFile(p)
-		if err != nil {
-			return err
-		}
-		if total += len(b); total > 200<<20 {
-			return errors.New("the bot's folder is over 200 MB")
-		}
-		files = append(files, file{rel, b})
-		return nil
-	})
-	return files, left, err
 }

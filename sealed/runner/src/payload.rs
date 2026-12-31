@@ -3,7 +3,7 @@
 //! segment, and the kernel maps it with the program. It takes over the header of the note below.
 //!
 //! The segment: the 16 bytes of MAGIC, a u32 (little-endian) length, that many bytes of JSON
-//! `{"kind": "wasm" | "api" | "python", "main": NAME, "files": [{"name", "at", "size"}]}`, then the files;
+//! `{"kind": "wasm", "main": NAME, "files": [{"name", "at", "size"}]}`, then the files;
 //! `at` counts from the end of the JSON.
 use serde_json::Value;
 use std::collections::BTreeMap;

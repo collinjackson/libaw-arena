@@ -1,11 +1,10 @@
-# The programs `sealed/author` packs a bot in (sealed/runner): builds them with the published recipe, checks
-# them against sealed/RUNNERS, and plays a WebAssembly bot and a Python bot in the loader's own sandbox with
-# `sealed/author check`, which also rebuilds the loader and compares it with sealed/LOADERS. Then it checks
-# that bots which would fail a game are refused. No secrets; nothing here talks to Google Cloud.
+# Sealed bots, without Google Cloud and without secrets: builds the programs that `sealed/author` uses (sealed/runner) and
+# the loader; tries to get out of the loader's sandbox; plays the same games with container images in four
+# languages, sealed and not; runs `sealed/author check` on good and bad bots; and compares the arena's bot API with Battle Lab's.
 name: sealed-runner
 on:
   push:
-    branches: [main, easy-seal]
+    branches: [main, loader-v2]
     paths: ["sealed/**", "crates/**", ".github/workflows/sealed-runner.yml"]
   pull_request:
     paths: ["sealed/**", "crates/**", ".github/workflows/sealed-runner.yml"]
@@ -30,7 +29,7 @@ jobs:
         shell: bash
         run: |
           grep -v '^#' sealed/RUNNERS > list
-          [ "$(cut -d' ' -f1 list | sort | xargs)" = "opponent python-runner runner" ] || { echo "::error::sealed/RUNNERS must name opponent, python-runner and runner"; exit 1; }
+          [ "$(cut -d' ' -f1 list | sort | xargs)" = "opponent runner" ] || { echo "::error::sealed/RUNNERS must name opponent and runner"; exit 1; }
           while read -r name sha url; do echo "$sha  sealed/out/runners/$name" | sha256sum -c; done < list
       - name: They are published where sealed/RUNNERS says, with their notices
         if: github.ref == 'refs/heads/main'
@@ -41,10 +40,10 @@ jobs:
             curl -sSfL --retry 3 "$(dirname "$url")/THIRD_PARTY_NOTICES" | cmp - sealed/out/runners/THIRD_PARTY_NOTICES
           done < list
 
-  check:
+  loader:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       ARENA_RUNNERS: ${{ github.workspace }}/runners
     steps:
@@ -53,54 +52,72 @@ jobs:
         with:
           go-version-file: sealed/go.mod
           cache: false
-      - name: author's own tests (stand-ins for gcloud and docker)
-        working-directory: sealed
-        run: go test ./kit
       - uses: actions/download-artifact@v6
         with:
           name: runners
           path: runners
-      - name: A WebAssembly module (Counterpoint v4, from its own repository)
+      - name: author's own tests (stand-ins for gcloud and docker)
+        working-directory: sealed
+        run: go vet ./... && go test ./kit
+      - name: Build the loader twice, and get the same digest
+        shell: bash
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          A=$(sealed/build-loader.sh local); B=$(OUT=$PWD/again sealed/build-loader.sh local)
+          echo "$A $B" | tee -a "$GITHUB_STEP_SUMMARY"; [ "$A" = "$B" ]
+          docker load < sealed/out/loader-release.oci.tar | tee loaded
+          docker tag "$(sed -n 's/.*: //p' loaded | tail -1)" loader:ci
+          # `check` runs only a loader that LOADERS names. This copy of the list never leaves this job.
+          echo "$A $(git rev-parse HEAD) 2099-01-01 CI only" >> sealed/LOADERS
+      - name: What a bot can reach, tried from inside
+        run: sealed/test-sandbox.sh loader:ci -test.v
+      - name: Images in Python, Node, Java and Go, and folders without a Dockerfile
+        shell: bash
+        run: |
+          for l in python node java go; do docker build -q -t "bot-$l" "sealed/tests/images/$l"; sealed/author check "bot-$l"; done
+          sealed/author check sealed/kit/testdata/bot.py
+          mkdir one && cp sealed/tests/images/node/bot.mjs one/ && echo 'KEY=1' > one/.env
+          sealed/author check one --start "node bot.mjs"
+      - name: A WebAssembly module (Counterpoint v4, from its own repository)
+        run: |
           curl -sSfL --retry 3 -o counterpoint.wasm https://github.com/collinjackson/commanderwars-rs/releases/download/v4/commanderwars-normal-counterpoint.wasm
           echo "902116ba647b0adefc1bc8827d06d2e048b947316ab4d6096777722829d4caae  counterpoint.wasm" | sha256sum -c
           sealed/author check counterpoint.wasm
-      - name: The bot API's example Python bot, unchanged
-        run: sealed/author check sealed/kit/testdata/bot.py
-      - name: A Python bot in several files, with requests and a data file
-        run: |
-          mkdir many && cp sealed/kit/testdata/bot.py many/example.py && echo requests > many/requirements.txt && echo '{"a": 1}' > many/book.json
-          cat > many/bot.py <<'P'
-          import json, os, pathlib, requests, example
-          assert json.load(open(pathlib.Path(__file__).parent / "book.json")) == {"a": 1} and os.path.exists("book.json")
-          web = requests.Session()
-          def call(method, path, body=None):
-              r = web.request(method, example.URL + path, json=body, timeout=40)
-              if r.status_code != 200:
-                  raise example.Refused(r.status_code, r.json()["error"]["code"])
-              return r.json()
-          example.call = call
-          example.main()
-          P
-          sealed/author check many
       - name: Bots that would fail a game are refused, and why
+        shell: bash
         run: |
-          mkdir bad
+          mkdir bad idle && cp sealed/kit/testdata/bot.py idle/
+          refused() { why=$1; shift; if out=$(sealed/author check "$@" 2>&1); then echo "::error::it passed"; exit 1; fi; echo "$out" | tail -6; echo "$out" | grep -q "$why"; }
           prog() { printf 'package main\nimport ("bufio";"fmt";"os")\nfunc main(){ %s\n s:=bufio.NewScanner(os.Stdin); s.Buffer(nil,1<<24); for s.Scan(){ %s } }\n' "$1" "$2" > bad/main.go; CGO_ENABLED=0 go build -o bad/bot bad/main.go; }
-          refused() { if out=$(sealed/author check "$1" 2>&1); then echo "::error::it passed"; exit 1; fi; echo "$out" | tail -8; echo "$out" | grep -q "$2"; }
-          prog 'fmt.Println("hello")' 'fmt.Println(`{"type":"end_turn"}`)';                   refused bad/bot "before it was asked anything"
-          prog '' 'fmt.Println(`{"type":"end_turn"}`); fmt.Println("thinking")';               refused bad/bot "a second line after decision 1"
-          prog '' 'fmt.Println("attack!")';                                                    refused bad/bot "isn't an action the loader accepts"
-          prog '' 'fmt.Println(`{"type":"end_turn"}`)';                                        refused bad/bot "only ended its turns"
-          prog '' 'fmt.Fprintln(os.Stderr, "bye"); os.Exit(1)';                                                                refused bad/bot "didn't answer"
-          printf 'import json\nimport numpy as np\nprint(1)\n' > bad/a.py;                      refused bad/a.py "a.py, line 2: numpy is compiled code"
-          printf 'def f():\n    import frobnicate\n' > bad/b.py;                              refused bad/b.py "b.py, line 2: frobnicate isn't packed"
-          printf '#!/bin/sh\n' > bad/bot;                                                       refused bad/bot "It's a script"
-          (cd bad && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);            refused bad/bot "built for AARCH64"
-          (cd bad && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);           refused bad/bot "It's a Mac program"
+          prog 'fmt.Println("hello")' 'fmt.Println(`{"type":"end_turn"}`)';       refused "before it was asked anything" bad/bot
+          prog '' 'fmt.Println("attack!")';                                        refused "isn't an action the loader accepts" bad/bot
+          prog '' 'fmt.Println(`{"type":"end_turn"}`)';                            refused "made no move" bad/bot
+          (cd bad && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bot main.go);  refused "built for AARCH64" bad/bot
+          printf 'import sys\nsys.exit(3)\n' > idle/bot.py;                       refused "ended" idle --start "python bot.py"
+          printf 'import time\ntime.sleep(1e6)\n' > idle/bot.py;                  refused "no answer\|slow\|time" idle --start "python bot.py"
+          docker build -q -t none - <<< $'FROM scratch\nLABEL a=b' && refused "no command\|--start\|CMD" none
+      - uses: actions/checkout@v5
+        with:
+          repository: collinjackson/battle-lab
+          ref: 087df866a4e91a1cbc954f286a689e0db7b7e389
+          path: battle-lab
+      - uses: actions/checkout@v5
+        with:
+          repository: collinjackson/libaw
+          ref: 204d18e171088a607748f8ef954660fc7ab236db
+          path: libaw
+      - name: The same games in four languages, sealed and not
+        shell: bash
+        run: |
+          (cd libaw && cargo build --release --bin awbw-replay)
+          (cd sealed/runner && cargo build --release --locked --features parity --bin parity)
+          pip install -q aiohttp; mkdir packed; P=$PWD/sealed/runner/target/release/parity
+          for l in python node java go; do sealed/author pack "bot-$l" "packed/$l.tar"; done
+          python3 sealed/runner/tests/straits.py > straits.json
+          printf '%s\n' "$PWD/straits.json 1 8" "$PWD/maps/skirmish.json 2 8" |
+            python3 sealed/tests/images.py battle-lab libaw/target/release/awbw-replay libaw/data "$P" loader:ci packed python node java go
 
-  # The packed bot API answers as Battle Lab's own does (sealed/README.md, "Checking the packed API"). Battle
+  # The bot API in the loader answers as Battle Lab's own does (sealed/README.md, "Checking the arena's API"). Battle
   # Lab is at a fixed commit. After a change to its server/bot_api.py, make the same change in sealed/runner
   # and move `ref` to it, and libaw's to the one Battle Lab runs then.
   same-api:
@@ -118,7 +135,7 @@ jobs:
           repository: collinjackson/libaw
           ref: 204d18e171088a607748f8ef954660fc7ab236db
           path: libaw
-      - name: Build Battle Lab's rules and the packed API
+      - name: Build Battle Lab's rules and the arena's API
         shell: bash
         run: |
           (cd libaw && cargo build --release --bin awbw-replay)

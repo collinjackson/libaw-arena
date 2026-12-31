@@ -117,7 +117,6 @@ func main() {
 	f.StringVar(&o.project, "project", "", "")
 	f.StringVar(&o.operator, "operator", os.Getenv("ARENA_OPERATOR"), "")
 	f.StringVar(&o.backup, "backup", "", "")
-	f.BoolVar(&o.api, "api", false, "")
 	f.BoolVar(&o.yes, "yes", false, "")
 	f.BoolVar(&o.done, "done", false, "")
 	// Options may come before or after the names.
@@ -133,9 +132,6 @@ func main() {
 		stop("--backup is yes or no.")
 	}
 	again := "" // the options that sealing needs too
-	if o.api {
-		again += " --api"
-	}
 	if o.start != "" {
 		again += fmt.Sprintf(" --start %q", o.start)
 	}
@@ -227,10 +223,6 @@ func prepare(path string, o options) []byte {
 	}
 	if why := program(b); why != "" {
 		stop("%s can't be sealed as it is.\n%s", filepath.Base(path), why)
-	}
-	if o.api {
-		step("a Linux program (%d MB) that uses the bot API, packed with the arena's API", len(b)>>20)
-		return packed("runner", "api", "bot", []file{{"bot", b}})
 	}
 	step("a Linux program (%d MB) that speaks `bot stdio`", len(b)>>20)
 	return b

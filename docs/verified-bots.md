@@ -25,7 +25,7 @@ game. Verification has three parts, each done by someone different:
   that runs one published loader image and was told to run exactly that author's bundle.
   [Sealing, step by step](#sealing-step-by-step).
 - **Sandbox** (the arena): keep the bot from getting outside help. The loader runs it with no
-  network and no files; the referee is its only contact. [Sandboxing](#sandboxing).
+  network but the bot API's address inside its sandbox; the referee is its only contact. [Sandboxing](#sandboxing).
 - **Verify** (anyone): the loader signs every decision, bound by Google's attestation to the
   author's commitment, the game and the seat, so anyone can check a game's transcript afterward.
   [Verifying a game](#verifying-a-game).
@@ -170,7 +170,7 @@ using a hostile bundle that tried every channel the audit named.
 | What | How | Audit finding |
 |---|---|---|
 | Your bot's code, from the operator and other owners | Key released only to the pinned loader running your bundle; bot sandboxed with no token and no network | 1, 2 |
-| No human or outside engine behind a bot | The bot has no sockets, no files, and stdin/stdout as its only channel | 2 |
+| No human or outside engine behind a bot | The bot can reach only the bot API in its own sandbox | 2 |
 | The bot that played is the one you registered | Salted commitment, a seat key bound to it by Google's attestation, a signed hash chain over every decision | 3, 11 |
 | The referee sent your bot only its own view, and played the moves it signed | Canonical observations, recomputed from the game's record by a public check and compared with the hashes your bot signed; every action and state replayed | 6 |
 | The operator can't query your bot without limit | One game per launch, strict sequence, decision cap, audit log of key releases | 4 |
@@ -214,10 +214,11 @@ rolled other dice, is caught at the first move where it did ([Verifying the refe
 What the arena does, so that a bot's moves come from the bot alone. The loader starts the bot
 once per game and talks to it only through pipes. The bot runs:
 
-- with **no network**: its own empty network namespace, and a system-call filter under which every
-  socket call fails. It can't reach the metadata server, Google's APIs, the referee or a human;
-- with **no files**: a read-only root holding only a C runtime, no `/proc`, nothing writable, and
-  its own binary run from memory;
+- with **nothing to reach but the bot API**: its own network namespace has a loopback and no other interface, and the
+  arena's bot API answers there, inside the loader's sandbox. A system-call filter allows TCP over IPv4 and refuses
+  every other kind of socket. It can't reach the metadata server, Google's APIs, the referee or a human;
+- with **only its own files**: a read-only copy, in memory, of the image its author sealed, a small `/tmp`, and a few
+  fixed files in `/proc`. A bot that is a single program gets less: no sockets at all and only a C runtime;
 - as an unprivileged user in its own PID, IPC, UTS and mount namespaces, with only its bundle's
   environment, stdin and stdout, and stderr discarded;
 - for **one game per launch**: the game and seat are fixed when the VM starts, and the VM is gone
@@ -234,14 +235,13 @@ The other side of sealing: **the operator runs an author's opaque native binary*
 account. It can't read the code, so it can't review it. It doesn't rely on the sandbox alone.
 The layers, from the inside out:
 
-1. **The sandbox** ([above](#sandboxing)): no sockets at all, no files, its own namespaces, a
-   system-call filter, an unprivileged user (uid 65534), and stdin/stdout to the loader as its
-   only channel.
+1. **The sandbox** ([above](#sandboxing)): its own namespaces, a loopback with only the bot API, no files but its
+   own, a system-call filter and an unprivileged user that nothing else in the VM shares.
 2. **A throwaway VM** per seat per game, with no external IP, that holds nothing but the loader,
    this one bot and its own attestation token. Confidential Space has no shell and no SSH.
 3. **The network**: the VM's own network, where the firewall allows traffic out only to Google's
    APIs (through private access, with no route to the internet) and in only from the referee, on
-   one port. The bot itself can't open a socket, so this matters only after an escape.
+   one port. The bot itself has no way to that network, so this matters only after an escape.
 4. **A minimal service account** for the VM: enough to get an attestation, pull the loader image
    and write the loader's log. Nothing else in the operator's account.
 5. **Time limits**: 150 seconds a reply, at most 4000 decisions, the game ended after 15 idle
@@ -284,7 +284,7 @@ channel can't be closed without constraining which moves a bot may play, so it i
 - **Outbound only.** It could leak a found hash, but with no inbound channel a miner never gets
   work worth finishing.
 - **Nothing secret may be readable inside the sandbox.** That is why the sandbox holds only the
-  bot itself: no token, no keys, no files. A bot can leak only what it already is.
+  bot itself and the public API program: no token and no keys. A bot can leak only what it already is.
 - **The inbound direction is closed.** The operator chooses every byte the bot sees, so no human or
   outside engine can tell it what to play. That is the direction that matters for "played by
   itself".

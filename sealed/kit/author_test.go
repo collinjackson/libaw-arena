@@ -299,7 +299,7 @@ func start(t *testing.T, c cloud) *run {
 	for _, f := range []string{"LOADERS", "RUNNERS", "go.mod", "loader", "transcript", "seal", "build-loader.sh", "owner-setup.sh"} {
 		os.Symlink(filepath.Join(src, f), filepath.Join(dir, "sealed", f))
 	}
-	for _, f := range []string{"runner", "python-runner", "opponent"} {
+	for _, f := range []string{"runner", "opponent"} {
 		os.WriteFile(filepath.Join(dir, "runners", f), []byte("x"), 0o755)
 	}
 	exe, _ := os.Executable()
@@ -643,24 +643,4 @@ func TestTheHintKeepsTheOptions(t *testing.T) {
 	r := start(t, cloud{})
 	has(t, r.author(true, "check", "bot", "--env", "bot.env"), "seal NAME bot --env bot.env")
 	has(t, r.seal(true), "no second copy", "Public.", "Not public.")
-}
-
-func TestFolderKeepsPackages(t *testing.T) {
-	dir := t.TempDir()
-	for _, n := range []string{"bot.py", "env/__init__.py", "tests/book.json", ".env", "mine/pyvenv.cfg", "mine/lib/x.py", "node_modules/x.js", "a/__pycache__/x.pyc"} {
-		os.MkdirAll(filepath.Dir(filepath.Join(dir, n)), 0o755)
-		os.WriteFile(filepath.Join(dir, n), []byte("x"), 0o644)
-	}
-	os.Symlink("bot.py", filepath.Join(dir, "link.py"))
-	files, left, err := folder(dir)
-	var names []string
-	for _, f := range files {
-		names = append(names, f.name)
-	}
-	if got := strings.Join(names, " "); err != nil || got != "bot.py env/__init__.py tests/book.json" {
-		t.Error(got, err)
-	}
-	if got := strings.Join(left, " "); got != ".env link.py mine/ node_modules/" {
-		t.Error(got)
-	}
 }

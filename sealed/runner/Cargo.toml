@@ -1,7 +1,6 @@
-# The programs an author's bot is sealed with when it isn't a Linux program that speaks `bot stdio`
-# itself (../README.md): `runner` holds a WebAssembly module or a Linux program that uses the bot
-# API; `python-runner` holds a Python bot. `opponent` is the local check's referee and other bot.
-# None of them is part of the loader: they run inside its sandbox, as the bot.
+# Programs that `sealed/author` uses (../README.md): `runner` holds a WebAssembly module, and runs inside the loader's
+# sandbox as the bot; `opponent` is the local check's referee and other bot. And `arena-api`, which is part of
+# the loader: the bot API for a bot that is a container image.
 [package]
 name = "sealed-runner"
 version = "1.0.0"
@@ -15,18 +14,12 @@ publish = false
 default = ["arena"]
 # The referee's crate and its WebAssembly engine. arena-api needs neither, so the loader builds quickly.
 arena = ["dep:libaw-arena", "dep:arena-abi"]
-python = []
 parity = ["arena"]
 
 [[bin]]
 name = "runner"
 path = "src/main.rs"
 required-features = ["arena"]
-
-[[bin]]
-name = "python-runner"
-path = "src/python_main.rs"
-required-features = ["python"]
 
 [[bin]]
 name = "opponent"

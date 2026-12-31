@@ -1,16 +1,10 @@
 """Writes THIRD_PARTY_NOTICES: the license of everything inside the programs that build-runner.sh builds. It runs in
-that build (Dockerfile), with the Python it packs, on the sources it used, and fails if one has no license text or one it doesn't know.
+that build (Dockerfile), on the sources it used, and fails if one has no license text or one it doesn't know.
 
-  notices.py PYTHON_DIST CARGO_METADATA_JSON MUSL_COPYRIGHT RUST_DOC_DIR > THIRD_PARTY_NOTICES"""
-import collections, html, json, pathlib, platform, re, sys
+  notices.py CARGO_METADATA_JSON MUSL_COPYRIGHT RUST_DOC_DIR > THIRD_PARTY_NOTICES"""
+import collections, html, json, pathlib, re, sys
 
-dist, meta, musl, rust = sys.argv[1:5]
-dist = pathlib.Path(dist)
-# Linked from the CPython archive (build.rs): what each is, and its file there.
-PYTHON = {"cpython": "CPython 3.13", "bzip2": "bzip2", "openssl-3": "OpenSSL 3", "expat": "Expat", "libffi": "libffi", "liblzma": "liblzma", "mpdecimal": "mpdecimal",
-          "sqlite": "SQLite", "libuuid": "libuuid", "zlib": "zlib"}
-LEFT_OUT = {"bdb", "db", "libedit", "ncurses", "readline", "tcl", "tk", "tix", "x11", "libX11", "libXau", "libxcb", "libXft", "libXrender", "fontconfig", "freetype",
-            "zlib-ng", "zstd"}
+meta, musl, rust = sys.argv[1:4]
 ALLOWED = {"MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "Unlicense", "0BSD", "CC0-1.0", "BSL-1.0", "Unicode-3.0", "MIT-0"}
 texts, missing = collections.OrderedDict(), []
 
@@ -25,15 +19,6 @@ def add(name, *files):
         missing.append(name)
 
 
-found = {re.sub(r"^LICENSE\.|\.txt$", "", f.name): f for f in (dist / "licenses").iterdir()}
-for key, name in PYTHON.items():
-    add(name, *[found[key]] if key in found else [])
-unknown = set(found) - set(PYTHON) - LEFT_OUT
-# What CPython has inside, which its LICENSE leaves out: its documentation lists it (Doc/license.rst of that version).
-# This runs on the Python that is shipped, so another version stops here until its list is added.
-here = pathlib.Path(__file__).parent / "licenses"
-add("Software inside CPython", here / f"CPython-{platform.python_version()}.rst")
-add("HACL*, inside CPython (its hash functions)", here / "HACL.txt")
 add("musl, the C library", musl)
 add("The Rust standard library and what it contains", *(pathlib.Path(rust) / f for f in ("rust/COPYRIGHT-library.html", "cargo/LICENSE-MIT", "cargo/LICENSE-APACHE")))
 
@@ -70,8 +55,8 @@ for name, repository, license in without:
     same = [f for (r, l), f in siblings.items() if l == license and (r == repository or l == "Apache-2.0 WITH LLVM-exception")]
     add(name, *same[0] if same else [])
 
-if missing or bad or unknown:
-    sys.exit(f"no license text: {missing}\nlicense not in the list: {bad}\nin the Python archive, unknown: {sorted(unknown)}")
-print("The programs that sealed/author packs a bot in (runner, python-runner and opponent) contain the software below.\nEach license is followed by what it covers here.")
+if missing or bad:
+    sys.exit(f"no license text: {missing}\nlicense not in the list: {bad}")
+print("The programs that sealed/author uses (runner and opponent) contain the software below.\nEach license is followed by what it covers here.")
 for text, names in texts.items():
     print("\n" + "=" * 100 + "\n" + "\n".join(dict.fromkeys(names)) + "\n" + "-" * 100 + "\n" + text)

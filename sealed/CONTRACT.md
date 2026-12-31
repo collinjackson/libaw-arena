@@ -80,6 +80,9 @@ examples of replies it accepts and refuses.
 
 ## The sandbox
 
+This is for a bot that is one program. A bot that is a container image doesn't use this contract: it plays through Battle
+Lab's bot API ([README.md](README.md#which-bots)), and the loader gives it a different sandbox (below).
+
 The bot runs with:
 
 - **No network.** Every socket call fails, in its own empty network namespace, under a system-call
@@ -96,3 +99,18 @@ The bot runs with:
   own bots included. The pilot used 2 vCPUs and 8 GB, x86-64. There's no GPU tier yet.
 
 `loader/sandbox.go` is the sandbox as code.
+
+### A container image's sandbox
+
+- **Sealing** is the same. In the bundle, `bot` is a tar file: first `start.json`, `{"cmd": [...], "env": [...], "dir": "/app"}`,
+  then the image's files under `root/`. The commitment covers all of it.
+- **Network:** a loopback in its own network namespace and no other interface. The bot API answers at `127.0.0.1:8080`.
+  TCP over IPv4 is the only kind of socket that opens, besides `socketpair`.
+- **Files:** the image, read-only, in memory. `/tmp` and `/dev/shm` are writable, 128 MB each. `/proc` has a few
+  fixed files.
+- **Limits:** 1,024 processes and threads, 4,096 open files, 1.5 GB unpacked, and three minutes to unpack and start.
+- **The bot's requests** go to `arena-api`, a part of the loader that runs beside the bot as another user and has no sockets at
+  all. It turns each action into the same JSON line that a `bot stdio` program writes, so the loader checks, signs and
+  records both kinds alike.
+
+`loader/image.go` is that sandbox as code, and `test-sandbox.sh` tries to get out of it.
