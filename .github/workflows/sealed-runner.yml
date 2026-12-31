@@ -44,6 +44,9 @@ jobs:
         with:
           go-version-file: sealed/go.mod
           cache: false
+      - name: author's own tests (stand-ins for gcloud and docker)
+        working-directory: sealed
+        run: go test ./kit
       - uses: actions/download-artifact@v6
         with:
           name: runners
