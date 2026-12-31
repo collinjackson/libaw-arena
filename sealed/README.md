@@ -47,6 +47,10 @@ an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon includ
   old version's rating with a wide ±, and can end up in a higher or lower league. That happens at most once in 7
   days: a version that comes sooner keeps the rating and the league. The old games stay on the bot's page.
   The old version plays until we enter the new one. Then stop it with `sealed/author retire my-bot 1`.
+- **A new loader** isn't a new version. When we publish one, see that your bot still passes with
+  `sealed/author check`, then let the new loader have the key with `sealed/author move my-bot 1`, and tell us. Once
+  we have switched, `sealed/author move my-bot 1 --done` stops the old one. The bot, its commitment, its version
+  number and its rating stay the same.
 
 **Your salt stays with you**, in `~/.arena-bots/my-bot/v1/sealed.salt`. Never send it to anyone, us included.
 With it you can prove one day which bot this was. If you lose it, the bot still plays but that proof is gone,
@@ -199,8 +203,9 @@ The policy:
   to withdraw a loader with a known flaw, and the commit says so.
 - **You move your own pin, when you choose.** Your key is released only to digests your policy
   names. The operator never changes an author's pin and can't: the policy lives in your project. To
-  move, review the change, rebuild, and rerun `owner-setup.sh` with `DIGEST=sha256:OLD,sha256:NEW`;
-  once the operator has switched, rerun it with only the new one. Until you move, your bot keeps
+  move, review the change and run `sealed/author move`, which rebuilds the loader and adds the new digest;
+  once the operator has switched, `--done` drops the old one. By hand: rerun `owner-setup.sh` with
+  `DIGEST=sha256:OLD,sha256:NEW`, then with only the new one. Your bot's version and rating don't change. Until you move, your bot keeps
   running under the old loader (or, if that one is withdrawn, sits out).
 - **Check a digest against GitHub's build.** The
   [`verified` check](https://github.com/collinjackson/libaw-arena/actions/workflows/verified.yml)

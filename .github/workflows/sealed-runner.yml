@@ -27,10 +27,19 @@ jobs:
           path: sealed/out/runners
           if-no-files-found: error
       - name: They are the ones in sealed/RUNNERS
+        shell: bash
         run: |
-          grep -v '^#' sealed/RUNNERS | while read -r name sha url; do
-            echo "$sha  sealed/out/runners/$name" | sha256sum -c
-          done
+          grep -v '^#' sealed/RUNNERS > list
+          [ "$(cut -d' ' -f1 list | sort | xargs)" = "opponent python-runner runner" ] || { echo "::error::sealed/RUNNERS must name opponent, python-runner and runner"; exit 1; }
+          while read -r name sha url; do echo "$sha  sealed/out/runners/$name" | sha256sum -c; done < list
+      - name: They are published where sealed/RUNNERS says, with their notices
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          while read -r name sha url; do
+            curl -sSfL --retry 3 "$url" | sha256sum | grep -q "^$sha " || { echo "::error::$url isn't $name"; exit 1; }
+            curl -sSfL --retry 3 "$(dirname "$url")/THIRD_PARTY_NOTICES" | cmp - sealed/out/runners/THIRD_PARTY_NOTICES
+          done < list
 
   check:
     needs: build

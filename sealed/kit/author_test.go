@@ -42,7 +42,7 @@ type iam struct {
 	Bindings     []binding        `json:"bindings,omitempty"`
 	AuditConfigs []map[string]any `json:"auditConfigs,omitempty"`
 }
-type provider struct {
+type fakeProvider struct {
 	Name      string         `json:"name"`
 	Condition string         `json:"attributeCondition"`
 	Oidc      map[string]any `json:"oidc"`
@@ -54,7 +54,7 @@ type cloud struct {
 	Keys      map[string]iam
 	Buckets   map[string]iam
 	Objects   map[string]string
-	Pools     map[string][]provider
+	Pools     map[string][]fakeProvider
 	Fail      map[string]string // part of a command: its error
 	Condition string            // added to every policy
 	Lax       bool              // every new pool gets a second provider
@@ -191,9 +191,9 @@ func fakeGcloud(args []string) {
 		delete(c.Buckets, strings.TrimPrefix(last, "gs://"))
 	case is("iam workload-identity-pools create"):
 		if _, ok := c.Pools[last]; !ok {
-			c.Pools[last] = []provider{}
+			c.Pools[last] = []fakeProvider{}
 			if c.Lax {
-				c.Pools[last] = append(c.Pools[last], provider{"projects/123/locations/global/workloadIdentityPools/" + last + "/providers/old", "true", nil})
+				c.Pools[last] = append(c.Pools[last], fakeProvider{"projects/123/locations/global/workloadIdentityPools/" + last + "/providers/old", "true", nil})
 			}
 		}
 	case is("iam workload-identity-pools delete"):
@@ -215,9 +215,15 @@ func fakeGcloud(args []string) {
 		}
 		fmt.Fprintln(os.Stderr, "ERROR: NOT_FOUND")
 		os.Exit(1)
+	case is("iam workload-identity-pools providers update-oidc") && opt["--attribute-condition"] != "" && opt["--attribute-mapping"] == "":
+		for i, p := range c.Pools[pool] {
+			if p.Name == path+last {
+				c.Pools[pool][i].Condition = opt["--attribute-condition"]
+			}
+		}
 	case is("iam workload-identity-pools providers create-oidc"), is("iam workload-identity-pools providers update-oidc"):
-		c.Pools[pool] = slices.DeleteFunc(c.Pools[pool], func(p provider) bool { return p.Name == path+last })
-		c.Pools[pool] = append(c.Pools[pool], provider{path + last, opt["--attribute-condition"] + c.Condition,
+		c.Pools[pool] = slices.DeleteFunc(c.Pools[pool], func(p fakeProvider) bool { return p.Name == path+last })
+		c.Pools[pool] = append(c.Pools[pool], fakeProvider{path + last, opt["--attribute-condition"] + c.Condition,
 			map[string]any{"issuerUri": "https://confidentialcomputing.googleapis.com/", "allowedAudiences": []string{"https://sts.googleapis.com"}}})
 	case is("secrets create"):
 	default:
@@ -293,7 +299,7 @@ func start(t *testing.T, c cloud) *run {
 		c.Objects = map[string]string{}
 	}
 	if c.Pools == nil {
-		c.Pools = map[string][]provider{}
+		c.Pools = map[string][]fakeProvider{}
 	}
 	c.Policy.Bindings = append(c.Policy.Bindings, binding{"roles/owner", []string{"user:" + me}})
 	r := &run{t: t, dir: dir}
@@ -520,6 +526,40 @@ func TestVersionsShareNothing(t *testing.T) {
 	if len(c.Pools["my-bot-v2"]) != 1 || len(c.Pools) != 1 || len(c.Buckets) != 1 || len(c.Objects) != 2 || len(c.Keys) != 1 {
 		t.Error(c)
 	}
+}
+
+// A new loader: the same version, bundle and commitment, and first both loaders, then only the new one.
+func TestMoveToANewLoader(t *testing.T) {
+	r := start(t, cloud{})
+	r.seal(true)
+	made := r.cloud()
+	policy := func() string { return strings.Join(strings.Fields(r.cloud().Pools["my-bot-v1"][0].Condition), " ") }
+	first := policy()
+	old := regexp.MustCompile(`sha256:[0-9a-f]{64}`).FindString(first)
+	renew := "sha256:" + strings.Repeat("5", 64)
+	args := []string{"move", "my-bot", "1", "--project", project, "--yes"}
+	has(t, r.author(true, args...), "nothing to change")
+
+	loaders := string(read("LOADERS")) + renew + " " + strings.Repeat("a", 40) + " 2027-01-01 a new one\n"
+	os.Remove(r.dir + "/sealed/LOADERS")
+	os.WriteFile(r.dir+"/sealed/LOADERS", []byte(loaders), 0o644)
+	os.WriteFile("out/loader.digest", []byte(renew+" "+source()), 0o600)
+	os.RemoveAll(r.dir + "/home/.arena-bots") // another computer
+	has(t, r.author(true, args...), "It is still version 1", renew, "sealed/author move my-bot 1 --done")
+	if got := policy(); got != strings.Replace(first, "'"+old+"'", "'"+old+"', '"+renew+"'", 1) {
+		t.Error(got)
+	}
+	has(t, r.author(true, append(args, "--done")...), "can run in "+renew)
+	if got := policy(); got != strings.Replace(first, old, renew, 1) {
+		t.Error(got)
+	}
+	now := r.cloud()
+	if fmt.Sprint(now.Objects, now.Keys, now.Buckets) != fmt.Sprint(made.Objects, made.Keys, made.Buckets) {
+		t.Error("more than the policy changed")
+	}
+
+	r.set(func(c *cloud) { c.Pools["my-bot-v1"][0].Condition += " || true" })
+	has(t, r.author(false, args...), "isn't as it was made")
 }
 
 func TestTheHintKeepsTheOptions(t *testing.T) {

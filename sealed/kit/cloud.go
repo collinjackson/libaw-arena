@@ -481,11 +481,11 @@ func condition(digests []string, v version, opProject, opAccount string) string 
 // audit looks at one version's key, bucket and policy as they are now: "" or what is wrong.
 func audit(project, name string, n int, v version, digests []string, opProject, opAccount string) string {
 	key, pool, bucket := id(name, n), id(name, n), bucketOf(project, name, n)
-	number, err := gcloud(project, "projects", "describe", project, "--format=value(projectNumber)")
+	projectNumber, err := gcloud(project, "projects", "describe", project, "--format=value(projectNumber)")
 	if err != nil {
 		return err.Error()
 	}
-	poolPath := "projects/" + number + "/locations/global/workloadIdentityPools/" + pool
+	poolPath := "projects/" + projectNumber + "/locations/global/workloadIdentityPools/" + pool
 	if v.KMSKey != "projects/"+project+"/locations/"+region+"/keyRings/"+ring+"/cryptoKeys/"+key || v.WIP != "//iam.googleapis.com/"+poolPath+"/providers/"+pool {
 		return "it made " + v.KMSKey + " and " + v.WIP
 	}
@@ -544,15 +544,8 @@ func audit(project, name string, n int, v version, digests []string, opProject, 
 		}
 	}
 	// The grants are to the whole pool, so every provider in it counts.
-	var providers []struct {
-		Name, AttributeCondition string
-		Disabled                 bool
-		Oidc                     struct {
-			IssuerURI, JwksJSON string
-			AllowedAudiences    []string
-		}
-	}
-	if err := fetch(project, &providers, "iam", "workload-identity-pools", "providers", "list", "--location", "global", "--workload-identity-pool", pool); err != nil {
+	providers, err := providersOf(project, pool)
+	if err != nil {
 		return err.Error()
 	}
 	if len(providers) != 1 || !strings.HasSuffix(providers[0].Name, "/workloadIdentityPools/"+pool+"/providers/"+pool) {
@@ -568,13 +561,99 @@ func audit(project, name string, n int, v version, digests []string, opProject, 
 	return ""
 }
 
-// retire stops a version: its pool goes, so nothing can ask for its key again, and so do its bundle and key.
-func retire(name, which string, o options) {
-	checkName(name)
+type provider struct {
+	Name, AttributeCondition string
+	Oidc                     struct {
+		IssuerURI, JwksJSON string
+		AllowedAudiences    []string
+	}
+}
+
+func providersOf(project, pool string) (list []provider, err error) {
+	return list, fetch(project, &list, "iam", "workload-identity-pools", "providers", "list", "--location", "global", "--workload-identity-pool", pool)
+}
+
+func number(which string) int {
 	n, err := strconv.Atoi(strings.TrimPrefix(which, "v"))
 	if err != nil || n < 1 {
 		stop("VERSION is a number, like 1.")
 	}
+	return n
+}
+
+// move lets the newest approved loader have a version's key, beside the one that has it, or with --done
+// instead of it. The bundle isn't touched, so it stays the same bot, commitment and version.
+func move(name, which string, o options) {
+	checkName(name)
+	n := number(which)
+	machine()
+	project, _ := preflight(o, "")
+	pool, bucket := id(name, n), bucketOf(project, name, n)
+	list, err := providersOf(project, pool)
+	if err != nil {
+		stop("%v", err)
+	}
+	if len(list) != 1 {
+		stop("version %d of %s isn't in %s, or its pool has more than its one provider.", n, name, project)
+	}
+	// What the policy says now. audit then compares the whole of it, so nothing here is taken on trust.
+	c := list[0].AttributeCondition
+	find := func(pattern string) string {
+		m := regexp.MustCompile(pattern).FindStringSubmatch(c)
+		if m == nil {
+			stop("the policy of version %d isn't one this made. Nothing was changed.\nIt is: %s", n, c)
+		}
+		return m[1]
+	}
+	now := regexp.MustCompile(`sha256:[0-9a-f]{64}`).FindAllString(find(`image_digest in \[([^\]]*)\]`), -1)
+	opProject, opAccount := find(`project_id == '([^']*)'`), find(`'([^']*)' in assertion.google_service_accounts`)
+	v := version{Bundle: "gs://" + bucket + "/bundle", KMSKey: "projects/" + project + "/locations/" + region + "/keyRings/" + ring + "/cryptoKeys/" + id(name, n), WIP: find(`env.WIP == '([^']*)'`)}
+	if why := audit(project, name, n, v, now, opProject, opAccount); why != "" {
+		stop("version %d isn't as it was made, so nothing was changed: %s", n, why)
+	}
+	digest, _ := theLoader()
+	step("the loader is the approved one: %s", digest)
+	next := []string{digest}
+	if !o.done && !slices.Contains(now, digest) {
+		next = append(slices.Clone(now), digest)
+	} else if !o.done {
+		next = now
+	}
+	if slices.Equal(next, now) {
+		step("nothing to change: version %d can run in %s", n, strings.Join(now, " and "))
+		return
+	}
+	if !o.yes {
+		what := "The new loader will be able to open version " + strconv.Itoa(n) + ", and the old one still can."
+		if o.done {
+			what = "Only the new loader will be able to open version " + strconv.Itoa(n) + ". Until the arena runs that one, the bot can't play."
+		}
+		if a := ask(what + "\nGo on? [Y/n]"); a != "" && a != "y" && a != "yes" {
+			stop("nothing was changed.")
+		}
+	}
+	if _, err := gcloud(project, "iam", "workload-identity-pools", "providers", "update-oidc", pool, "--location", "global", "--workload-identity-pool", pool,
+		"--attribute-condition", condition(next, v, opProject, opAccount)); err != nil {
+		stop("%v", err)
+	}
+	if why := audit(project, name, n, v, next, opProject, opAccount); why != "" {
+		stop("the policy isn't right after the change: %s", why)
+	}
+	step("done, and checked: version %d can run in %s, and nothing else in its policy changed", n, strings.Join(next, " and "))
+	if o.done {
+		return
+	}
+	say(`
+It is still version %d, with the same bot, commitment and salt, so its rating stays. Tell rulesdoc on Discord that
+%s version %d can run in the loader
+%s
+Once the arena uses it: sealed/author move %s %d --done`, n, name, n, digest, name, n)
+}
+
+// retire stops a version: its pool goes, so nothing can ask for its key again, and so do its bundle and key.
+func retire(name, which string, o options) {
+	checkName(name)
+	n := number(which)
 	project, _ := preflight(o, "")
 	if !o.yes {
 		if a := ask(fmt.Sprintf("Version %d of %s can't play again after this: its pool, its bucket and its key go. Go on? [y/N]", n, name)); a != "y" && a != "yes" {

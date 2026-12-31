@@ -2,6 +2,7 @@
 # Seals a bot so that it can be verified, checks it first, and publishes new versions: README.md.
 #   sealed/author check BOT            play it here, as the loader would run it
 #   sealed/author seal NAME BOT        seal it, or a new version of it, in your Google Cloud project
+#   sealed/author move NAME VERSION    let the arena's new loader run it, with the same rating
 #   sealed/author retire NAME VERSION  stop an old version
 set -euo pipefail
 WHERE=$PWD

@@ -28,6 +28,8 @@ import (
 
 const usage = `sealed/author check BOT                 play three short games here, as the loader would run it
 sealed/author seal NAME BOT             seal it (or a new version) in your Google Cloud project
+sealed/author move NAME VERSION         let the arena's new loader run it too: the same version, bot and rating
+sealed/author move NAME VERSION --done  then, once the arena has switched, stop the old loader
 sealed/author retire NAME VERSION       stop an old version, once the new one plays
 
 BOT is a WebAssembly module (.wasm), a Python file or folder that uses Battle Lab's bot API,
@@ -103,7 +105,7 @@ func step(f string, a ...any) {
 
 type options struct {
 	env, main, project, backup, operator string
-	api, yes                             bool
+	api, yes, done                       bool
 }
 
 func main() {
@@ -119,6 +121,7 @@ func main() {
 	f.StringVar(&o.backup, "backup", "", "")
 	f.BoolVar(&o.api, "api", false, "")
 	f.BoolVar(&o.yes, "yes", false, "")
+	f.BoolVar(&o.done, "done", false, "")
 	// Options may come before or after the names.
 	var words []string
 	for rest := os.Args[1:]; ; {
@@ -155,6 +158,8 @@ func main() {
 		say("\nReady to seal: sealed/author seal NAME %s%s", words[1], again)
 	case len(words) == 3 && words[0] == "seal":
 		seal(words[1], here(words[2]), o)
+	case len(words) == 3 && words[0] == "move":
+		move(words[1], words[2], o)
 	case len(words) == 3 && words[0] == "retire":
 		retire(words[1], words[2], o)
 	default:
