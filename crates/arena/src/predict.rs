@@ -200,8 +200,7 @@ pub fn sides_of(state: &Value) -> Vec<Side> {
 }
 
 /// The board a model reads, from a libaw storyboard (its `start`, at the turn's start). Only the
-/// position goes in: no game id, no steps, nothing about how the game went on. `read_game` adds
-/// what came before it (`add_history`).
+/// position goes in: no game id, no steps, nothing about how the game went on.
 pub fn board_of(sb: &Value) -> (Value, Vec<Side>) {
     let state = &sb["start"];
     let sides = sides_of(state);
@@ -213,71 +212,6 @@ pub fn board_of(sb: &Value) -> (Value, Vec<Side>) {
         "state": state,
     });
     (board, sides)
-}
-
-/// How many rounds back a board's `history` goes: every turn since the mover's 5th-last one.
-pub const HISTORY_ROUNDS: usize = 5;
-
-/// Each unit's owner and value (cost x HP/100, the middle of its HP range), by unit id.
-fn unit_values(state: &Value) -> BTreeMap<String, (u64, f64)> {
-    let mut out = BTreeMap::new();
-    for (id, u) in state["units"].as_object().into_iter().flatten() {
-        let hp = match &u["hp"] {
-            Value::Object(h) => (h.get("lo").and_then(Value::as_f64).unwrap_or(0.0) + h.get("hi").and_then(Value::as_f64).unwrap_or(0.0)) / 2.0,
-            v => v.as_f64().unwrap_or(100.0),
-        };
-        let cost = u["kind"].as_str().and_then(libaw::data::UnitType::from_name).map_or(0, |k| k.info().cost);
-        if let Some(o) = u["owner"].as_u64() {
-            out.insert(id.clone(), (o, cost as f64 * hp / 100.0));
-        }
-    }
-    out
-}
-
-/// One turn of `history`: each player's totals on the board the turn started from, and what each lost
-/// in the turn, up to the board after it (`next`).
-fn turn_totals(state: &Value, next: &Value) -> Value {
-    let fpp = state["funds_per_property"].as_f64().unwrap_or(1000.0);
-    let mut income: BTreeMap<u64, f64> = BTreeMap::new();
-    for b in state["buildings"].as_array().into_iter().flatten() {
-        let (Some(o), Some(t)) = (b[2]["owner"].as_u64(), b[2]["terrain"].as_u64()) else { continue };
-        let pays = libaw::data::tables().try_tile(t as u16).is_some() && libaw::rules::is_income_property(t as u16);
-        *income.entry(o).or_default() += if pays { fpp } else { 0.0 };
-    }
-    let (now, then) = (unit_values(state), unit_values(next));
-    let mover = state["current"].as_u64();
-    let players: Vec<Value> = state["players"].as_array().into_iter().flatten().filter_map(|p| {
-        let id = p["id"].as_u64()?;
-        let mine = || now.iter().filter(|(_, (o, _))| *o == id);
-        let (mut down, mut up) = (0.0, 0.0);
-        for (u, (_, v)) in mine() {
-            let after = then.get(u).filter(|(o, _)| *o == id).map_or(0.0, |x| x.1);
-            down += (v - after).max(0.0);
-            up += (after - v).max(0.0);
-        }
-        // The mover's joined units leave the board, but their value goes to the unit they joined.
-        let lost = if mover == Some(id) { (down - up).max(0.0) } else { down };
-        Some(json!({"id": id, "eliminated": p["eliminated"].as_bool().unwrap_or(false), "funds": p["funds"],
-                    "army": mine().map(|(_, (_, v))| v).sum::<f64>(), "income": income.get(&id).copied().unwrap_or(0.0), "lost": lost}))
-    }).collect();
-    json!({"day": state["day"], "player": state["current"], "players": players})
-}
-
-/// Adds `history` to a game's boards: the turns before each one, newest first, back to the mover's
-/// HISTORY_ROUNDS-th last turn (or to the game's first turn). The first board gets none.
-fn add_history(boards: &mut [Value]) {
-    let turns: Vec<Value> = boards.windows(2).map(|w| turn_totals(&w[0]["state"], &w[1]["state"])).collect();
-    for (i, b) in boards.iter_mut().enumerate().skip(1) {
-        let (mut rounds, mut h) = (0, vec![]);
-        for t in turns[..i].iter().rev() {
-            h.push(t.clone());
-            rounds += (t["player"] == b["player"]) as usize;
-            if rounds == HISTORY_ROUNDS {
-                break;
-            }
-        }
-        b["history"] = json!(h);
-    }
 }
 
 /// One finished game to score: its boards (one per turn, at the turn's start) and result.
@@ -311,7 +245,6 @@ pub fn read_game(dir: &std::path::Path) -> Result<Game, String> {
         }
         boards.push(board_of(&sb).0);
     }
-    add_history(&mut boards);
     Ok(Game { meta, boards })
 }
 
@@ -608,45 +541,6 @@ mod tests {
         let s = json!({"players": [{"id": 7, "order": 1}, {"id": 9, "order": 2, "team": null}]});
         assert_eq!(sides_of(&s).iter().map(|s| s.key.as_str()).collect::<Vec<_>>(), vec!["7", "9"]);
         assert_eq!(winners_of(&json!({"winners": ["9"]}), &sides_of(&s)), vec![1]);
-    }
-
-    #[test]
-    fn history_is_what_came_before() {
-        let board = |day: u64, cur: u64, units: Value| json!({"day": day, "player": cur, "state": {"day": day, "current": cur, "funds_per_property": 1000,
-            "players": [{"id": 1, "funds": 3000, "eliminated": false}, {"id": 2, "funds": 500, "eliminated": false}],
-            "buildings": [[0, 0, {"owner": 1, "terrain": 34}], [1, 0, {"owner": 2, "terrain": 133}]], "units": units}});
-        let u = |o: u64, kind: &str, hp: u64| json!({"owner": o, "kind": kind, "hp": {"lo": hp, "hi": hp}});
-        let mut b = vec![
-            board(1, 1, json!({"1": u(1, "Tank", 100), "2": u(1, "Infantry", 50), "3": u(1, "Infantry", 40), "4": u(2, "Tank", 100)})),
-            // player 1 shot the enemy Tank down to 30 (its own to 90) and joined its Infantry
-            board(1, 2, json!({"1": u(1, "Tank", 90), "2": u(1, "Infantry", 90), "4": u(2, "Tank", 30)})),
-            board(2, 1, json!({"1": u(1, "Tank", 90), "2": u(1, "Infantry", 90)})),
-        ];
-        for d in 2..9 {
-            b.push(board(d, 2, json!({})));
-            b.push(board(d + 1, 1, json!({})));
-        }
-        let mut with = b.clone();
-        add_history(&mut with);
-        assert!(with[0].get("history").is_none());
-        let h = &with[1]["history"][0];
-        assert_eq!((&h["day"], &h["player"]), (&json!(1), &json!(1)));
-        let p = |i: usize, k: &str| h["players"][i][k].as_f64().unwrap();
-        assert_eq!((p(0, "funds"), p(0, "army"), p(0, "income")), (3000.0, 7900.0, 1000.0));
-        assert_eq!((p(1, "army"), p(1, "income")), (7000.0, 0.0)); // a Com Tower pays nothing
-        assert!(close(p(0, "lost"), 700.0 + 400.0 - 400.0)); // the join isn't a loss
-        assert!(close(p(1, "lost"), 4900.0));
-        assert_eq!(with[2]["history"].as_array().unwrap().len(), 2); // newest first
-        assert_eq!(with[2]["history"][0]["player"], json!(2));
-        // it stops at the mover's own turn, HISTORY_ROUNDS back
-        let last = with.last().unwrap()["history"].as_array().unwrap();
-        assert_eq!(last.len(), 2 * HISTORY_ROUNDS);
-        assert_eq!(last.last().unwrap()["player"], json!(1));
-        // the rest of the board is as it was
-        for (a, mut c) in b.into_iter().zip(with) {
-            c.as_object_mut().unwrap().remove("history");
-            assert_eq!(a, c);
-        }
     }
 
     fn wat(src: &str) -> Vec<u8> {
