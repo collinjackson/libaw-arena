@@ -10,7 +10,7 @@ and signs every decision so anyone can **verify** the moves came from your commi
 How it works, what you trust and what isn't built yet: [docs/verified-bots.md](../docs/verified-bots.md).
 How it fits into the arena: [docs/submitting.md](../docs/submitting.md#getting-verified).
 
-**Status: a pilot.** So far only the operator's own bots have been sealed (FlakBot 53, the arena's
+**Status: a pilot.** So far only the operator has sealed bots (FlakBot 53, the arena's
 own, on 2026-12-08), and the arena doesn't schedule verified games yet. The loader has had one
 security audit; the open items are in
 [docs/verified-bots.md](../docs/verified-bots.md#not-built-yet).
@@ -35,6 +35,7 @@ an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon includ
 - **`seal`** does the check again, makes the key, the bucket and the key's policy in your project, turns on the
   whole project's audit log of key use (nothing else in the project's own policy changes), checks that
   only the loader can use them, and encrypts and uploads the bot. It ends with the one block to send us.
+  It takes a minute or two; the first `check` can take 8, to rebuild the loader.
 - **A new version** is the same `seal` command again: a new entry, with a new rating. The old version plays
   until we enter the new one. Then stop it with `sealed/author retire my-bot 1`.
 

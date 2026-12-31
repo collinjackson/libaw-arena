@@ -89,6 +89,7 @@ func main() {
 	o.env = here(o.env)
 	switch {
 	case len(words) == 2 && words[0] == "check":
+		machine()
 		check(prepare(here(words[1]), o), o)
 		also := ""
 		if o.api {
@@ -270,14 +271,18 @@ func quiet(name string, args ...string) (string, error) {
 	return strings.TrimSpace(string(b)), err
 }
 
-// theLoader rebuilds the loader and returns its digest and its image, for the local check. The digest must be
-// the newest one in LOADERS: a key is never released to one that differs from the source here.
-func theLoader() (digest, image string) {
+// machine checks that this computer can run the loader, before anything slow.
+func machine() {
 	if out, err := quiet("docker", "version", "--format", "{{.Server.Version}} {{.Server.Arch}}"); err != nil {
 		stop("this needs Docker, running: it rebuilds the loader, so you needn't take our word for its digest, and runs your bot in it.\nGoogle Cloud Shell has it: https://shell.cloud.google.com\n%s", out)
 	} else if !strings.HasSuffix(out, "amd64") {
 		stop("the loader's sandbox runs only on an x86-64 machine, and Docker here is %s. Use Google Cloud Shell: https://shell.cloud.google.com", out)
 	}
+}
+
+// theLoader rebuilds the loader and returns its digest and its image, for the local check. The digest must be
+// the newest one in LOADERS: a key is never released to one that differs from the source here.
+func theLoader() (digest, image string) {
 	want := ""
 	for _, l := range strings.Split(string(read("LOADERS")), "\n") {
 		if strings.HasPrefix(l, "sha256:") {
@@ -289,7 +294,7 @@ func theLoader() (digest, image string) {
 	if _, err := quiet("docker", "image", "inspect", image); err == nil && string(kept) == want+" "+source() {
 		return want, image
 	}
-	step("rebuilding the loader from its source (about a minute, once)")
+	step("rebuilding the loader from its source (1 to 8 minutes, once)")
 	cmd := exec.Command("./build-loader.sh", "local")
 	var log strings.Builder
 	cmd.Stderr = &log

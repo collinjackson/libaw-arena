@@ -114,6 +114,7 @@ func checkName(name string) {
 
 func seal(name, path string, o options) {
 	checkName(name)
+	machine()
 	opProject, opAccount := operator(o.operator)
 	project := preflight(o, opProject)
 	pool, key, bucket := name+"-pool", name+"-kek", project+"-"+name
@@ -269,7 +270,7 @@ version: a new entry with a new rating.`, v.Salt)
 		"verified": map[string]any{"sealed": true, "commitment": v.Commitment, "ciphertext": v.Ciphertext, "loader": v.Loader, "since": v.Since},
 		"launch":   map[string]any{"bundle": v.Bundle, "kms_key": v.KMSKey, "wip": v.WIP},
 	}, "", " ")
-	say("\nDone in %.0f minutes. Send us this, and nothing else (how: docs/submitting.md, \"Getting verified\"):\n\n%s\n", time.Since(began).Minutes(), entry)
+	say("\nDone in %.0f seconds. Send us this, and nothing else (how: docs/submitting.md, \"Getting verified\"):\n\n%s\n", time.Since(began).Seconds(), entry)
 	if n > 1 {
 		say("Version %d plays until we enter this one. After that: sealed/author retire %s %d", n-1, name, n-1)
 	}
