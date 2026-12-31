@@ -8,7 +8,7 @@
    "turn_ms": null,
    "clock": {"limit_ms": 3600000, "api_free_ms": 300000},
    "open_fuel": 1000000000000,
-   "untimed": {"22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd": "FlakBot 53, Battle Lab's own, until it is sealed for the second loader"}
+   "untimed": {}
   }
  ]
 }

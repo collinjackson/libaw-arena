@@ -74,11 +74,11 @@
       "source": "closed",
       "style": "Plans each whole turn ahead with a search over move sequences on the libaw engine, then plays it.",
       "verified": {
+        "ciphertext": "sha256:c70e0bdabe26301be34ba56566e64879f0c6436a4391075814d12e9f4a8d0a09",
+        "commitment": "sha256:f2948ac83e22e66057576eda8bc3b853c6b8fa763faaedac13ec81115b9cf823",
+        "loader": "sha256:94e37e9c3e618765af3788af04c234af1bf66306b56bb8ff4e1ca04823f0889b",
         "sealed": true,
-        "commitment": "sha256:22e75d92ed2e72489a494a47a980bef82ce41ed4b88e1bed5b6570510d9c4cdd",
-        "ciphertext": "sha256:0f490810660c27a536c04137b6c96730ee982d88478aa271564c4338b87ee4f7",
-        "loader": "sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef",
-        "since": "2026-12-08",
+        "since": "2026-12-31",
         "transcripts": "https://github.com/collinjackson/libaw-arena/tree/main/sealed/transcripts"
       }
     }
