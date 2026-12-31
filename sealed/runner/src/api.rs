@@ -10,6 +10,7 @@ use libaw::{sim, PlayerId, State, UnitId};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -36,7 +37,7 @@ struct Seat {
     version: u64,
     /// It is this seat's turn and the referee waits for an action.
     mine: bool,
-    answer: Option<Action>,
+    answer: Option<(Action, Instant)>,
     turn_started: u64,
     legal: Option<Arc<Vec<Action>>>,
     generation: u64,
@@ -46,10 +47,23 @@ struct Seat {
     receipts: BTreeMap<String, ((u64, bool, String), u64)>,
 }
 
+/// Measures the API's own work on a request while the bot's clock runs (../CONTRACT.md, "The clock"). Whoever makes one
+/// holds the seat's lock until it is dropped, so two requests never count the same moment.
+struct Working<'a>(Option<Instant>, &'a AtomicU64);
+impl Drop for Working<'_> {
+    fn drop(&mut self) {
+        if let Some(t) = self.0 {
+            self.1.fetch_add(t.elapsed().as_micros() as u64, Ordering::Relaxed);
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct Api {
     seat: Mutex<Option<Seat>>,
     changed: Condvar,
+    /// Microseconds of work on requests since the bot got its position.
+    worked: AtomicU64,
 }
 
 fn now() -> u64 {
@@ -63,7 +77,13 @@ impl Api {
 
     /// The referee's side: one observation in, the bot's action out.
     pub fn decide(&self, obs: &Value) -> Value {
-        let Some(v) = view::view_of(obs) else { return json!({"type": "end_turn", "error": "not a position"}) };
+        self.decide_timed(obs).0
+    }
+
+    /// The same, with the bot's own time: from when the position is there to ask for until an accepted action, less
+    /// what the API worked on the bot's requests in between.
+    pub fn decide_timed(&self, obs: &Value) -> (Value, Duration) {
+        let Some(v) = view::view_of(obs) else { return (json!({"type": "end_turn", "error": "not a position"}), Duration::ZERO) };
         let mut g = self.lock();
         let me = v.current;
         match g.as_mut() {
@@ -82,12 +102,15 @@ impl Api {
                     generation: 1, lease: None, paused: false, updated: now(), receipts: BTreeMap::new() });
             }
         }
+        self.worked.store(0, Ordering::Relaxed);
         self.changed.notify_all();
-        let until = Instant::now() + REPLY;
+        let there = Instant::now();
+        let until = there + REPLY;
+        let spent = |to: Instant| (to - there).saturating_sub(Duration::from_micros(self.worked.load(Ordering::Relaxed)));
         loop {
             let s = g.as_mut().expect("set above");
-            if let Some(a) = s.answer.take() {
-                return action_to_contract(&a);
+            if let Some((a, at)) = s.answer.take() {
+                return (action_to_contract(&a), spent(at));
             }
             let left = until.saturating_duration_since(Instant::now());
             if left.is_zero() {
@@ -95,7 +118,7 @@ impl Api {
                 s.version += 1;
                 s.turn_started = 0;
                 self.changed.notify_all();
-                return json!({"type": "end_turn", "error": "no answer in time"});
+                return (json!({"type": "end_turn", "error": "no answer in time"}), spent(Instant::now()));
             }
             g = self.changed.wait_timeout(g, left).unwrap_or_else(|e| e.into_inner()).0;
         }
@@ -118,7 +141,8 @@ impl Api {
         let path = path.split('?').next().unwrap_or("");
         let path = path.split_once("/bot/v1").map_or(path, |(_, p)| p);
         let parts: Vec<&str> = path.trim_matches('/').split('/').collect();
-        let g = self.lock();
+        let mut g = self.lock();
+        let work = Working(g.as_ref().filter(|s| s.mine).map(|_| Instant::now()), &self.worked);
         match (method, &parts[..]) {
             ("GET", ["me"]) => return Ok(json!({"schemaVersion": 1, "bot": {"id": "bot-sealed", "username": "sealed", "displayName": "sealed", "enabled": true, "maxGames": 1,
                 "version": 1, "createdAt": 0, "updatedAt": 0, "lastSeenAt": null}})),
@@ -144,9 +168,8 @@ impl Api {
             return Err((404, "BOT_ROUTE_NOT_FOUND"));
         }
         if (method, *what) == ("POST", "actions") {
-            return self.submit(g, body);
+            return self.submit(g, body, work);
         }
-        let mut g = g;
         let s = g.as_mut().expect("checked");
         match (method, *what) {
             ("GET", "observation") => {
@@ -191,7 +214,7 @@ impl Api {
         }
     }
 
-    fn submit(&self, mut g: MutexGuard<'_, Option<Seat>>, body: &Value) -> Answer {
+    fn submit(&self, mut g: MutexGuard<'_, Option<Seat>>, body: &Value, work: Working) -> Answer {
         only(body, &["submissionId", "expectedVersion", "workerId", "generation", "optionId", "operation"])?;
         let (sid, version) = (text(&body["submissionId"])?, version(body)?);
         text(&body["workerId"])?;
@@ -216,7 +239,8 @@ impl Api {
         let action = if option { s.option(&choice)? } else { Action::EndTurn };
         let end = action == Action::EndTurn;
         let mut after = s.view.clone();
-        s.answer = Some(action);
+        drop(work);
+        s.answer = Some((action, Instant::now()));
         (s.mine, s.legal) = (false, None);
         s.version += 1;
         s.updated = now();
@@ -680,4 +704,54 @@ fn actions_of(v: &State, a: &Action) -> Value {
         Then::Unload { cargo, to } => json!({"type": "UNLOAD", "transportId": unit, "unitId": unit_id(v, *cargo), "to": xy(*to)}),
     };
     if path.len() > 1 { json!([{"type": "MOVE", "unitId": unit, "path": steps}, what]) } else { json!([what]) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use libaw::obs::{observation_bytes, ObsSettings};
+
+    /// The bot's time runs while it sleeps or thinks, and not while the API works for it (../CONTRACT.md, "The clock").
+    #[test]
+    fn the_clock_is_the_bots() {
+        let s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
+        let obs: Value = serde_json::from_slice(&observation_bytes(&s, s.current, &ObsSettings { game: "g".into(), think_ms: 1000, turn_ms: None })).unwrap();
+        let api = Arc::new(Api::default());
+        let ask = |m: &str, p: &str, b: Value| api.request(m, p, if b.is_null() { String::new() } else { b.to_string() }.as_bytes());
+        for (nap, busy) in [(300, 0), (0, 400), (200, 200)] {
+            // Asked before there is a position: this wait is the referee's.
+            let (a, o) = (api.clone(), obs.clone());
+            let decide = std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(250));
+                a.decide_timed(&o)
+            });
+            let game = loop {
+                let (_, v) = ask("GET", "/games", Value::Null);
+                if let Some(g) = v["games"].as_array().unwrap().iter().find(|g| g["currentPlayerId"] == g["playerId"]) {
+                    break g.clone();
+                }
+            };
+            let id = game["gameId"].as_str().unwrap();
+            let (_, lease) = ask("POST", &format!("/games/{id}/lease"), json!({"workerId": "w"}));
+            std::thread::sleep(Duration::from_millis(nap));
+            // Two at once, for as long as `busy`: they take turns, and the same moment isn't counted twice.
+            let until = Instant::now() + Duration::from_millis(busy);
+            std::thread::scope(|t| {
+                for _ in 0..2 {
+                    t.spawn(|| while Instant::now() < until {
+                        let _held = api.lock();
+                        let _work = Working(Some(Instant::now()), &api.worked);
+                        std::thread::sleep(Duration::from_millis(20));
+                    });
+                }
+            });
+            let sub = json!({"submissionId": format!("s{}", game["version"]), "expectedVersion": game["version"], "workerId": "w", "generation": lease["generation"], "operation": "END_TURN"});
+            let (status, v) = ask("POST", &format!("/games/{id}/actions"), sub);
+            assert_eq!(status, 200, "{v}");
+            let (action, bot) = decide.join().unwrap();
+            assert_eq!(action["type"], "end_turn");
+            let bot = bot.as_millis() as u64;
+            assert!((nap..nap + 120).contains(&bot), "slept {nap} ms, the API worked {busy} ms, and the clock says {bot} ms");
+        }
+    }
 }

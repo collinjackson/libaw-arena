@@ -15,7 +15,9 @@ import (
 )
 
 const (
-	Version = "awbw-cs-transcript-v1"
+	// Version is what this loader signs: every decision has the bot's time. V1, from loaders before it, has none.
+	Version = "awbw-cs-transcript-v2"
+	V1      = "awbw-cs-transcript-v1"
 	// SeatAudience is the custom attestation token's audience. Not https://sts.googleapis.com, so
 	// the seat token can't be exchanged at any owner's provider.
 	SeatAudience = "https://awbw-ladder.invalid/cs-seat-v1"
@@ -61,6 +63,35 @@ func ChainNext(prev []byte, i int, obs [32]byte, action []byte) [32]byte {
 	return c
 }
 
+// ChainNextTimed is version 2's link: SHA-256("awbw-cs-tx-v2" || prev || i || SHA-256(observation) || SHA-256(action)
+// || ms || api_ms), the numbers as 8 bytes big-endian.
+func ChainNextTimed(prev []byte, i int, obs [32]byte, action []byte, ms, apiMS int64) [32]byte {
+	ha := sha256.Sum256(action)
+	h := sha256.New()
+	h.Write([]byte("awbw-cs-tx-v2"))
+	h.Write(prev)
+	binary.Write(h, binary.BigEndian, uint64(i))
+	h.Write(obs[:])
+	h.Write(ha[:])
+	binary.Write(h, binary.BigEndian, uint64(ms))
+	binary.Write(h, binary.BigEndian, uint64(apiMS))
+	var c [32]byte
+	copy(c[:], h.Sum(nil))
+	return c
+}
+
+// Next is entry e's link in a transcript of the given version. It fails if the entry doesn't fit the version: a
+// version 1 entry with a time would show a number that nothing signs.
+func Next(version string, prev []byte, i int, obs [32]byte, e Entry) ([32]byte, error) {
+	switch {
+	case version == V1 && e.MS == nil && e.APIMS == nil:
+		return ChainNext(prev, i, obs, []byte(e.Action)), nil
+	case version == Version && e.MS != nil && e.APIMS != nil && *e.MS >= 0 && *e.APIMS >= 0:
+		return ChainNextTimed(prev, i, obs, []byte(e.Action), *e.MS, *e.APIMS), nil
+	}
+	return [32]byte{}, errors.New("the times don't fit the version")
+}
+
 // FinalMessage is what FinalSig signs: "awbw-cs-final-v1" || nonce || head || count (8 bytes) || end.
 // It fixes the number of decisions, so a transcript can't be cut short and passed off as whole.
 func FinalMessage(nonce string, head []byte, n int, end string) []byte {
@@ -91,11 +122,14 @@ type Transcript struct {
 	FinalSig         string  `json:"final_sig"` // over FinalMessage
 }
 
-// Entry is one decision: the observation's hash, the action exactly as sent, the chain head after.
+// Entry is one decision: the observation's hash, the action exactly as sent, the bot's time and the bot API's
+// (version 2; CONTRACT.md, "The clock"), and the chain head after.
 type Entry struct {
 	I      int    `json:"i"`
 	Obs    string `json:"obs_sha256"`
 	Action string `json:"action"`
+	MS     *int64 `json:"ms,omitempty"`     // the bot's own time, in whole milliseconds
+	APIMS  *int64 `json:"api_ms,omitempty"` // the time the sandbox's bot API worked for it, not in MS
 	Chain  string `json:"chain"`
 	Sig    string `json:"sig"`
 }

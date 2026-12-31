@@ -31,6 +31,11 @@ var loadersText = "# comment\n\n" + listed + "  " + commit + "  2026-12-08  Firs
 // RSA key published in a saved JWKS, plus a LOADERS file listing only `listed`. It returns the dir.
 func fixture(t *testing.T, digest string) string {
 	t.Helper()
+	return fixtureOf(t, digest, nil)
+}
+
+func fixtureOf(t *testing.T, digest string, edit func(*transcript.Transcript)) string {
+	t.Helper()
 	dir := t.TempDir()
 	rk, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
@@ -69,12 +74,23 @@ func fixture(t *testing.T, digest string) string {
 	tx := transcript.Transcript{Version: transcript.Version, Game: game, Seat: seat,
 		PublicKey: hex.EncodeToString(pub), Commitment: hex.EncodeToString(commitment[:]), Nonce: nonce,
 		SeatToken: signing + "." + b64(sig), Sandbox: "test", CPU: "test", Cores: 1, End: "finish"}
+	if edit != nil {
+		edit(&tx)
+	}
 	prev := make([]byte, 32)
 	for i, a := range []string{`{"type":"end_turn"}`, `{"type":"end_turn"}`} {
 		obs := sha256.Sum256([]byte{byte(i)})
-		head := transcript.ChainNext(prev, i, obs, []byte(a))
-		tx.Entries = append(tx.Entries, transcript.Entry{I: i, Obs: hex.EncodeToString(obs[:]), Action: a,
-			Chain: hex.EncodeToString(head[:]), Sig: hex.EncodeToString(ed25519.Sign(priv, head[:]))})
+		ms, api := int64(1500*(i+1)), int64(20)
+		e := transcript.Entry{I: i, Obs: hex.EncodeToString(obs[:]), Action: a, MS: &ms, APIMS: &api}
+		if tx.Version == transcript.V1 {
+			e.MS, e.APIMS = nil, nil
+		}
+		head, err := transcript.Next(tx.Version, prev, i, obs, e)
+		if err != nil {
+			t.Fatal(err)
+		}
+		e.Chain, e.Sig = hex.EncodeToString(head[:]), hex.EncodeToString(ed25519.Sign(priv, head[:]))
+		tx.Entries = append(tx.Entries, e)
 		prev = head[:]
 	}
 	tx.Chain = hex.EncodeToString(prev)
@@ -203,5 +219,32 @@ func TestThePublishedList(t *testing.T) {
 	m, err := ParseLoaders(f)
 	if err != nil || len(m) == 0 {
 		t.Fatalf("sealed/LOADERS: %v (%d entries)", err, len(m))
+	}
+}
+
+func TestTimes(t *testing.T) {
+	args := []string{"-jwks", "jwks.json", "-loaders", "LOADERS"}
+	dir := fixture(t, listed)
+	if st, out := verify(t, dir, args...); st != 0 || !strings.Contains(out, "the bot 4.500 s in all, 3.000 s at most for one decision; the bot API 0.040 s") {
+		t.Fatalf("status %d:\n%s", st, out)
+	}
+	good, _ := os.ReadFile(filepath.Join(dir, "transcript.json"))
+	for what, change := range map[string][2]string{"another time": {`"ms":1500`, `"ms":1`}, "another API time": {`"api_ms":20`, `"api_ms":2000`}, "no time": {`"ms":1500,`, ``},
+		"a negative time": {`"ms":1500`, `"ms":-1`}, "the old version": {"transcript-v2", "transcript-v1"}, "an unknown version": {"transcript-v2", "transcript-v3"}} {
+		bad := strings.Replace(string(good), change[0], change[1], 1)
+		write(t, dir, "transcript.json", []byte(bad))
+		if st, out := verify(t, dir, args...); bad == string(good) || st == 0 {
+			t.Errorf("%s passed:\n%s", what, out)
+		}
+	}
+	// A transcript from a loader before the times.
+	dir = fixtureOf(t, listed, func(tx *transcript.Transcript) { tx.Version = transcript.V1 })
+	if st, out := verify(t, dir, args...); st != 0 || !strings.Contains(out, "no times") {
+		t.Fatalf("version 1: status %d:\n%s", st, out)
+	}
+	good, _ = os.ReadFile(filepath.Join(dir, "transcript.json"))
+	write(t, dir, "transcript.json", []byte(strings.Replace(string(good), `"chain":`, `"ms":5,"chain":`, 1)))
+	if st, _ := verify(t, dir, args...); st == 0 {
+		t.Error("a time that nothing signs passed")
 	}
 }

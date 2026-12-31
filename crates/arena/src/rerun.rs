@@ -34,6 +34,8 @@ pub const RECORD_VERSION: u64 = 1;
 /// observation hashes can be checked.
 pub const PRE_CANONICAL: &str = "pre-canonical";
 pub const TRANSCRIPT_VERSION: &str = "awbw-cs-transcript-v1";
+/// The same with the bot's time in every entry. A rerun checks that they are signed, and compares no times.
+pub const TRANSCRIPT_VERSION_TIMED: &str = "awbw-cs-transcript-v2";
 
 /// The referee's dice for records with `"luck": "xorshift64*"`: xorshift64* from the game's seed
 /// (0 is taken as 1), and a roll in lo..=hi is lo + next() mod (hi - lo + 1).
@@ -62,6 +64,19 @@ pub fn chain_next(prev: &[u8], i: u64, obs: &[u8], action: &[u8]) -> [u8; 32] {
     h.update(i.to_be_bytes());
     h.update(obs);
     h.update(Sha256::digest(action));
+    h.finalize().into()
+}
+
+/// sealed/transcript's ChainNextTimed: the same under "awbw-cs-tx-v2", and then ms and api_ms (8 bytes each, big-endian).
+pub fn chain_next_timed(prev: &[u8], i: u64, obs: &[u8], action: &[u8], ms: u64, api_ms: u64) -> [u8; 32] {
+    let mut h = Sha256::new();
+    h.update(b"awbw-cs-tx-v2");
+    h.update(prev);
+    h.update(i.to_be_bytes());
+    h.update(obs);
+    h.update(Sha256::digest(action));
+    h.update(ms.to_be_bytes());
+    h.update(api_ms.to_be_bytes());
     h.finalize().into()
 }
 
@@ -118,10 +133,12 @@ struct Entry {
 /// game and seat, the indices and every chain link up to the signed head.
 fn read_transcript(r: &mut Report, seat: PlayerId, game: &str, tx: &Value) -> Option<Vec<Entry>> {
     let who = format!("seat {seat} transcript");
-    if tx["version"] != TRANSCRIPT_VERSION {
-        r.fail(format!("{who}: version {} isn't {TRANSCRIPT_VERSION}", tx["version"]));
+    let timed = tx["version"] == TRANSCRIPT_VERSION_TIMED;
+    if !timed && tx["version"] != TRANSCRIPT_VERSION {
+        r.fail(format!("{who}: version {} is neither {TRANSCRIPT_VERSION} nor {TRANSCRIPT_VERSION_TIMED}", tx["version"]));
         return None;
     }
+    let mut spent = 0u64;
     r.check(tx["game"] == game, format!("{who}: game {} (the record's is {game:?})", tx["game"]));
     r.check(tx["seat"].as_str() == Some(seat.to_string().as_str()), format!("{who}: seat {}", tx["seat"]));
     let mut prev = vec![0u8; 32];
@@ -132,7 +149,15 @@ fn read_transcript(r: &mut Report, seat: PlayerId, game: &str, tx: &Value) -> Op
             bad.get_or_insert(format!("entry {k}: no obs_sha256 or action"));
             continue;
         };
-        let head = unhex(obs).filter(|o| o.len() == 32).map(|o| chain_next(&prev, k as u64, &o, action.as_bytes()));
+        let head = unhex(obs).filter(|o| o.len() == 32).and_then(|o| match (timed, e["ms"].as_u64(), e["api_ms"].as_u64()) {
+            (true, Some(ms), Some(api)) => {
+                spent = spent.saturating_add(ms);
+                Some(chain_next_timed(&prev, k as u64, &o, action.as_bytes(), ms, api))
+            }
+            // Version 1 signs no times, so an entry that shows one isn't as it was signed.
+            (false, ..) if e.get("ms").is_none() && e.get("api_ms").is_none() => Some(chain_next(&prev, k as u64, &o, action.as_bytes())),
+            _ => None,
+        });
         match head {
             Some(h) if e["i"] == k && e["chain"] == hex(&h) => prev = h.to_vec(),
             _ => {
@@ -144,6 +169,9 @@ fn read_transcript(r: &mut Report, seat: PlayerId, game: &str, tx: &Value) -> Op
     match bad {
         Some(b) => r.fail(format!("{who}: {b}")),
         None => r.check(tx["chain"] == hex(&prev), format!("{who}: {} entries, every chain link up to the signed head {}", out.len(), tx["chain"].as_str().unwrap_or("?"))),
+    }
+    if timed {
+        r.info(format!("{who}: the bot's signed time is {:.3} s in all (not part of the comparison)", spent as f64 / 1000.0));
     }
     Some(out)
 }

@@ -4,7 +4,7 @@ A **verified** bot is one the arena runs itself, sandboxed, with a signed transc
 **Sealing** is how a closed-source bot gets verified without the arena being able to read it:
 you encrypt the bot to a key in your own Google Cloud project. Your key is released only to a VM in
 Google Cloud Confidential Space that runs this loader, at a digest you pinned, and that was told to
-run exactly your bundle. The loader **sandboxes** the bot (no network, no files), plays one game,
+run exactly your bundle. The loader **sandboxes** the bot (nothing to reach but the bot API), plays one game,
 and signs every decision so anyone can **verify** the moves came from your committed bot.
 
 How it works, what you trust and what isn't built yet: [docs/verified-bots.md](../docs/verified-bots.md).

@@ -14,7 +14,7 @@ pub const MAGIC: &[u8; 16] = b"arena-sealed-bot";
 #[repr(C, align(4))]
 pub struct Note([u32; 3], [u8; 8], [u8; 4]);
 #[used]
-#[link_section = ".note.arena-bot"]
+#[cfg_attr(target_os = "linux", link_section = ".note.arena-bot")]
 pub static NOTE: Note = Note([8, 4, 1], *b"arenabot", [0; 4]);
 
 pub struct Packed {

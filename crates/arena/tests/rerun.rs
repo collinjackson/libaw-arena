@@ -69,6 +69,39 @@ fn game_with(fog_on: bool, peek: Option<usize>, open_passes: bool) -> (Value, Va
     (rec, tx)
 }
 
+/// The same transcript as the newer loader signs it, with a time for each decision.
+fn timed(tx: &Value, ms: impl Fn(usize) -> u64) -> Value {
+    let mut tx = tx.clone();
+    let mut prev = vec![0u8; 32];
+    for (i, e) in tx["entries"].as_array_mut().unwrap().iter_mut().enumerate() {
+        let obs: Vec<u8> = (0..32).map(|k| u8::from_str_radix(&e["obs_sha256"].as_str().unwrap()[2 * k..2 * k + 2], 16).unwrap()).collect();
+        let head = arena::rerun::chain_next_timed(&prev, i as u64, &obs, e["action"].as_str().unwrap().as_bytes(), ms(i), 7);
+        (e["ms"], e["api_ms"], e["chain"]) = (json!(ms(i)), json!(7), json!(hex(&head)));
+        prev = head.to_vec();
+    }
+    (tx["version"], tx["chain"]) = (json!("awbw-cs-transcript-v2"), json!(hex(&prev)));
+    tx
+}
+
+#[test]
+fn times_are_checked_and_not_compared() {
+    let (rec, tx) = game(false, None);
+    for t in [timed(&tx, |i| i as u64 * 10), timed(&tx, |_| 9_000_000)] {
+        assert!(run(&rec, &t).first_divergence.is_none());
+    }
+    let mut t = timed(&tx, |_| 5000);
+    t["entries"][1]["ms"] = json!(1);
+    assert!(run(&rec, &t).first_divergence.unwrap().contains("chain"));
+    t["entries"][1].as_object_mut().unwrap().remove("ms");
+    assert!(run(&rec, &t).first_divergence.unwrap().contains("chain"));
+    let mut old = tx.clone();
+    old["entries"][1]["ms"] = json!(1);
+    assert!(run(&rec, &old).first_divergence.unwrap().contains("chain"), "version 1 signs no times, so it may not show any");
+    let mut renamed = timed(&tx, |_| 1);
+    renamed["version"] = json!("awbw-cs-transcript-v1");
+    assert!(run(&rec, &renamed).first_divergence.is_some());
+}
+
 fn run(rec: &Value, tx: &Value) -> arena::rerun::Report {
     let seat = tx["seat"].as_str().unwrap().parse().unwrap();
     rerun(rec, &BTreeMap::from([(seat, tx.clone())]))
@@ -173,4 +206,11 @@ fn with_bots_a_move_the_module_wouldnt_make_is_caught() {
     let r = rerun_with_bots(&rec, &txs, &mut BTreeMap::from([(seat, module(PASS))]));
     assert!(!r.ok());
     assert!(r.lines.iter().any(|l| l.contains("no module was given")), "{:#?}", r.lines);
+}
+
+/// sealed/transcript/transcript_test.go has the same numbers.
+#[test]
+fn a_timed_link_is_the_loaders() {
+    let head = arena::rerun::chain_next_timed(&[0; 32], 3, &Sha256::digest(b"obs"), br#"{"type":"end_turn"}"#, 1234, 5);
+    assert_eq!(hex(&head), "0dfb0fe3d50dfd5629df69ea41c487e69d4336609c7eaed46032f57ce1fd448d");
 }

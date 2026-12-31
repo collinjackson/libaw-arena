@@ -348,6 +348,7 @@ type report struct {
 	Decisions, Moves, Day               int
 	First                               int64 `json:"first_ms"`
 	Slowest                             int64 `json:"slowest_ms"`
+	Bot                                 int64 `json:"bot_ms"`
 	Strikes                             []string
 }
 
@@ -406,8 +407,8 @@ func check(bot []byte, o options) (digest string) {
 		if r.Won {
 			result = "won"
 		}
-		say("       %s: %d replies, slowest %.1f s (the first %.1f s), %s on day %d", r.Game, r.Decisions, float64(r.Slowest)/1000, float64(r.First)/1000, result, r.Day)
-		if r.Sandbox != "namespaces+seccomp" {
+		say("       %s: %d replies, slowest %.1f s (the first %.1f s), %.1f s of thinking in all, %s on day %d", r.Game, r.Decisions, float64(r.Slowest)/1000, float64(r.First)/1000, float64(r.Bot)/1000, result, r.Day)
+		if r.Sandbox != "namespaces+seccomp" && r.Sandbox != "image" {
 			say("       note: Docker here refused the sandbox its own namespaces, so this check was a little looser than a real game")
 		}
 	}

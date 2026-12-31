@@ -1,6 +1,10 @@
 package transcript
 
-import "testing"
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"testing"
+)
 
 func TestValidAction(t *testing.T) {
 	ok := map[string]string{
@@ -34,3 +38,13 @@ func TestValidAction(t *testing.T) {
 		}
 	}
 }
+
+// crates/arena/tests/rerun.rs has the same numbers: the rerun is another program and must make the same link.
+func TestTimedLink(t *testing.T) {
+	head := ChainNextTimed(make([]byte, 32), 3, sha256.Sum256([]byte("obs")), []byte(`{"type":"end_turn"}`), 1234, 5)
+	if got := hex.EncodeToString(head[:]); got != timedLink {
+		t.Error(got)
+	}
+}
+
+const timedLink = "0dfb0fe3d50dfd5629df69ea41c487e69d4336609c7eaed46032f57ce1fd448d"

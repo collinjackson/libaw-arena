@@ -138,7 +138,7 @@ func run(args []string, wd string, w io.Writer) (status int) {
 	if err := json.Unmarshal(b, &tx); err != nil {
 		fatal(err)
 	}
-	check(tx.Version == transcript.Version, "version %s", tx.Version)
+	check(tx.Version == transcript.Version || tx.Version == transcript.V1, "version %s", tx.Version)
 
 	// 1. The seat token's signature.
 	parts := strings.Split(tx.SeatToken, ".")
@@ -241,14 +241,15 @@ func run(args []string, wd string, w io.Writer) (status int) {
 	}
 	prev := make([]byte, 32)
 	bad := 0
+	var bot, api, longest int64
 	for i, e := range tx.Entries {
 		o, err := hex.DecodeString(e.Obs)
 		var oh [32]byte
 		copy(oh[:], o)
-		head := transcript.ChainNext(prev, i, oh, []byte(e.Action))
+		head, terr := transcript.Next(tx.Version, prev, i, oh, e)
 		sig, _ := hex.DecodeString(e.Sig)
 		canon, verr := transcript.ValidAction([]byte(e.Action))
-		ok := err == nil && e.I == i && hex.EncodeToString(head[:]) == e.Chain && ed25519.Verify(pub, head[:], sig) &&
+		ok := err == nil && terr == nil && e.I == i && hex.EncodeToString(head[:]) == e.Chain && ed25519.Verify(pub, head[:], sig) &&
 			verr == nil && string(canon) == e.Action
 		if obs != nil {
 			ok = ok && i < len(obs) && obs[i] == oh
@@ -260,6 +261,9 @@ func run(args []string, wd string, w io.Writer) (status int) {
 			bad++
 		}
 		prev = head[:]
+		if terr == nil && e.MS != nil {
+			bot, api, longest = bot+*e.MS, api+*e.APIMS, max(longest, *e.MS)
+		}
 	}
 	check(bad == 0, "%d entries: indices, hash chain, signatures, reply schema%s", len(tx.Entries), map[bool]string{true: ", observation hashes", false: ""}[obs != nil])
 	if obs != nil {
@@ -269,6 +273,11 @@ func run(args []string, wd string, w io.Writer) (status int) {
 	fs, _ := hex.DecodeString(tx.FinalSig)
 	check(ed25519.Verify(pub, transcript.FinalMessage(tx.Nonce, prev, len(tx.Entries), tx.End), fs),
 		"final signature: %d decisions, ended by %q", len(tx.Entries), tx.End)
+	if tx.Version == transcript.V1 {
+		info("no times: this loader didn't sign them")
+	} else {
+		info("time by the VM's own clock: the bot %.3f s in all, %.3f s at most for one decision; the bot API %.3f s on its behalf", float64(bot)/1000, float64(longest)/1000, float64(api)/1000)
+	}
 	info("sandbox %s; cpu %s x%d", tx.Sandbox, tx.CPU, tx.Cores)
 	if failed {
 		fmt.Fprintln(out, "RESULT: FAIL")

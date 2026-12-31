@@ -24,6 +24,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -53,8 +54,37 @@ type sandboxed struct {
 	mode string
 }
 
-// ask sends one request line and waits for one reply line.
+// took is how long one decision took: the bot itself, and the bot API on its behalf (CONTRACT.md, "The clock").
+type took struct{ bot, api time.Duration }
+
+// timed asks for one decision and measures it, on the VM's monotonic clock: from just before the position is
+// written to when the reply is read. An image's reply comes from arena-api, which adds how long it worked itself.
+func (s *sandboxed) timed(line []byte, ttl time.Duration) (reply []byte, t took, err error) {
+	start := time.Now()
+	raw, err := s.line(line, ttl)
+	t.bot = time.Since(start)
+	if err != nil || s.mode != "image" {
+		return raw, t, err
+	}
+	var a struct {
+		Action json.RawMessage `json:"action"`
+		API    int64           `json:"api_us"`
+	}
+	if err := json.Unmarshal(raw, &a); err != nil || a.API < 0 {
+		return nil, t, fmt.Errorf("the bot API said something else than an action: %v", err)
+	}
+	t.api = min(time.Duration(a.API)*time.Microsecond, t.bot)
+	t.bot -= t.api
+	return a.Action, t, nil
+}
+
 func (s *sandboxed) ask(line []byte, ttl time.Duration) ([]byte, error) {
+	r, _, err := s.timed(line, ttl)
+	return r, err
+}
+
+// line sends one request line and waits for one reply line.
+func (s *sandboxed) line(line []byte, ttl time.Duration) ([]byte, error) {
 	if _, err := s.in.Write(append(line, '\n')); err != nil {
 		return nil, err
 	}

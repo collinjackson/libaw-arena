@@ -221,6 +221,8 @@ once per game and talks to it only through pipes. The bot runs:
   fixed files in `/proc`. A bot that is a single program gets less: no sockets at all and only a C runtime;
 - as an unprivileged user in its own PID, IPC, UTS and mount namespaces, with only its bundle's
   environment, stdin and stdout, and stderr discarded;
+- on **the loader's clock**: the transcript signs how long the bot took for each decision
+  ([The clock](../sealed/CONTRACT.md#the-clock));
 - for **one game per launch**: the game and seat are fixed when the VM starts, and the VM is gone
   after the game.
 

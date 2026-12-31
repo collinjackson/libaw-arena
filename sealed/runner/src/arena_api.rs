@@ -1,6 +1,7 @@
 //! `arena-api`: the bot API for a bot that is a container image (../loader/image.go). It is part of the loader.
 //!
-//! On stdin and stdout it is `bot stdio`: one observation a line in, one action a line out (../CONTRACT.md). The
+//! On stdin and stdout it is almost `bot stdio`: one observation a line in, and `{"action", "api_us"}` a line out: the
+//! action (../CONTRACT.md), and the microseconds of this decision that weren't the bot's ("The clock", there). The
 //! bot's requests come as lines on fd 3, `{"id", "method", "path", "body"}` with the body as text, and the answers go
 //! out on fd 4, `{"id", "status", "body"}`. The loader's HTTP server is at the other end of those two.
 use sealed_runner::api::Api;
@@ -8,6 +9,7 @@ use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::os::fd::FromRawFd;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 fn main() {
     // Nothing else in this program uses these two.
@@ -31,11 +33,13 @@ fn main() {
     });
     let mut out = std::io::stdout().lock();
     for line in std::io::stdin().lock().lines().map_while(Result::ok).filter(|l| !l.trim().is_empty()) {
-        let action = match serde_json::from_str(&line) {
-            Ok(obs) => std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| api.decide(&obs))).unwrap_or_else(|_| json!({"type": "end_turn", "error": "the bot API failed"})),
-            Err(_) => json!({"type": "end_turn", "error": "not JSON"}),
+        let start = Instant::now();
+        let (action, bot) = match serde_json::from_str(&line) {
+            Ok(obs) => std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| api.decide_timed(&obs))).unwrap_or_else(|_| (json!({"type": "end_turn", "error": "the bot API failed"}), Duration::ZERO)),
+            Err(_) => (json!({"type": "end_turn", "error": "not JSON"}), Duration::ZERO),
         };
-        if writeln!(out, "{action}").and_then(|_| out.flush()).is_err() {
+        let api = start.elapsed().saturating_sub(bot).as_micros() as u64;
+        if writeln!(out, "{}", json!({"action": action, "api_us": api})).and_then(|_| out.flush()).is_err() {
             return;
         }
     }

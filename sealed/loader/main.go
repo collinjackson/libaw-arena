@@ -283,7 +283,7 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	start := time.Now()
-	raw, err := s.bot.ask(line.Bytes(), decisionTTL)
+	raw, spent, err := s.bot.timed(line.Bytes(), decisionTTL)
 	if err != nil {
 		log.Printf("act: bot failed: %v", err)
 		s.end("bot")
@@ -298,9 +298,10 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 	i := len(s.tx.Entries)
 	prev, _ := hex.DecodeString(s.tx.Chain)
 	obs := sha256.Sum256(body)
-	head := transcript.ChainNext(prev, i, obs, reply)
+	ms, apiMS := spent.bot.Milliseconds(), spent.api.Milliseconds()
+	head := transcript.ChainNextTimed(prev, i, obs, reply, ms, apiMS)
 	s.tx.Chain = hex.EncodeToString(head[:])
-	s.tx.Entries = append(s.tx.Entries, transcript.Entry{I: i, Obs: hex.EncodeToString(obs[:]), Action: string(reply),
+	s.tx.Entries = append(s.tx.Entries, transcript.Entry{I: i, Obs: hex.EncodeToString(obs[:]), Action: string(reply), MS: &ms, APIMS: &apiMS,
 		Chain: s.tx.Chain, Sig: hex.EncodeToString(ed25519.Sign(s.priv, head[:]))})
 	s.last = time.Now()
 	w.Header().Set("Content-Type", "application/json")
@@ -310,7 +311,7 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 	if i == 0 {
 		step("first move served")
 	}
-	log.Printf("act %d: %d ms", i, time.Since(start).Milliseconds())
+	log.Printf("act %d: %d ms, the bot %d, the API %d", i, time.Since(start).Milliseconds(), ms, apiMS)
 }
 
 // finish: the referee says the game is over. The signed transcript is the reply; then exit.

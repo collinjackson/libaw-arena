@@ -78,6 +78,34 @@ examples of replies it accepts and refuses.
   deterministic bot may come later as an option; a bot that can take a fixed amount of work in
   place of a time limit will be ready for them.
 
+## The clock
+
+The loader measures how long each decision takes and signs it, in the transcript's entry: `ms`, the bot's own time, and
+`api_ms`, the time the sandbox's bot API worked for it. Both are whole milliseconds, rounded down, and `verify` adds
+them up. (Transcripts of version 2, `awbw-cs-transcript-v2`. Version 1, from the first loader, has no times and stays valid.)
+
+**When the bot's clock runs**
+
+- *A program that speaks `bot stdio`:* from just before the loader writes the position until it has read the reply. `api_ms` is 0.
+- *A container image, through the bot API:* from when the position is there to ask for until the API accepts an action.
+  Everything the bot does in between counts: thinking, reading and writing, sleeping between two polls, and actions that
+  are refused. What doesn't count is the time the API itself works out an answer (the position, legal moves, a
+  preview); that goes in `api_ms`. Requests are worked on one at a time, so no moment is counted twice.
+- The clock doesn't run while the opponent plays, while the referee works or on the network between the referee and the
+  loader. A bot may think then, at no cost.
+- The first decision includes whatever is left of the bot's own start-up, such as loading its weights. Unpacking the image isn't included.
+- A bot that gives no answer in 110 seconds through the API ends its turn, and that decision's time counts. If the
+  loader gets no reply at all in 150 seconds, or the bot exits, the game ends for it (`"end": "bot"`), and that last decision has no entry.
+
+A bot can think in one thread while another keeps the API busy, and `ms` then leaves out part of its thinking. That is why `api_ms`
+is signed too: a rule about time can limit both.
+
+**What the clock depends on.** It is the VM's monotonic clock, which nobody inside can set, and setting the time of day
+doesn't change it. But the VM gets it from Google's host, and the attestation says nothing about it. So the times are as good as your trust in
+Google, like the rest of the seal. The arena can't change them, though it picks the machine, and a busy or paused host
+makes a bot look slower than it is. A wrong clock could make a bot win or lose by a time rule. It can't change a
+move, the position a bot saw or anything else that is signed, and a rerun compares no times.
+
 ## The sandbox
 
 This is for a bot that is one program. A bot that is a container image doesn't use this contract: it plays through Battle

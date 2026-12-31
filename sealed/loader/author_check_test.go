@@ -52,6 +52,7 @@ type gameReport struct {
 	Moves     int      `json:"moves"` // other than ending the turn
 	FirstMS   int64    `json:"first_ms"`
 	SlowestMS int64    `json:"slowest_ms"`
+	BotMS     int64    `json:"bot_ms"` // its own time in all, as a transcript signs it
 	Strikes   []string `json:"strikes,omitempty"`
 	Won       bool     `json:"won"`
 	Day       int      `json:"day"`
@@ -156,7 +157,7 @@ func authorGame(bin, env []byte, args []string) (r gameReport) {
 			}
 		case m.Obs != "":
 			start := time.Now()
-			raw, err := bot.ask(line, decisionTTL)
+			raw, spent, err := bot.timed(line, decisionTTL)
 			ms := time.Since(start).Milliseconds()
 			if err != nil {
 				return fail("noreply: decision %d: %v", r.Decisions+1, err)
@@ -166,6 +167,7 @@ func authorGame(bin, env []byte, args []string) (r gameReport) {
 			}
 			r.SlowestMS = max(r.SlowestMS, ms)
 			r.Decisions++
+			r.BotMS += spent.bot.Milliseconds()
 			action, err := transcript.ValidAction(raw)
 			if err != nil {
 				r.Reply = short(raw)
