@@ -58,7 +58,7 @@ var badImages = map[string]string{
 	"sends half a request":         "finish",
 	"sends large requests":         "finish",
 	"doesn't read the answers":     "finish",
-	"kills and stops what it can":  "bot",
+	"kills and stops what it can":  "finish or bot", // it may stop itself before it can kill itself, and then never answers
 }
 
 // bad is the bot. It first answers one question well, if it is a program.
