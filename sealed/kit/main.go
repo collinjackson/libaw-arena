@@ -145,6 +145,7 @@ func main() {
 	switch {
 	case len(words) == 2 && words[0] == "check":
 		machine()
+		namespaces(words[1])
 		check(prepare(words[1], o), o)
 		say("\nReady to seal: sealed/author seal NAME %s%s", words[1], again)
 	case len(words) == 3 && words[0] == "pack": // only the file that would be sealed, for tests/images.py
@@ -231,9 +232,7 @@ func prepared(path string, o options) []byte {
 		checkEnv(read(o.env))
 	}
 	// A WebAssembly module or one Linux program is sealed as it is. Anything else becomes a container image.
-	st, err := os.Stat(here(path))
-	single := err == nil && !st.IsDir() && !strings.HasSuffix(path, ".py")
-	if !single {
+	if !single(path) {
 		return imageTar(imageOf(path, o))
 	}
 	path = here(path)
@@ -256,6 +255,11 @@ func prepared(path string, o options) []byte {
 	}
 	step("a Linux program (%d MB) that speaks `bot stdio`", len(b)>>20)
 	return b
+}
+
+func single(path string) bool {
+	st, err := os.Stat(here(path))
+	return err == nil && !st.IsDir() && !strings.HasSuffix(path, ".py")
 }
 
 func checkEnv(b []byte) {
@@ -315,6 +319,15 @@ func machine() {
 		stop("this needs Docker, running: it rebuilds the loader, so you needn't take our word for its digest, and runs your bot in it.\nGoogle Cloud Shell has it: https://shell.cloud.google.com\n%s", out)
 	} else if !strings.HasSuffix(out, "amd64") {
 		stop("the loader's sandbox runs only on an x86-64 machine, and Docker here is %s. Use Google Cloud Shell: https://shell.cloud.google.com", out)
+	}
+}
+
+var usernsLimit = "/proc/sys/kernel/apparmor_restrict_unprivileged_userns"
+
+// namespaces stops for a system that keeps the sandbox of a container image from starting: Ubuntu, by default.
+func namespaces(path string) {
+	if b, err := os.ReadFile(usernsLimit); err == nil && !single(path) && strings.TrimSpace(string(b)) != "0" {
+		stop("this computer blocks the sandbox your bot would run in, as Ubuntu 23.10 and later do by default. Nothing is wrong with your bot. Use Google Cloud Shell: https://shell.cloud.google.com")
 	}
 }
 

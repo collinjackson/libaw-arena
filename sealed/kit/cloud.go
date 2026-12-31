@@ -162,6 +162,7 @@ func taken(project, name string) (last int) {
 func seal(name, path string, o options) {
 	checkName(name)
 	machine()
+	namespaces(path)
 	opProject, opAccount := operator(o.operator)
 	project, who := preflight(o, opProject)
 	// The old version keeps playing until the new one is entered. A number is never used twice, even if its

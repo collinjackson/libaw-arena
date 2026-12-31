@@ -24,6 +24,7 @@ func TestMain(m *testing.M) {
 	case "":
 		os.Exit(m.Run())
 	case "author":
+		usernsLimit = os.Getenv("USERNS_LIMIT")
 		main()
 	case "gcloud":
 		fakeGcloud(os.Args[1:])
@@ -716,4 +717,18 @@ func TestTheArenasOwnBot(t *testing.T) {
 	r = start(t, x)
 	has(t, here(r, false, "--arena-own-bot"), "the policy isn't the published one")
 	none(r)
+}
+
+// Ubuntu blocks an image's sandbox: say so before anything is built. A single program is still checked.
+func TestASystemThatBlocksTheSandbox(t *testing.T) {
+	r := start(t, cloud{})
+	r.env = append(r.env, "USERNS_LIMIT="+r.dir+"/limit")
+	os.WriteFile(r.dir+"/limit", []byte("1\n"), 0o600)
+	has(t, r.author(false, "check", "."), "Nothing is wrong with your bot", "shell.cloud.google.com")
+	has(t, r.author(false, "seal", "my-bot", "."), "Nothing is wrong with your bot")
+	r.author(true, "check", "bot")
+	os.WriteFile(r.dir+"/limit", []byte("0\n"), 0o600)
+	if out := r.author(false, "check", "."); strings.Contains(out, "blocks the sandbox") {
+		t.Error(out)
+	}
 }

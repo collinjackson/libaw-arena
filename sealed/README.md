@@ -29,6 +29,7 @@ to install), upload your bot with its **Upload** button, and:
 help. In a Cloud Shell
 that already has a project, leave out `--project`. On your own computer you need Go, Docker, `gcloud` and
 an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon included.
+Ubuntu 23.10 and later block the sandbox of a container image by default: use Cloud Shell there.
 
 - **`check`** rebuilds the loader, compares it with [`LOADERS`](LOADERS), and plays three short games in
   its sandbox: moving first, moving second and in fog. It says what is wrong if the bot prints extra lines,
