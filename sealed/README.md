@@ -115,7 +115,7 @@ Everything below is what `author` does for you, and how to do it by hand.
 
 ## The current loader
 
-    sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef
+    sha256:94e37e9c3e618765af3788af04c234af1bf66306b56bb8ff4e1ca04823f0889b
 
 That is the digest `./build-loader.sh local` prints for this tree, and the newest entry in
 [`LOADERS`](LOADERS), the list of approved loaders. Don't take it from here: rebuild it and pin
