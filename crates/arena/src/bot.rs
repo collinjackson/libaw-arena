@@ -65,6 +65,9 @@ pub fn engine_config() -> Config {
     cfg.consume_fuel(true);
     cfg.cranelift_nan_canonicalization(true);
     cfg.relaxed_simd_deterministic(true);
+    // By default Linux maps a module's data in as an image, free, where a Mac copies it and charges
+    // fuel by the byte. Copying it everywhere makes a decision cost the same everywhere.
+    cfg.memory_init_cow(false);
     cfg.max_wasm_stack(MAX_WASM_STACK);
     cfg
 }
