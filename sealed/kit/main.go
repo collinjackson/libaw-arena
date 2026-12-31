@@ -7,6 +7,7 @@ package main
 
 import (
 	"bufio"
+	"compress/gzip"
 	"crypto/sha256"
 	"encoding/json"
 	"flag"
@@ -197,6 +198,33 @@ func sum(b []byte) string { return fmt.Sprintf("sha256:%x", sha256.Sum256(b)) }
 
 // prepare gives the one Linux program that is sealed, whatever the author's bot is.
 func prepare(path string, o options) []byte {
+	b := prepared(path, o)
+	if n := compressed(b); n > maxSealed {
+		stop("it's %d MB compressed, and a sealed bot may have %d MB. A smaller base helps (a -slim one), and so does leaving build tools out.", n>>20, maxSealed>>20)
+	}
+	return b
+}
+
+// The loader reads no larger bundle (maxBundle there); the rest is for the env file and the salt.
+const maxSealed = 1<<30 - 1<<20
+
+type counter int64
+
+func (c *counter) Write(b []byte) (int, error) { *c += counter(len(b)); return len(b), nil }
+
+// compressed is how large a bot is in its bundle: seal packs it the same way.
+func compressed(b []byte) int64 {
+	if len(b) < maxSealed-1<<20 {
+		return int64(len(b)) // it can only be a little more
+	}
+	var n counter
+	w := gzip.NewWriter(&n)
+	w.Write(b)
+	w.Close()
+	return int64(n)
+}
+
+func prepared(path string, o options) []byte {
 	if o.env != "" {
 		checkEnv(read(o.env))
 	}
@@ -387,7 +415,7 @@ func check(bot []byte, o options) (digest string) {
 		stop("%v", err)
 	}
 	games := 0
-	var slowest int64
+	var slowest, perDay int64
 	for sc := scanner(pipe); sc.Scan(); {
 		l, ok := strings.CutPrefix(sc.Text(), "CHECK ")
 		if !ok {
@@ -402,7 +430,7 @@ func check(bot []byte, o options) (digest string) {
 			stop("%s", explain(r))
 		}
 		games++
-		slowest = max(slowest, r.Slowest)
+		slowest, perDay = max(slowest, r.Slowest), max(perDay, r.Bot/int64(max(r.Day, 1)))
 		result := "lost or undecided"
 		if r.Won {
 			result = "won"
@@ -417,6 +445,9 @@ func check(bot []byte, o options) (digest string) {
 	}
 	if slowest > 100_000 {
 		stop("a reply took %d s. In a rated game one over 120 s is a strike, and one over 150 s ends the game. Make it answer within a minute or so.", slowest/1000)
+	}
+	if perDay*30 > 60*60*1000 {
+		say("       warning: at %.0f s a day it would pass the league's limit of 60 minutes in a game of 30 days, and lose. Let it think less.", float64(perDay)/1000)
 	}
 	step("the check passed. Its games last 12 days on a small map; a season's can last 30 on a bigger one, where a slow bot is slower")
 	return digest

@@ -151,6 +151,7 @@ impl Api {
                 let g = if g.as_ref().is_some_and(|s| s.mine) { g } else { self.changed.wait_timeout(g, Duration::from_secs(2)).unwrap_or_else(|e| e.into_inner()).0 };
                 let games: Vec<Value> = g.iter().map(|s| json!({"gameId": s.game, "phase": "PLAYING", "version": s.version, "playerId": s.name(s.me), "currentPlayerId": s.current(),
                     "day": s.view.day, "botSeed": s.seed, "runtime": s.runtime()})).collect();
+                drop(work); // before the lock is
                 return Ok(json!({"schemaVersion": 1, "games": games}));
             }
             _ => {}

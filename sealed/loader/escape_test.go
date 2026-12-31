@@ -41,6 +41,16 @@ func TestMain(m *testing.M) {
 	if len(os.Args) > 1 && os.Args[1] == "__eat" {
 		eat()
 	}
+	if len(os.Args) > 1 && os.Args[1] == "__spin" {
+		for {
+		}
+	}
+	if len(os.Args) > 2 && os.Args[1] == "__bad" {
+		bad(os.Args[2]) // in an image
+	}
+	if len(os.Args) == 2 && os.Args[1] == "stdio" {
+		bad(os.Getenv("BAD")) // as one program
+	}
 	os.Exit(m.Run())
 }
 
@@ -265,7 +275,8 @@ func TestNothingToReach(t *testing.T) {
 	said := &file{path: filepath.Join(t.TempDir(), "said")}
 	w, _ := os.Create(said.path)
 	sandboxStderr = w
-	b, err := startSandboxed(itself(t, "__escape"), []string{"ESCAPE_HOST=" + host, "SECRET=ok"})
+	img := itself(t, "__escape")
+	b, err := startSandboxed(&img, []string{"ESCAPE_HOST=" + host, "SECRET=ok"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -320,7 +331,8 @@ func ended(b *sandboxed, in time.Duration) bool {
 func TestMemory(t *testing.T) {
 	inLoaderImage(t)
 	sandboxStderr = os.Stderr
-	b, err := startSandboxed(itself(t, "__eat"), nil)
+	img := itself(t, "__eat")
+	b, err := startSandboxed(&img, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -332,7 +344,7 @@ func TestMemory(t *testing.T) {
 func TestBadImage(t *testing.T) {
 	inLoaderImage(t)
 	for what, img := range map[string][]byte{"no such command": tarOf(startFile).Bytes(), "a path out": tarOf(startFile, entry{name: "root/../x"}).Bytes()} {
-		b, err := startSandboxed(img, nil)
+		b, err := startSandboxed(&img, nil)
 		if err == nil && !ended(b, 10*time.Second) {
 			t.Error(what, "played")
 		}

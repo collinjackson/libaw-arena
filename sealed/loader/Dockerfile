@@ -2,7 +2,8 @@
 # reproducibly: BuildKit, SOURCE_DATE_EPOCH, rewrite-timestamp).
 # Both bases are pinned by digest (linux/amd64 manifests), and so is the Go toolchain (go1.25.14 in
 # that golang image; GOTOOLCHAIN=local so it never downloads another). The loader is a static Go
-# binary, standard library only, built with -trimpath and no build ID.
+# binary, standard library only, built with -trimpath and no build ID. arena-api is a static Rust
+# program with crates.io dependencies, pinned by runner/Cargo.lock.
 FROM --platform=linux/amd64 golang@sha256:c268a04d59aea0b180ed9946a658cfab9e7b3391dc90eed6e4969ccff98c851f AS build
 ENV GOTOOLCHAIN=local CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOFLAGS=-mod=mod
 WORKDIR /src

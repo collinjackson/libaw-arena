@@ -75,12 +75,7 @@ func isImage(bin []byte) bool {
 	return len(bin) > 512 && string(bin[257:262]) == "ustar" && string(bytes.TrimRight(bin[:100], "\x00")) == "start.json"
 }
 
-func startImage(bin []byte, env []string) (*sandboxed, error) {
-	f, err := memfd(bin)
-	if err != nil {
-		return nil, fmt.Errorf("memfd: %w", err)
-	}
-	defer f.Close()
+func startImage(f *os.File, env []string) (*sandboxed, error) {
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return nil, err
 	}
@@ -111,15 +106,15 @@ func startImage(bin []byte, env []string) (*sandboxed, error) {
 	if err != nil {
 		return nil, fmt.Errorf("the container refused the sandbox: %w", err)
 	}
-	// If the machine runs out of memory, the bot goes first, and the loader can still sign the game.
-	if err := os.WriteFile(fmt.Sprintf("/proc/%d/oom_score_adj", cmd.Process.Pid), []byte("1000"), 0); err != nil {
-		step("sandbox: oom_score_adj: %v", err)
-	}
+	firstToGo(cmd.Process.Pid)
 	saidR.SetReadDeadline(time.Now().Add(setupTTL))
 	said, err := io.ReadAll(io.LimitReader(saidR, 4096))
 	if err != nil || string(said) != "ok" {
 		cmd.Process.Kill()
 		cmd.Wait()
+		if sandboxStderr == nil { // a real game, where the operator reads the log: nothing out of the image goes there
+			said, _, _ = bytes.Cut(said, []byte(": "))
+		}
 		return nil, fmt.Errorf("the sandbox didn't start: %s %v", said, err)
 	}
 	sb := &sandboxed{cmd: cmd, in: in, out: botLines(out), mode: "image"}

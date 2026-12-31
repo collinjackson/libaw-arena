@@ -32,6 +32,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -83,10 +84,28 @@ func (s *sandboxed) ask(line []byte, ttl time.Duration) ([]byte, error) {
 	return r, err
 }
 
-// line sends one request line and waits for one reply line.
-func (s *sandboxed) line(line []byte, ttl time.Duration) ([]byte, error) {
-	if _, err := s.in.Write(append(line, '\n')); err != nil {
-		return nil, err
+// line sends one request line and waits for one reply line, both within ttl: a bot may stop reading as well as
+// answering, and it can make its pipe small. After an error the bot is dead, so its game is over.
+func (s *sandboxed) line(line []byte, ttl time.Duration) (reply []byte, err error) {
+	defer func() {
+		if err != nil {
+			s.kill()
+		}
+	}()
+	late := time.NewTimer(ttl)
+	defer late.Stop()
+	wrote := make(chan error, 1)
+	go func() { // it ends at the latest when the bot does
+		_, err := s.in.Write(append(line, '\n'))
+		wrote <- err
+	}()
+	select {
+	case err := <-wrote:
+		if err != nil {
+			return nil, err
+		}
+	case <-late.C:
+		return nil, fmt.Errorf("it didn't read its input in %v", ttl)
 	}
 	select {
 	case r, ok := <-s.out:
@@ -94,7 +113,7 @@ func (s *sandboxed) line(line []byte, ttl time.Duration) ([]byte, error) {
 			return nil, errors.New("bot exited")
 		}
 		return r, nil
-	case <-time.After(ttl):
+	case <-late.C:
 		return nil, fmt.Errorf("no reply in %v", ttl)
 	}
 }
@@ -107,15 +126,19 @@ func (s *sandboxed) kill() {
 
 // startSandboxed runs an image as it is (image.go), and a program as `bot stdio` in the sandbox: with namespaces if the container allows
 // them, else with the filter alone.
-func startSandboxed(bin []byte, env []string) (*sandboxed, error) {
-	if isImage(bin) {
-		return startImage(bin, env)
-	}
-	f, err := memfd(bin)
+// It takes the bot out of *bin, so that no more than two copies of a large one are in memory at a time.
+func startSandboxed(bin *[]byte, env []string) (*sandboxed, error) {
+	image := isImage(*bin)
+	f, err := memfd(*bin)
 	if err != nil {
 		return nil, fmt.Errorf("memfd: %w", err)
 	}
 	defer f.Close()
+	*bin = nil
+	if image {
+		debug.FreeOSMemory()
+		return startImage(f, env)
+	}
 	sb, err := spawn(f, env, true)
 	if err == nil {
 		return sb, nil
@@ -154,12 +177,20 @@ func spawn(f *os.File, env []string, ns bool) (*sandboxed, error) {
 	if err := cmd.Start(); err != nil {
 		return nil, err
 	}
+	firstToGo(cmd.Process.Pid)
 	sb := &sandboxed{cmd: cmd, in: in, out: botLines(out), mode: mode}
 	go func() {
 		err := cmd.Wait()
 		step("sandbox: bot exited: %v", err)
 	}()
 	return sb, nil
+}
+
+// firstToGo: if the machine runs out of memory, the bot goes first, and the loader can still sign the game.
+func firstToGo(pid int) {
+	if err := os.WriteFile(fmt.Sprintf("/proc/%d/oom_score_adj", pid), []byte("1000"), 0); err != nil {
+		step("sandbox: oom_score_adj: %v", err)
+	}
 }
 
 func memfd(bin []byte) (*os.File, error) {
@@ -230,7 +261,8 @@ var denied = []uint32{
 	246, 320, 175, 313, 176, // kexec_load kexec_file_load init_module finit_module delete_module
 	303, 304, 133, 259, 300, // name_to_handle_at open_by_handle_at mknod mknodat fanotify_init
 	172, 173, 167, 168, 169, 163, // iopl ioperm swapon swapoff reboot acct
-	428, 429, 430, 431, 432, 433, 442, 438, // open_tree move_mount fs* mount_setattr pidfd_getfd
+	428, 429, 430, 431, 432, 433, 442, 438, 467, // open_tree move_mount fs* mount_setattr pidfd_getfd open_tree_attr
+	179, 443, 312, 103, 135, 154, // quotactl quotactl_fd kcmp syslog personality modify_ldt
 }
 
 func filter() []syscall.SockFilter {
@@ -314,7 +346,7 @@ func selftest() {
 		log.Fatal(err)
 	}
 	sandboxStderr = os.Stderr
-	sb, err := startSandboxed(bin, []string{"SELFTEST=1"})
+	sb, err := startSandboxed(&bin, []string{"SELFTEST=1"})
 	if err != nil {
 		log.Fatal(err)
 	}

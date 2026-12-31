@@ -99,7 +99,7 @@ func authorGame(bin, env []byte, args []string) (r gameReport) {
 		return r
 	}
 	sandboxStderr = said
-	bot, err := startSandboxed(bin, envLines(env))
+	bot, err := startSandboxed(&bin, envLines(env))
 	if err != nil {
 		return fail("the bot didn't start: %v", err)
 	}

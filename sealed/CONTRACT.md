@@ -69,9 +69,13 @@ examples of replies it accepts and refuses.
 - **Think time:** each event announces a time per decision, and the referee waits that long for
   a reply. What happens to a late reply is up to the event's rules: in a rated season
   ([docs/seasons.md](../docs/seasons.md)) a reply later than 120 seconds is a strike.
-- **Hard limits in the loader:** 150 seconds for one reply, after which the bot is killed and the
-  seat's game ends; at most 4000 decisions a game (a 30-day game in the pilot took under 900);
-  15 minutes idle between decisions; 4 hours for the whole launch.
+- **Hard limits in the loader:** 150 seconds from the position to the reply, after which the bot is killed and the
+  seat's game ends; at most 4000 decisions a game (a 30-day game in the pilot took under 900); 4 hours for the
+  whole launch.
+- **How a seat ends** is signed in its transcript, as `end`: `finish` (the referee ended the game), `bot` (this bot
+  crashed, didn't read its input or didn't reply in time: the decision it was asked for has no entry), `cap` (4000
+  decisions), `expired` (4 hours) or `idle` (90 minutes without a request from the referee, whose `GET /health` counts:
+  so a bot isn't at fault, and its opponent's slow turn can't cause it).
 - Wall-clock budgets make strength depend on the machine, so a season gives every seat the same
   machine type and the same time per decision, and rates strength on that machine at that time
   control. They also make a game impossible to replay exactly. Node budgets with a seeded,
@@ -99,15 +103,16 @@ them up. (Transcripts of version 2, `awbw-cs-transcript-v2`. Version 1, from the
 
 `GET /health` gives the referee both sums so far, so that it can stop a game that a bot has lost on time; the signed
 entries are what counts. The loader itself has no limit for a whole game, and the bot API doesn't show one
-(`clockInitialSeconds` is null): a limit is a rule of the league or event, which can change without a new loader.
+(`clockInitialSeconds` is null): a limit is a rule of the league or event, which can change without a new
+loader. The league's is 60 minutes for each bot and game ("The time limit" in [docs/observations.md](../docs/observations.md)).
 
 A bot can think in one thread while another keeps the API busy, and `ms` then leaves out part of its thinking. That is why `api_ms`
 is signed too: a rule about time can limit both.
 
 **What the clock depends on.** It is the VM's monotonic clock, which nobody inside can set, and setting the time of day
 doesn't change it. But the VM gets it from Google's host, and the attestation says nothing about it. So the times are as good as your trust in
-Google, like the rest of the seal. The arena can't change them, though it picks the machine, and a busy or paused host
-makes a bot look slower than it is. A wrong clock could make a bot win or lose by a time rule. It can't change a
+Google, like the rest of the seal. The arena can't edit them, but it can make a bot slower than it is:
+it picks the machine, starts the game, and sends the requests that the loader shares the CPUs with. A wrong clock could make a bot win or lose by a time rule. It can't change a
 move, the position a bot saw or anything else that is signed, and a rerun compares no times.
 
 ## The sandbox
@@ -140,7 +145,8 @@ The bot runs with:
   TCP over IPv4 is the only kind of socket that opens, besides `socketpair`.
 - **Files:** the image, read-only, in memory. `/tmp` and `/dev/shm` are writable, 128 MB each. `/proc` has a few
   fixed files.
-- **Limits:** 1,024 processes and threads, 4,096 open files, 1.5 GB unpacked, and three minutes to unpack and start.
+- **Limits:** 1,024 processes and threads, 4,096 open files, 1.5 GB unpacked, 1 GB sealed
+  (compressed), and three minutes to unpack and start.
 - **The bot's requests** go to `arena-api`, a part of the loader that runs beside the bot as another user and has no sockets at
   all. It turns each action into the same JSON line that a `bot stdio` program writes, so the loader checks, signs and
   records both kinds alike.

@@ -82,6 +82,9 @@ func main() {
 	rand.Read(nonce)
 	blk, _ := aes.NewCipher(dek)
 	g, _ := cipher.NewGCM(blk)
+	if len(plain) > 1<<30-1<<10 {
+		log.Fatalf("the bundle is %d MB, and the loader reads at most 1024", len(plain)>>20)
+	}
 	sealed := append(nonce, g.Seal(nil, nonce, plain, []byte("awbw-cs-bundle-v1"))...)
 
 	body, _ := json.Marshal(map[string]string{"plaintext": base64.StdEncoding.EncodeToString(dek)})

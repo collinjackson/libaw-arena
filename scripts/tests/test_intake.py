@@ -26,8 +26,11 @@ class Intake(unittest.TestCase):
             if "verified" in b:
                 b["verified"]["loader"] = L1
 
-    def take(self, p, q, new=None):
-        return intake.take(self.reg, self.config, text(p, q), new, {L1, L2})
+    def take(self, p, q, new=None, live=True, **k):
+        did = intake.take(self.reg, self.config, text(p, q), new, {L1, L2}, **k)
+        if live:
+            intake.go_live(self.config, p["name"])
+        return did
 
     def refused(self, why, p, q, new=None):
         before = copy.deepcopy((self.reg, self.config))
@@ -48,6 +51,35 @@ class Intake(unittest.TestCase):
         self.refused("version 2", *sealed(1, "3"))
         self.refused("another Google Cloud project", *sealed(3, "3", project="other-proj"))
         self.refused("stay", *sealed(3, "3"), NEW)
+
+    def test_the_old_place_stays_until_the_new_one_is_tested(self):
+        self.take(*sealed(), NEW)
+        said = self.take(*sealed(2, "2"), live=False)
+        self.assertIn("someone", said)
+        self.assertIn("author-proj", said)
+        self.assertEqual((self.config["bots"]["my-bot"]["version"], self.config["pending"]["my-bot"]["version"]), (1, 2))
+        intake.go_live(self.config, "my-bot")
+        self.assertEqual((self.config["bots"]["my-bot"]["version"], self.config["previous"]["my-bot"]["version"], self.config["pending"]), (2, 1, {}))
+        with self.assertRaises(intake.Refused):
+            intake.go_live(self.config, "my-bot")
+
+    def test_a_listed_bot_sealed_for_the_first_time(self):
+        self.reg["hosted"].append({"name": "my-bot", "title": "My Bot", "owner": "someone", "source": "closed", "style": "x"})
+        self.refused("someone sent them", *sealed())
+        self.assertIn("someone", self.take(*sealed(), from_owner=True))
+
+    def test_odd_blocks(self):
+        p, q = sealed()
+        for n in ("..", "a/../b", "a/b"):
+            self.refused("bundle", p, {**q, "launch": {**q["launch"], "bundle": "gs://author-proj-my-bot-v1/" + n}}, NEW)
+        self.refused("wip", p, {**q, "launch": {**q["launch"], "wip": q["launch"]["wip"].replace("123", "١٢٣")}}, NEW)
+        self.refused("named after", p, {**q, "launch": {**q["launch"], "bundle": "gs://other-proj-my-bot-v1/bundle"}}, NEW)
+        self.refused("number", *sealed(10**30), NEW)
+        self.refused("name must", {**p, "name": ["x"]}, {**q, "name": ["x"]}, NEW)
+        with self.assertRaises(intake.Refused):
+            intake.blocks('{"a":' * 3000)
+        with self.assertRaises(intake.Refused):
+            intake.blocks("{" * 30000)
 
     def test_refused(self):
         p, q = sealed()

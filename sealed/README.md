@@ -86,7 +86,8 @@ What else differs from your own computer:
 - it runs as user 1000, whatever the image's `USER` is;
 - `/proc` has only a few fixed files, such as `cpuinfo` and `meminfo`;
 - it may have 1,024 threads and processes in all. The machine has 2 CPUs and 8 GB, which the unpacked image shares;
-- an image may be up to 1.5 GB unpacked;
+- an image may be up to 1.5 GB unpacked and 1 GB compressed;
+- what the image itself has in `/tmp`, `/run`, `/dev`, `/proc` and `/sys` is left out;
 - when the image's command ends, so does the bot's game.
 
 **Where the API differs** from Battle Lab's:
@@ -123,7 +124,7 @@ what you get.
 
 | Path | What |
 |---|---|
-| `loader/main.go` | The loader. It exchanges the VM's attestation token for your key through your workload identity provider, reads and decrypts your bundle, makes a seat key that Google's attestation binds to your bundle's commitment, the game and the seat, runs the bot, and serves the referee one game: `POST /act`, `GET /attestation`, `GET /health`, `POST /finish` (returns the signed transcript and exits). Go standard library only |
+| `loader/main.go` | The loader. It exchanges the VM's attestation token for your key through your workload identity provider, reads and decrypts your bundle, makes a seat key that Google's attestation binds to your bundle's commitment, the game and the seat, runs the bot, and serves the referee one game: `POST /act`, `GET /attestation`, `GET /health`, `POST /finish` (returns the signed transcript and exits). Go standard library only; `arena-api`, which it starts for an image, is Rust with the crates in [`runner/Cargo.lock`](runner/Cargo.lock) |
 | `loader/image.go` | The sandbox of a bot that is a container image: namespaces of its own, the image as a read-only root in memory, a small `/tmp`, and a loopback where the bot API answers |
 | `loader/sandbox.go` | The sandbox of a bot that is one program: an unprivileged user, a read-only root with only a C runtime, new user/network/PID/IPC/UTS/mount namespaces, a seccomp filter with no sockets, stdin/stdout as its only channel |
 | `loader/Dockerfile` | The image. Bases and the Go toolchain pinned by digest; the Confidential Space launch policy (the operator may set only `BUNDLE`, `KMS_KEY`, `WIP`, `REFEREE_IP`, `GAME_ID`, `SEAT`, not the command) |

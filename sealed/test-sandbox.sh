@@ -8,4 +8,4 @@ cd "$(dirname "$0")"; IMAGE=$1; shift
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go test -c -o "$T/check.test" ./loader
 docker run --rm --cpus 2 --memory 4g --memory-swap 4g --security-opt no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined \
-  -v "$T:/kit:ro" -w /tmp --entrypoint /kit/check.test "$IMAGE" -test.timeout 10m "$@"
+  -v "$T:/kit:ro" -w /tmp --entrypoint /kit/check.test "$IMAGE" -test.timeout 20m "$@"

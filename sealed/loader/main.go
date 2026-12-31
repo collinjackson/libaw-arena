@@ -80,10 +80,18 @@ const (
 	maxBundle    = 1 << 30  // the sealed bundle
 	maxBot       = 3 << 29  // the bot in it, unpacked: 1.5 GB
 	port         = "8080"
-	maxDecisions = 4000              // one game: the 2026-12-06 pilot game took 858
-	decisionTTL  = 150 * time.Second // one reply
-	idleTTL      = 15 * time.Minute  // between decisions
-	gameTTL      = 4 * time.Hour     // the whole launch
+	maxDecisions = 4000          // one game: the 2026-12-06 pilot game took 858
+	gameTTL      = 4 * time.Hour // the whole launch
+	lingers      = time.Minute
+	readable     = 10 * time.Minute // how long a transcript waits for the referee after the game ended
+)
+
+// Not constants, for the tests.
+var (
+	decisionTTL = 150 * time.Second // one reply
+	// Without a request from the referee. The opponent may think for all of its time in one turn, an hour in the
+	// league, and that must never end this seat: the referee's /health during a long turn starts it again.
+	idleTTL = 90 * time.Minute
 )
 
 var t0 = time.Now()
@@ -131,8 +139,8 @@ func main() {
 	}
 	step("loader start; game %q seat %q", game, seat)
 	go func() { // the wall-clock cap: one launch never outlives one game
-		time.Sleep(gameTTL)
-		log.Fatalf("loader: launch older than %v; exiting", gameTTL)
+		time.Sleep(gameTTL + readable + 5*time.Minute) // the game itself ends at gameTTL, signed (watch)
+		log.Fatalf("loader: launch far older than %v; exiting", gameTTL)
 	}()
 	probeContainer()
 
@@ -180,6 +188,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("loader: bundle: %v", err)
 	}
+	plain, sealed = nil, nil
 	commit := transcript.Commitment(salt, bin, envFile)
 	step("bundle opened: commitment %x", commit)
 
@@ -196,13 +205,12 @@ func main() {
 	logClaims("seat token claims", seatToken)
 	step("seat key %x attested (nonce %s)", pub, nonce)
 
-	bot, err := startSandboxed(bin, envLines(envFile))
+	bot, err := startSandboxed(&bin, envLines(envFile))
 	if err != nil {
 		log.Fatalf("loader: start bot: %v", err)
 	}
 	step("bot started in the sandbox (%s)", bot.mode)
-	bin, plain, sealed = nil, nil, nil
-	debug.FreeOSMemory() // the sandbox has its own copy
+	debug.FreeOSMemory()
 
 	tx := &transcript.Transcript{
 		Version: transcript.Version, Game: game, Seat: seat,
@@ -218,6 +226,7 @@ func main() {
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		srv.mu.Lock()
 		defer srv.mu.Unlock()
+		srv.last = time.Now()
 		writeJSON(w, map[string]any{"ok": !srv.ended, "game": game, "seat": seat, "commitment": tx.Commitment,
 			"ciphertext_sha256": tx.CiphertextSHA256, "public_key": tx.PublicKey, "decisions": len(tx.Entries),
 			"ms": srv.botMS, "api_ms": srv.apiMS}) // so far; it answers between decisions
@@ -252,6 +261,11 @@ type server struct {
 }
 
 func (s *server) act(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(io.LimitReader(r.Body, maxBody+1))
+	if err != nil || len(body) > maxBody {
+		http.Error(w, "bad request", 400)
+		return
+	}
 	s.mu.Lock() // strictly one decision at a time, in order
 	defer s.mu.Unlock()
 	if s.ended {
@@ -261,11 +275,6 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 	if len(s.tx.Entries) >= maxDecisions {
 		s.end("cap")
 		http.Error(w, "decision cap reached", 429)
-		return
-	}
-	body, err := io.ReadAll(io.LimitReader(r.Body, maxBody+1))
-	if err != nil || len(body) > maxBody {
-		http.Error(w, "bad request", 400)
 		return
 	}
 	var req struct {
@@ -318,7 +327,7 @@ func (s *server) act(w http.ResponseWriter, r *http.Request) {
 	log.Printf("act %d: %d ms, the bot %d, the API %d", i, time.Since(start).Milliseconds(), ms, apiMS)
 }
 
-// finish: the referee says the game is over. The signed transcript is the reply; then exit.
+// finish: the referee says the game is over. The signed transcript is the reply, and a minute later the loader exits.
 func (s *server) finish(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	if !s.ended {
@@ -328,7 +337,10 @@ func (s *server) finish(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
 	w.Write(b)
-	go s.stop()
+	go func() { // it can ask again, if the reply was lost
+		time.Sleep(lingers)
+		s.stop()
+	}()
 }
 
 // seal ends the game for this seat and signs the final message. Caller holds mu.
@@ -369,6 +381,9 @@ func (s *server) watch() {
 		s.mu.Lock()
 		if !s.ended && time.Since(s.last) > idleTTL {
 			s.end("idle")
+		}
+		if !s.ended && time.Since(t0) > gameTTL {
+			s.end("expired")
 		}
 		s.mu.Unlock()
 	}
@@ -525,9 +540,12 @@ func call(method, u, tok string, body []byte, out any) error {
 		return err
 	}
 	defer resp.Body.Close()
-	b, err := io.ReadAll(io.LimitReader(resp.Body, maxBundle))
+	b, err := io.ReadAll(io.LimitReader(resp.Body, maxBundle+1))
 	if err != nil {
 		return err
+	}
+	if len(b) > maxBundle {
+		return fmt.Errorf("%s: more than %d MB", method, maxBundle>>20)
 	}
 	if resp.StatusCode != 200 {
 		return fmt.Errorf("%s %s: HTTP %d: %s", method, strings.SplitN(u, "?", 2)[0], resp.StatusCode, b)
@@ -568,12 +586,12 @@ func untar(tgz []byte) (bin, env, salt []byte, err error) {
 		if err != nil {
 			return nil, nil, nil, err
 		}
-		b, err := io.ReadAll(io.LimitReader(tr, maxBot+1))
-		if err != nil {
-			return nil, nil, nil, err
+		if h.Size < 0 || h.Size > maxBot {
+			return nil, nil, nil, fmt.Errorf("a file in it is over %d MB", maxBot>>20)
 		}
-		if len(b) > maxBot {
-			return nil, nil, nil, fmt.Errorf("%s is over %d MB", h.Name, maxBot>>20)
+		b := make([]byte, h.Size) // no more than it needs: an image is large
+		if _, err := io.ReadFull(tr, b); err != nil {
+			return nil, nil, nil, err
 		}
 		switch strings.TrimPrefix(h.Name, "./") {
 		case "bot":

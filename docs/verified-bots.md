@@ -118,7 +118,7 @@ checked against ([In the registry](submitting.md#in-the-registry) says what the 
 - **The published loader image**, identified by its digest. You pin that digest in your key's
   policy. Because the image builds reproducibly, you can rebuild it from the published source and
   pin the digest you got, not one anyone handed you. If the loader has a bug, your bot can leak,
-  so it is small, uses only the Go standard library, and every new version needs every owner to
+  so it is small, uses only the Go standard library (the bot API for images, which gets neither the key nor the network, is Rust with a few crates), and every new version needs every owner to
   review it and update their policy.
 
 ### Approved loaders and updates
@@ -170,7 +170,7 @@ using a hostile bundle that tried every channel the audit named.
 | What | How | Audit finding |
 |---|---|---|
 | Your bot's code, from the operator and other owners | Key released only to the pinned loader running your bundle; bot sandboxed with no token and no network | 1, 2 |
-| No human or outside engine behind a bot | The bot can reach only the bot API in its own sandbox | 2 |
+| No human or outside engine behind a bot, except by signals through the board (collusion, below) | The bot can reach only the bot API in its own sandbox | 2 |
 | The bot that played is the one you registered | Salted commitment, a seat key bound to it by Google's attestation, a signed hash chain over every decision | 3, 11 |
 | The referee sent your bot only its own view, and played the moves it signed | Canonical observations, recomputed from the game's record by a public check and compared with the hashes your bot signed; every action and state replayed | 6 |
 | The operator can't query your bot without limit | One game per launch, strict sequence, decision cap, audit log of key releases | 4 |
@@ -196,8 +196,9 @@ using a hostile bundle that tried every channel the audit named.
 - **Collusion through the board.** An opponent's moves are inputs, so a confederate in the other
   seat could signal with a prearranged pattern. Sybil accounts and thrown games are outside this
   design too.
-- **Selective aborts.** The operator can kill a VM mid-game. Until the forfeit and recovery rules
-  below exist, that is a lever (finding 9).
+- **Selective aborts.** The operator can kill a VM mid-game, or launch the same game twice and keep the
+  one it likes: each launch gives a valid transcript. Until the forfeit and recovery rules below exist,
+  that is a lever (finding 9). Every launch and its instance name should be published.
 
 ### The operator as referee
 
@@ -246,8 +247,8 @@ The layers, from the inside out:
    one port. The bot itself has no way to that network, so this matters only after an escape.
 4. **A minimal service account** for the VM: enough to get an attestation, pull the loader image
    and write the loader's log. Nothing else in the operator's account.
-5. **Time limits**: 150 seconds a reply, at most 4000 decisions, the game ended after 15 idle
-   minutes, and the loader's exit after 4 hours. The launcher powers the VM off when the loader
+5. **Time limits**: 150 seconds a reply, at most 4000 decisions, the game ended after 90
+   minutes without a request from the referee or 4 hours in all, signed, and then the loader's exit. The launcher powers the VM off when the loader
    exits, and the VM is created with a maximum run time (about 5 hours) after which Google
    deletes it, whatever runs inside.
 6. **Per-author caps** on games a day, and a cap on VMs at once ([below](#scheduling-and-limits)),
