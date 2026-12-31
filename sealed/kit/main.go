@@ -113,9 +113,11 @@ func read(p string) []byte {
 	return b
 }
 
+var answers = bufio.NewReader(os.Stdin)
+
 func ask(q string) string {
 	fmt.Printf("%s ", q)
-	s, err := bufio.NewReader(os.Stdin).ReadString('\n')
+	s, err := answers.ReadString('\n')
 	if err != nil && s == "" {
 		fmt.Println()
 		stop("nobody is there to answer. Add --yes (and --backup yes or no) to go on without questions.")
