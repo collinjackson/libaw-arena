@@ -30,6 +30,7 @@ jobs:
         run: |
           grep -v '^#' sealed/RUNNERS > list
           [ "$(cut -d' ' -f1 list | sort | xargs)" = "opponent runner" ] || { echo "::error::sealed/RUNNERS must name opponent and runner"; exit 1; }
+          sha256sum sealed/out/runners/runner sealed/out/runners/opponent
           while read -r name sha url; do echo "$sha  sealed/out/runners/$name" | sha256sum -c; done < list
       - name: They are published where sealed/RUNNERS says, with their notices
         if: github.ref == 'refs/heads/main'

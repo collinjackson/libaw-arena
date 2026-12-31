@@ -52,7 +52,7 @@ var badImages = map[string]string{
 	"sends half a request":         "finish",
 	"sends large requests":         "finish",
 	"doesn't read the answers":     "finish",
-	"kills and stops what it can":  "finish",
+	"kills and stops what it can":  "bot",
 }
 
 // bad is the bot. It first answers one question well, if it is a program.
@@ -211,7 +211,7 @@ func bad(how string) {
 			}
 		})
 	case "kills and stops what it can":
-		for pid := 1; pid < 100; pid++ {
+		for pid := 1; pid < 100; pid++ { // itself too, by the numbers of its threads
 			if pid != os.Getpid() {
 				syscall.Kill(pid, syscall.SIGSTOP)
 				syscall.Kill(pid, syscall.SIGKILL)
