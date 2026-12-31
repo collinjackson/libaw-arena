@@ -7,7 +7,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=${OUT:-$HERE/out/runners}
 CTX=$(mktemp -d); trap 'rm -rf "$CTX"' EXIT
 mkdir -p "$CTX/sealed" "$OUT"
-(cd "$HERE/.." && tar c --exclude target Cargo.toml crates sealed/runner) | tar x -C "$CTX"
+(cd "$HERE/.." && tar c --exclude target Cargo.toml crates maps/skirmish.json sealed/runner) | tar x -C "$CTX"
 docker buildx build --platform linux/amd64 -f "$HERE/runner/Dockerfile" --output "type=local,dest=$OUT" "$CTX" >&2
 echo "$OUT"
 cd "$OUT" && sha256sum runner python-runner opponent

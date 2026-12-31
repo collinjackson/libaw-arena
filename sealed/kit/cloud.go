@@ -116,10 +116,6 @@ func seal(name, path string, o options) {
 	checkName(name)
 	opProject, opAccount := operator(o.operator)
 	project := preflight(o, opProject)
-	before, err := gcloud(project, "projects", "get-iam-policy", project, "--format=json")
-	if err != nil {
-		stop("%v", err)
-	}
 	pool, key, bucket := name+"-pool", name+"-kek", project+"-"+name
 	if len(bucket) > 63 {
 		stop("the bucket's name, %s, would be over 63 characters. Use a shorter name for the bot.", bucket)
@@ -159,6 +155,10 @@ func seal(name, path string, o options) {
 	step("setting up %s: the key, the bucket and the policy that releases the key only to the loader", project)
 	apis := []string{"cloudkms.googleapis.com", "iam.googleapis.com", "iamcredentials.googleapis.com", "sts.googleapis.com", "storage.googleapis.com"}
 	if _, err := gcloud(project, append([]string{"services", "enable"}, apis...)...); err != nil {
+		stop("%v", err)
+	}
+	before, err := gcloud(project, "projects", "get-iam-policy", project, "--format=json")
+	if err != nil {
 		stop("%v", err)
 	}
 	setup := exec.Command("./owner-setup.sh")

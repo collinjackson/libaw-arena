@@ -19,11 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build them (sealed/build-runner.sh)
+        shell: bash
         run: sealed/build-runner.sh | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v5
         with:
           name: runners
           path: sealed/out/runners
+          if-no-files-found: error
       - name: They are the ones in sealed/RUNNERS
         run: |
           grep -v '^#' sealed/RUNNERS | while read -r name sha url; do
