@@ -81,7 +81,7 @@ jobs:
           prog '' 'fmt.Println(`{"type":"end_turn"}`); fmt.Println("thinking")';               refused bad/bot "a second line after decision 1"
           prog '' 'fmt.Println("attack!")';                                                    refused bad/bot "isn't an action the loader accepts"
           prog '' 'fmt.Println(`{"type":"end_turn"}`)';                                        refused bad/bot "only ended its turns"
-          prog '' 'os.Exit(1)';                                                                refused bad/bot "didn't answer"
+          prog '' 'fmt.Fprintln(os.Stderr, "bye"); os.Exit(1)';                                                                refused bad/bot "didn't answer"
           printf 'import json\nimport numpy as np\nprint(1)\n' > bad/a.py;                      refused bad/a.py "a.py, line 2: numpy is compiled code"
           printf 'def f():\n    import frobnicate\n' > bad/b.py;                              refused bad/b.py "b.py, line 2: frobnicate isn't packed"
           printf '#!/bin/sh\n' > bad/bot;                                                       refused bad/bot "It's a script"
