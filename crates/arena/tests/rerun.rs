@@ -239,6 +239,8 @@ fn with_bots_the_fuel_itself_is_confirmed() {
         let r = go(&lost, &cut);
         assert_eq!(r.ok(), ok, "{:#?}", r.lines);
         assert!(ok || r.first_divergence.unwrap().contains("re-executed, takes"));
+        lost["libaw"] = json!("0123456789012345678901234567890123456789");
+        assert!(ok || go(&lost, &cut).first_divergence.unwrap().contains("only on the same one"));
     }
 }
 

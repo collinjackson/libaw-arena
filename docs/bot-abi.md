@@ -39,6 +39,9 @@ The referee pins what could otherwise differ:
 - **wasmtime 50.0.1 exactly** (`crates/arena/Cargo.toml`), so the fuel each instruction costs, the
   accepted proposals and the code generator don't move with an update. A version change is made
   between seasons and says so.
+- **The same libaw commit** in the referee and in `arena rerun` (this repo's `Cargo.lock`; a record names
+  its own as `libaw`). A bot pays by the byte for `VIEW`, which can grow with libaw, so a decision's fuel
+  compares only on the same commit.
 - **NaN canonicalization on:** every float operation that makes a NaN makes the canonical one
   (`0x7fc00000`, `0x7ff8000000000000`), where x86-64 and aarch64 would otherwise give different
   bits.

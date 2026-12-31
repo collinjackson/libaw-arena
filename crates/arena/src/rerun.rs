@@ -309,6 +309,19 @@ pub fn rerun(rec: &Value, txs: &BTreeMap<PlayerId, Value>) -> Report {
     rerun_with_bots(rec, txs, &mut BTreeMap::new())
 }
 
+/// The libaw commit this tool is built with (Cargo.lock).
+fn own_libaw() -> &'static str {
+    include_str!("../../../Cargo.lock").split_once("collinjackson/libaw#").map_or("", |(_, c)| c.get(..40).unwrap_or(""))
+}
+
+/// For a fuel mismatch: a module pays by the byte for the host's answers, and `VIEW` can be longer in another libaw.
+fn other_libaw(rec: &Value) -> String {
+    match rec["libaw"].as_str() {
+        Some(c) if !own_libaw().starts_with(c) => format!(" (the game was played with libaw {c} and this tool has {}: fuel compares only on the same one)", own_libaw()),
+        _ => String::new(),
+    }
+}
+
 /// `rerun`, and re-executes the open seats' modules (`bots`, by seat): each of an open seat's
 /// decisions must be the one the record applied. Every open seat needs a module once any is given.
 pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut BTreeMap<PlayerId, WasmBot>) -> Report {
@@ -535,7 +548,7 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             let f = bot_fuel.entry(me).or_default();
             *f = (f.0 + reply.fuel_used, f.1.max(reply.fuel_used));
             if open_fuel.is_some() && m["fuel"] != reply.fuel_used {
-                r.fail(format!("{at}: the record says this decision took {} fuel, but the seat's module, re-executed, takes {}", m["fuel"], reply.fuel_used));
+                r.fail(format!("{at}: the record says this decision took {} fuel, but the seat's module, re-executed, takes {}{}", m["fuel"], reply.fuel_used, other_libaw(rec)));
                 break;
             }
             let picked = match reply.action {
