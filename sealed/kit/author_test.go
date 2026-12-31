@@ -129,6 +129,7 @@ func fakeGcloud(args []string) {
 		show(map[string]any{"includedPermissions": map[string][]string{
 			"roles/owner":                         {"resourcemanager.projects.setIamPolicy", "storage.buckets.get"},
 			"roles/cloudkms.cryptoKeyDecrypter":   {"cloudkms.cryptoKeyVersions.useToDecrypt"},
+			"roles/editor":                        {"resourcemanager.projects.move"},
 			"roles/cloudkms.admin":                {"cloudkms.cryptoKeys.setIamPolicy"},
 			"roles/iam.workloadIdentityPoolAdmin": {"iam.googleapis.com/workloadIdentityPoolProviders.update"},
 		}[last]})
@@ -161,6 +162,12 @@ func fakeGcloud(args []string) {
 		show(c.Keys[last])
 	case is("kms keys add-iam-policy-binding"):
 		c.Keys[last] = add(c.Keys[last])
+	case is("kms keys versions describe"):
+		if _, ok := c.Keys[opt["--key"]]; ok {
+			fmt.Println("ENABLED")
+		} else {
+			fmt.Println("DESTROY_SCHEDULED")
+		}
 	case is("kms keys versions destroy"):
 		delete(c.Keys, opt["--key"])
 	case is("storage buckets create"):
@@ -189,6 +196,10 @@ func fakeGcloud(args []string) {
 			}
 		}
 		delete(c.Buckets, strings.TrimPrefix(last, "gs://"))
+	case is("iam workload-identity-pools list"):
+		for n := range c.Pools {
+			fmt.Println("projects/123/locations/global/workloadIdentityPools/" + n)
+		}
 	case is("iam workload-identity-pools create"):
 		if _, ok := c.Pools[last]; !ok {
 			c.Pools[last] = []fakeProvider{}
@@ -197,6 +208,10 @@ func fakeGcloud(args []string) {
 			}
 		}
 	case is("iam workload-identity-pools delete"):
+		if _, ok := c.Pools[last]; !ok {
+			fmt.Fprintln(os.Stderr, "ERROR: NOT_FOUND")
+			os.Exit(1)
+		}
 		delete(c.Pools, last)
 	case is("iam workload-identity-pools providers list"):
 		if opt["--format"] == "json" {
@@ -347,8 +362,11 @@ func (r *run) nothingLeft() {
 	if l, _ := filepath.Glob(r.dir + "/tmp/arena*"); len(l) > 0 {
 		r.t.Error("left behind:", l)
 	}
-	if l, _ := filepath.Glob(r.dir + "/home/.arena-bots/*/*/bot"); len(l) > 0 {
-		r.t.Error("left behind:", l)
+	l, _ := filepath.Glob(r.dir + "/home/.arena-bots/*/*/*")
+	for _, f := range l {
+		if st, _ := os.Stat(f); st.Mode().Perm() != 0o600 {
+			r.t.Error("others can read", f, st.Mode())
+		}
 	}
 }
 
@@ -480,7 +498,7 @@ func TestTheAuditLogIsOn(t *testing.T) {
 // Review finding 4.
 func TestWhoCanUseTheKey(t *testing.T) {
 	other := []string{"user:someone-else@example.com"}
-	for _, role := range []string{"roles/cloudkms.cryptoKeyDecrypter", "roles/cloudkms.admin", "roles/iam.workloadIdentityPoolAdmin", "roles/owner"} {
+	for _, role := range []string{"roles/cloudkms.cryptoKeyDecrypter", "roles/cloudkms.admin", "roles/iam.workloadIdentityPoolAdmin", "roles/editor", "roles/owner"} {
 		r := start(t, cloud{Policy: iam{Bindings: []binding{{role, other}}}})
 		has(t, r.seal(false), other[0]+": "+role+" on the project")
 		r = start(t, cloud{KMS: true, Rings: map[string]iam{"sealed": {Bindings: []binding{{role, other}}}}})
@@ -488,6 +506,18 @@ func TestWhoCanUseTheKey(t *testing.T) {
 	}
 	r := start(t, cloud{Policy: iam{Bindings: []binding{{"roles/viewer", other}}}})
 	has(t, r.seal(true), "checked: ")
+
+	r = start(t, cloud{Policy: iam{Bindings: []binding{{"roles/editor", []string{"serviceAccount:x@y.iam.gserviceaccount.com"}}}}})
+	has(t, r.seal(false), "anyone who can act as it")
+	kms := "serviceAccount:service-%s@gcp-sa-cloudkms.iam.gserviceaccount.com"
+	r = start(t, cloud{Policy: iam{Bindings: []binding{{"roles/cloudkms.admin", []string{fmt.Sprintf(kms, "123")}}}}})
+	r.seal(true)
+	r = start(t, cloud{Policy: iam{Bindings: []binding{{"roles/cloudkms.admin", []string{fmt.Sprintf(kms, "999")}}}}})
+	r.seal(false)
+	r = start(t, cloud{Fail: map[string]string{"get-ancestors": "503 try again"}})
+	has(t, r.seal(false), "503 try again")
+	r = start(t, cloud{Fail: map[string]string{"get-ancestors": "PERMISSION_DENIED"}})
+	has(t, r.seal(false), "which you have no right to see")
 
 	r = start(t, cloud{Condition: " || true"})
 	has(t, r.seal(false), "the policy isn't the published one")
@@ -560,6 +590,37 @@ func TestMoveToANewLoader(t *testing.T) {
 
 	r.set(func(c *cloud) { c.Pools["my-bot-v1"][0].Condition += " || true" })
 	has(t, r.author(false, args...), "isn't as it was made")
+}
+
+// Whoever has the folder of a version can show that its commitment is this bot's.
+func TestTheProofIsKept(t *testing.T) {
+	r := start(t, cloud{})
+	has(t, r.seal(true, "--env", "bot.env"), "the program that was sealed")
+	dir := r.dir + "/home/.arena-bots/my-bot/v1/"
+	if sum(read(dir+"bot")) != sum(read(r.dir+"/bot/bot")) || string(read(dir+"env")) != "API_TOKEN=supersecret\n" {
+		t.Error("not what was sealed")
+	}
+	var v version
+	json.Unmarshal(read(dir+"version.json"), &v)
+	if v.Program != sum(read(dir+"bot")) || v.Env != sum(read(dir+"env")) {
+		t.Error(v)
+	}
+}
+
+func TestRetireGoesOnAfterAFailure(t *testing.T) {
+	retire := []string{"retire", "my-bot", "1", "--project", project, "--yes"}
+	for _, part := range []string{"pools delete", "storage rm", "versions destroy", "pools list", "buckets list"} {
+		r := start(t, cloud{})
+		r.seal(true)
+		r.set(func(c *cloud) { c.Fail = map[string]string{part: "503 try again"} })
+		has(t, r.author(false, retire...), "Run this again")
+		r.set(func(c *cloud) { c.Fail = nil })
+		r.author(true, retire...)
+		if c := r.cloud(); len(c.Pools)+len(c.Buckets)+len(c.Keys)+len(c.Objects) != 0 {
+			t.Error(part, c)
+		}
+		r.author(true, retire...)
+	}
 }
 
 func TestTheHintKeepsTheOptions(t *testing.T) {

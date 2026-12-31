@@ -190,6 +190,11 @@ func ask(q string) string {
 
 // ---------- the bot as one program ----------
 
+// packedIn is the SHA-256 of the runner that holds the bot, if one does.
+var packedIn string
+
+func sum(b []byte) string { return fmt.Sprintf("sha256:%x", sha256.Sum256(b)) }
+
 // prepare gives the one Linux program that is sealed, whatever the author's bot is.
 func prepare(path string, o options) []byte {
 	st, err := os.Stat(path)
@@ -200,7 +205,9 @@ func prepare(path string, o options) []byte {
 		checkEnv(read(o.env))
 	}
 	packed := func(runner, kind, main string, files []file) []byte {
-		b, err := pack(theRunner(runner), kind, main, files)
+		r := theRunner(runner)
+		packedIn = sum(r)
+		b, err := pack(r, kind, main, files)
 		if err != nil {
 			stop("%v", err)
 		}

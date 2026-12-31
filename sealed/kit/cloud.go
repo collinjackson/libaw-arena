@@ -85,6 +85,11 @@ type version struct {
 	Loader     string `json:"loader"`
 	Since      string `json:"since"`
 	Salt       string `json:"salt_file"`
+	// What the commitment is made of besides the salt, and how the program was packed.
+	Program string `json:"program_sha256"`
+	Env     string `json:"env_sha256"`
+	Runner  string `json:"runner_sha256,omitempty"`
+	Commit  string `json:"libaw_arena_commit,omitempty"`
 }
 
 func home(name string) string {
@@ -241,17 +246,28 @@ func seal(name, path string, o options) {
 	}
 	step("checked: the key and the bucket name only this version's pool; the pool has one provider, whose whole policy is as published; and no other role in the project lets anyone use the key or change its rules but you%s", but)
 
-	exe := temporary(filepath.Join(dir, "bot"))
-	if err := os.WriteFile(exe, bot, 0o700); err != nil {
+	// The program and its environment stay beside the salt. The commitment is made of all three, byte for byte, and
+	// packing the bot again later may not give the same program.
+	exe := filepath.Join(dir, "bot")
+	var envb []byte
+	if o.env != "" {
+		envb = read(o.env)
+		if err := os.WriteFile(filepath.Join(dir, "env"), envb, 0o600); err != nil {
+			stop("%v", err)
+		}
+	}
+	if err := os.WriteFile(exe, bot, 0o600); err != nil {
 		stop("%v", err)
 	}
+	v.Program, v.Env, v.Runner = sum(bot), sum(envb), packedIn
+	v.Commit, _ = quiet("git", "rev-parse", "HEAD")
 	token, err := gcloud("", "auth", "print-access-token")
 	if err != nil {
 		stop("%v", err)
 	}
 	args := []string{"run", "./seal", "-key", v.KMSKey, "-bot", exe, "-out", filepath.Join(dir, "sealed")}
 	if o.env != "" {
-		args = append(args, "-env", o.env)
+		args = append(args, "-env", filepath.Join(dir, "env"))
 	}
 	c := exec.Command("go", args...)
 	c.Env = append(os.Environ(), "TOKEN="+token)
@@ -282,16 +298,17 @@ func seal(name, path string, o options) {
 	tidy()
 
 	say(`
-Your salt is in %s
-It is yours alone: never send it to anyone, us included. With it you can prove one day which bot this was. If
-you lose it the bot still plays, but nothing can prove that any more, and the only way back is a new
-version, with new placement games.`, v.Salt)
+Keep the folder %s
+It holds your salt (sealed.salt), the program that was sealed (bot) and its env file, if it has one. With all of them
+you can prove one day which bot this was. The salt is yours alone: never send it to anyone, us included. If you lose
+one of them the bot still plays, but nothing can prove that any more, and the only way back is a new version, with
+new placement games.`, dir)
 	secret := id(name, n) + "-salt"
 	want := o.backup
 	if want == "" && o.yes {
-		say("There is no second copy of it: --yes was given without --backup. Copy it somewhere safe now. Cloud Shell deletes the files of a shell nobody opens for 120 days.")
+		say("There is no second copy of the salt: --yes was given without --backup. Copy the folder somewhere safe now. Cloud Shell deletes the files of a shell nobody opens for 120 days.")
 	} else if want == "" {
-		if a := ask("Keep a second copy in your own project's Secret Manager, which turns that API on? (Cloud Shell deletes files left for 120 days.) [Y/n]"); a == "" || a == "y" || a == "yes" {
+		if a := ask("Keep a second copy of the salt in your own project's Secret Manager, which turns that API on? (Cloud Shell deletes files left for 120 days.) [Y/n]"); a == "" || a == "y" || a == "yes" {
 			want = "yes"
 		}
 	}
@@ -303,7 +320,7 @@ version, with new placement games.`, v.Salt)
 		if err != nil {
 			say("That didn't work, so keep the file safe yourself: %v", err)
 		} else {
-			say("Saved as the secret %s in %s. Only people with access to that project can read it.", secret, project)
+			say("Saved as the secret %s in %s. Only people with access to that project can read it. Copy bot and env somewhere safe too.", secret, project)
 		}
 	}
 	show := func(m map[string]any) string { b, _ := json.MarshalIndent(m, "", " "); return string(b) }
@@ -362,7 +379,7 @@ func logged(policy string) bool {
 		}
 		for _, l := range a.AuditLogConfigs {
 			// An exemption for either service holds, whatever the other says.
-			if len(l.ExemptedMembers) > 0 {
+			if len(l.ExemptedMembers) > 0 && l.LogType != "ADMIN_READ" {
 				return false
 			}
 			on[l.LogType] = true
@@ -390,7 +407,7 @@ func fetch(project string, into any, args ...string) error {
 var powers = []string{"cloudkms.cryptoKeyVersions.useToDecrypt", "cloudkms.cryptoKeyVersions.useToDecryptViaDelegation", "cloudkms.cryptoKeys.setIamPolicy", "cloudkms.keyRings.setIamPolicy",
 	"iam.googleapis.com/workloadIdentityPoolProviders.create", "iam.googleapis.com/workloadIdentityPoolProviders.update", "iam.googleapis.com/workloadIdentityPoolProviders.undelete",
 	"iam.googleapis.com/workloadIdentityPools.setAttestationRules", "iam.googleapis.com/workloadIdentityPoolManagedIdentities.setAttestationRules",
-	"iam.googleapis.com/workloadIdentityPools.setIamPolicy", "iam.roles.update", "resourcemanager.projects.setIamPolicy",
+	"iam.googleapis.com/workloadIdentityPools.setIamPolicy", "iam.roles.update", "resourcemanager.projects.setIamPolicy", "resourcemanager.projects.move",
 	"resourcemanager.folders.setIamPolicy", "resourcemanager.organizations.setIamPolicy"}
 
 var roles = map[string]bool{}
@@ -417,11 +434,21 @@ func reaches(role string) bool {
 // others lists who, besides the author, has a role on the project, on what holds it or on the key ring that
 // lets them use a key or change its rules.
 func others(project, who string) (list []string) {
+	// Google's own agent for Cloud KMS in this project. Google keeps the key either way.
+	n, err := gcloud(project, "projects", "describe", project, "--format=value(projectNumber)")
+	if err != nil {
+		stop("%v", err)
+	}
+	agent := "serviceAccount:service-" + n + "@gcp-sa-cloudkms.iam.gserviceaccount.com"
 	add := func(where string, p policy) {
 		for _, b := range p.Bindings {
 			for _, m := range b.Members {
-				if !strings.EqualFold(m, "user:"+who) && reaches(b.Role) {
-					list = append(list, fmt.Sprintf("%s: %s on %s", m, b.Role, where))
+				if !strings.EqualFold(m, "user:"+who) && m != agent && reaches(b.Role) {
+					too := ""
+					if strings.HasPrefix(m, "serviceAccount:") {
+						too = ", and anyone who can act as it"
+					}
+					list = append(list, fmt.Sprintf("%s: %s on %s%s", m, b.Role, where, too))
 				}
 			}
 		}
@@ -430,7 +457,11 @@ func others(project, who string) (list []string) {
 		ID, Type string
 		Policy   policy
 	}
-	if err := fetch("", &above, "projects", "get-ancestors-iam-policy", project); err == nil && len(above) > 0 {
+	err = fetch("", &above, "projects", "get-ancestors-iam-policy", project)
+	if err != nil && !strings.Contains(err.Error(), "PERMISSION_DENIED") && !strings.Contains(err.Error(), "does not have permission") {
+		stop("couldn't see who has a role above the project, so nothing was sealed. Try again.\n%v", err)
+	}
+	if err == nil && len(above) > 0 {
 		for _, a := range above {
 			add("the "+a.Type+" "+a.ID, a.Policy)
 		}
@@ -440,7 +471,7 @@ func others(project, who string) (list []string) {
 			stop("%v", err)
 		}
 		add("the project "+project, p)
-		list = append(list, "the administrators of the organization that the project is in, whom you have no right to list")
+		list = append(list, "whoever has a role on the folder or organization that the project is in, which you have no right to see")
 	}
 	var rings []struct{ Name string }
 	if err := fetch(project, &rings, "kms", "keyrings", "list", "--location", region); err != nil {
@@ -660,14 +691,32 @@ func retire(name, which string, o options) {
 			stop("nothing was changed.")
 		}
 	}
-	if _, err := gcloud(project, "iam", "workload-identity-pools", "delete", id(name, n), "--location", "global"); err != nil {
-		stop("%v", err)
+	// Look before each step, so that this can be run again after one failed.
+	is := func(err error, what string) {
+		if err != nil {
+			stop("%s. Run this again.\n%v", what, err)
+		}
 	}
-	if _, err := gcloud(project, "storage", "rm", "--recursive", "gs://"+bucketOf(project, name, n)); err != nil {
-		stop("the version is stopped, but its bucket is still there: %v", err)
+	there := func(what, want string, args ...string) bool {
+		out, err := gcloud(project, args...)
+		is(err, what)
+		return slices.ContainsFunc(strings.Fields(out), func(s string) bool { return filepath.Base(s) == want })
 	}
-	if _, err := gcloud(project, "kms", "keys", "versions", "destroy", "1", "--location", region, "--keyring", ring, "--key", id(name, n)); err != nil {
-		stop("the version is stopped, but its key is still there: %v", err)
+	state, err := gcloud(project, "kms", "keys", "versions", "describe", "1", "--location", region, "--keyring", ring, "--key", id(name, n), "--format=value(state)")
+	is(err, "couldn't find the key of that version, so nothing was changed")
+	const running, stopped = "the version isn't stopped", "the version is stopped, but not all of it is gone"
+	if there(running, id(name, n), "iam", "workload-identity-pools", "list", "--location", "global", "--format=value(name)") {
+		_, err = gcloud(project, "iam", "workload-identity-pools", "delete", id(name, n), "--location", "global")
+		is(err, running)
 	}
-	step("version %d of %s is retired, and Google destroys its key in 30 days. Its salt stays where it is: keep it, for the games it played.", n, name)
+	bucket := bucketOf(project, name, n)
+	if there(stopped, bucket, "storage", "buckets", "list", "--filter=name="+bucket, "--format=value(name)") {
+		_, err = gcloud(project, "storage", "rm", "--recursive", "gs://"+bucket)
+		is(err, stopped)
+	}
+	if !strings.HasPrefix(state, "DESTROY") {
+		_, err = gcloud(project, "kms", "keys", "versions", "destroy", "1", "--location", region, "--keyring", ring, "--key", id(name, n))
+		is(err, stopped)
+	}
+	step("version %d of %s is retired, and Google destroys its key in 30 days. Keep its folder, %s: it can prove which bot played those games.", n, name, filepath.Join(home(name), fmt.Sprintf("v%d", n)))
 }

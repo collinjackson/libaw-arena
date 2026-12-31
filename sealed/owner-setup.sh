@@ -78,7 +78,7 @@ if [ "${AUDIT:-1}" = 1 ]; then
   logged() { python3 -I -c '
 import json, sys
 p = json.load(open(sys.argv[1]))
-rows = [l for a in p.get("auditConfigs", []) if a["service"] in ("cloudkms.googleapis.com", "allServices") for l in a.get("auditLogConfigs", [])]
+rows = [l for a in p.get("auditConfigs", []) if a["service"] in ("cloudkms.googleapis.com", "allServices") for l in a.get("auditLogConfigs", []) if l["logType"] != "ADMIN_READ"]
 missing = {"DATA_READ", "DATA_WRITE"} - {l["logType"] for l in rows}
 if sys.argv[2:] == ["add"] and missing:
     all_ = p.setdefault("auditConfigs", [])
@@ -90,7 +90,7 @@ if sys.argv[2:] == ["add"] and missing:
     json.dump(p, open(sys.argv[1], "w"))
 sys.exit(1 if missing or any(l.get("exemptedMembers") for l in rows) else 0)' "$@"; }
   T=$(mktemp); trap 'rm -f "$T"' EXIT
-  gcloud projects get-iam-policy "$PROJECT" --format=json > "$T"
+  gcloud projects get-iam-policy "$PROJECT" --format=json > "$T" && [ -s "$T" ] || { echo "Couldn't read the project's IAM policy, so the audit log wasn't changed." >&2; exit 1; }
   if ! logged "$T" add; then
     g projects set-iam-policy "$PROJECT" "$T"
     gcloud projects get-iam-policy "$PROJECT" --format=json > "$T"

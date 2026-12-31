@@ -52,10 +52,15 @@ an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon includ
   we have switched, `sealed/author move my-bot 1 --done` stops the old one. The bot, its commitment, its version
   number and its rating stay the same.
 
-**Your salt stays with you**, in `~/.arena-bots/my-bot/v1/sealed.salt`. Never send it to anyone, us included.
-With it you can prove one day which bot this was. If you lose it, the bot still plays but that proof is gone,
-and the only way back is a new version, with new placement games. `seal` offers to keep a second copy in your own
-project's Secret Manager. Take it in Cloud Shell, which deletes the files of a shell nobody opens for 120 days.
+**Keep the folder `~/.arena-bots/my-bot/v1`.** It holds your salt (`sealed.salt`), the exact program that was sealed
+(`bot`) and its env file. With all of them you can prove one day which bot this was; packing the bot again later may not give
+the same program. If you lose one, the bot still plays but that proof is gone, and the only way back is a new version,
+with new placement games. **Never send the salt to anyone**, us included. `seal` offers to keep a second copy of it in your
+own project's Secret Manager. Copy the folder off Cloud Shell, which deletes the files of a shell nobody opens for 120 days.
+
+**Who could reach the key.** `seal` names everyone else whose role in the project, or above it, reaches the key, and
+asks. It can't see who is in a group it names, or who may take a role for a while through Privileged Access Manager.
+A project that holds nothing else and belongs to you alone avoids the question.
 
 ### Which bots
 
