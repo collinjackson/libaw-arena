@@ -14,6 +14,11 @@
 //! fault, the end of its turn). Open bots are deterministic by construction, so this checks the
 //! open seats' moves themselves, not just that they were legal.
 //!
+//! A record with a `clock` was played with a time limit (docs/observations.md, "The time limit").
+//! After every move the rerun adds up the mover's time, from the seat's signed entries or, for an
+//! open seat, from the referee's own measurement, and the first seat past the limit must have lost
+//! there: a game that went on, or a loss on time the times don't show, fails.
+//!
 //! At the end it checks the result and the final state, and that every signed decision was used.
 //! The transcripts' signatures and their binding to the commitment, the game and the seat are
 //! `sealed/verify`'s job; `arena rerun` runs it on each transcript (see main.rs), and here checks
@@ -34,7 +39,7 @@ pub const RECORD_VERSION: u64 = 1;
 /// observation hashes can be checked.
 pub const PRE_CANONICAL: &str = "pre-canonical";
 pub const TRANSCRIPT_VERSION: &str = "awbw-cs-transcript-v1";
-/// The same with the bot's time in every entry. A rerun checks that they are signed, and compares no times.
+/// The same with the bot's time in every entry, which a record's `clock` is judged by.
 pub const TRANSCRIPT_VERSION_TIMED: &str = "awbw-cs-transcript-v2";
 
 /// The referee's dice for records with `"luck": "xorshift64*"`: xorshift64* from the game's seed
@@ -127,6 +132,43 @@ impl Report {
 struct Entry {
     obs: String,
     action: String,
+    /// The signed `ms` and `api_ms`; None in a version 1 transcript, which signs no times.
+    time: Option<(u64, u64)>,
+}
+
+/// A record's time limit: a seat's time is its own thinking, plus its bot API's work over a free part.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Clock {
+    pub limit_ms: u64,
+    pub api_free_ms: u64,
+}
+
+impl Clock {
+    /// The record's `clock`: Ok(None) if it has none, Err if it isn't one this rerun can read.
+    fn of(rec: &Value) -> Result<Option<Clock>, String> {
+        match rec.get("clock").filter(|c| !c.is_null()) {
+            None => Ok(None),
+            Some(c) => match (c["limit_ms"].as_u64(), c["api_free_ms"].as_u64()) {
+                (Some(limit_ms), Some(api_free_ms)) if limit_ms > 0 => Ok(Some(Clock { limit_ms, api_free_ms })),
+                _ => Err(format!("clock {c}: needs whole numbers limit_ms (over 0) and api_free_ms")),
+            },
+        }
+    }
+    /// What counts against the limit of a seat's (ms, api_ms) so far.
+    pub fn counted(&self, (ms, api_ms): (u64, u64)) -> u64 {
+        ms.saturating_add(api_ms.saturating_sub(self.api_free_ms))
+    }
+    pub fn passed(&self, spent: (u64, u64)) -> bool {
+        self.counted(spent) > self.limit_ms
+    }
+}
+
+/// The result when `loser`'s time runs out: its team loses, every other team wins.
+pub fn time_loss(s: &State, loser: PlayerId) -> Value {
+    let team = s.player(loser).map(|p| p.team.clone()).unwrap_or_default();
+    let (l, w): (Vec<_>, Vec<_>) = s.players.iter().partition(|p| p.team == team);
+    let ids = |v: Vec<&libaw::Player>| v.iter().map(|p| p.id.to_string()).collect::<Vec<_>>();
+    json!({"winners": ids(w), "losers": ids(l), "reason": "time", "day": s.day})
 }
 
 /// Reads one seat's transcript and checks the parts that need no signature check: the version, the
@@ -164,14 +206,15 @@ fn read_transcript(r: &mut Report, seat: PlayerId, game: &str, tx: &Value) -> Op
                 bad.get_or_insert(format!("entry {k}: index or chain link doesn't match"));
             }
         }
-        out.push(Entry { obs: obs.to_string(), action: action.to_string() });
+        let time = if timed { e["ms"].as_u64().zip(e["api_ms"].as_u64()) } else { None };
+        out.push(Entry { obs: obs.to_string(), action: action.to_string(), time });
     }
     match bad {
         Some(b) => r.fail(format!("{who}: {b}")),
         None => r.check(tx["chain"] == hex(&prev), format!("{who}: {} entries, every chain link up to the signed head {}", out.len(), tx["chain"].as_str().unwrap_or("?"))),
     }
     if timed {
-        r.info(format!("{who}: the bot's signed time is {:.3} s in all (not part of the comparison)", spent as f64 / 1000.0));
+        r.info(format!("{who}: the bot's signed time is {:.3} s in all", spent as f64 / 1000.0));
     }
     Some(out)
 }
@@ -277,6 +320,26 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             r.fail(format!("a module was given for seat {p}, which the record doesn't list as open"));
         }
     }
+    let clock = match Clock::of(rec) {
+        Ok(c) => c,
+        Err(e) => {
+            r.fail(e);
+            return r;
+        }
+    };
+    // Each seat's (ms, api_ms) so far, for the seats whose time is known.
+    let mut spent: BTreeMap<PlayerId, (u64, u64)> = BTreeMap::new();
+    if let Some(c) = clock {
+        r.info(format!("time limit {:.3} s a seat, with {:.3} s of the bot API's work free", c.limit_ms as f64 / 1000.0, c.api_free_ms as f64 / 1000.0));
+        for (p, es) in &entries {
+            if es.iter().any(|e| e.time.is_none()) {
+                r.note(format!("seat {p}: its loader signs no times, so the time limit doesn't apply to it"));
+            }
+        }
+        for p in &open {
+            r.note(format!("seat {p} is open: its times are the referee's own measurement, which nobody signed"));
+        }
+    }
     let mut bot_faults: BTreeMap<PlayerId, u64> = BTreeMap::new();
     let mut bot_fuel: BTreeMap<PlayerId, (u64, u64)> = BTreeMap::new();
 
@@ -290,7 +353,7 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
         let me = s.current;
         let at = format!("move {k} (day {}, seat {me})", s.day);
         if over.is_some() {
-            r.fail(format!("{at}: comes after the game ended"));
+            r.fail(format!("{at}: comes after the game ended ({})", over.as_ref().map_or("", |o| o["reason"].as_str().unwrap_or(""))));
             break;
         }
         if m["seat"].as_u64() != Some(me as u64) {
@@ -331,6 +394,10 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
                         break;
                     }
                     Some(e) => {
+                        if let Some((ms, api)) = e.time {
+                            let t = spent.entry(me).or_default();
+                            *t = (t.0.saturating_add(ms), t.1.saturating_add(api));
+                        }
                         if check_obs {
                             let h = hex(&Sha256::digest(observation_bytes(&s, me, &set)));
                             r.observations_checked += 1;
@@ -359,6 +426,14 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
         } else if m.get("decision").is_some_and(|d| !d.is_null()) && !verified.contains(&me) {
             r.fail(format!("{at}: a decision index on a seat that isn't verified"));
             break;
+        }
+        if clock.is_some() && !forced && open.contains(&me) {
+            let Some(ms) = m["ms"].as_u64() else {
+                r.fail(format!("{at}: the game had a time limit, but the record has no time for this open seat's move"));
+                break;
+            };
+            let t = spent.entry(me).or_default();
+            t.0 = t.0.saturating_add(ms);
         }
         if let Some(bot) = bots.get_mut(&me).filter(|_| !forced && open.contains(&me)) {
             // The referee asks an open seat on its own view, and plays a fault (out of fuel, a
@@ -417,7 +492,11 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             break;
         }
         r.moves += 1;
-        over = outcome(&s, max_days);
+        // A move that ends the game on the board counts, however long it took.
+        over = outcome(&s, max_days).or_else(|| {
+            let c = clock?;
+            c.passed(*spent.get(&me)?).then(|| time_loss(&s, me))
+        });
         if refused && a == Action::EndTurn {
             break;
         }
@@ -443,7 +522,15 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
         if late_strikes > 0 {
             r.note(format!("{late_strikes} legal replies struck: only lateness justifies that, which the transcript can't show"));
         }
+        if let Some(c) = clock {
+            for (p, &t) in &spent {
+                r.info(format!("seat {p}: {:.3} s counted of its {:.3} s", c.counted(t) as f64 / 1000.0, c.limit_ms as f64 / 1000.0));
+            }
+        }
         match &over {
+            None if rec["result"]["reason"] == "time" => {
+                r.fail(format!("the record says {}, but no seat had passed a time limit when its moves end", rec["result"]))
+            }
             Some(o) => {
                 let same = o["winners"] == rec["result"]["winners"] && o["reason"] == rec["result"]["reason"] && o["day"] == rec["result"]["day"];
                 r.check(same, format!("result: winners {} ({}, day {}); the record says {}", o["winners"], o["reason"], o["day"], rec["result"]));

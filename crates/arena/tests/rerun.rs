@@ -84,7 +84,7 @@ fn timed(tx: &Value, ms: impl Fn(usize) -> u64) -> Value {
 }
 
 #[test]
-fn times_are_checked_and_not_compared() {
+fn without_a_clock_times_are_checked_and_not_judged() {
     let (rec, tx) = game(false, None);
     for t in [timed(&tx, |i| i as u64 * 10), timed(&tx, |_| 9_000_000)] {
         assert!(run(&rec, &t).first_divergence.is_none());
@@ -100,6 +100,126 @@ fn times_are_checked_and_not_compared() {
     let mut renamed = timed(&tx, |_| 1);
     renamed["version"] = json!("awbw-cs-transcript-v1");
     assert!(run(&rec, &renamed).first_divergence.is_some());
+}
+
+/// `rec` as the referee writes it with a time limit: the open seat's moves take `open_ms` each.
+fn clocked(rec: &Value, limit_ms: u64, open_ms: u64) -> Value {
+    let mut rec = rec.clone();
+    rec["clock"] = json!({"limit_ms": limit_ms, "api_free_ms": 1_000_000});
+    let open = open_seat(&rec);
+    for m in rec["moves"].as_array_mut().unwrap().iter_mut().filter(|m| m["seat"] == open) {
+        m["ms"] = json!(open_ms);
+    }
+    rec
+}
+
+fn open_seat(rec: &Value) -> libaw::PlayerId {
+    rec["seats"].as_object().unwrap().iter().find(|(_, v)| v["kind"] == "open").unwrap().0.parse().unwrap()
+}
+
+/// `rec` and `tx` cut after move `k`, where `loser` ran out of time, as an honest referee ends them.
+fn lost_on_time(rec: &Value, tx: &Value, k: usize, loser: libaw::PlayerId) -> (Value, Value) {
+    let (mut rec, mut tx) = (rec.clone(), tx.clone());
+    let mut s: libaw::State = serde_json::from_value(rec["start"].clone()).unwrap();
+    let mut dice = Xorshift::new(42);
+    rec["moves"].as_array_mut().unwrap().truncate(k + 1);
+    for m in rec["moves"].as_array().unwrap() {
+        let a = libaw::awbw::action_from_contract(&s, &m["action"]).unwrap();
+        sim::step(&mut s, &a, &mut |l, h| dice.roll(l, h)).unwrap();
+    }
+    rec["result"] = arena::rerun::time_loss(&s, loser);
+    rec["final_state"] = json!(view::state_hash(&s));
+    let n = rec["moves"].as_array().unwrap().iter().filter(|m| m.get("decision").is_some()).count();
+    tx["entries"].as_array_mut().unwrap().truncate(n);
+    tx["chain"] = tx["entries"][n - 1]["chain"].clone();
+    (rec, tx)
+}
+
+fn sealed_move(rec: &Value, decision: usize) -> usize {
+    rec["moves"].as_array().unwrap().iter().position(|m| m["decision"] == decision).unwrap()
+}
+
+#[test]
+fn a_sealed_bot_loses_on_its_signed_time() {
+    let (rec, tx) = game(false, None);
+    let seat: libaw::PlayerId = tx["seat"].as_str().unwrap().parse().unwrap();
+    // 1 s a decision and a limit of 5 s: exactly 5 s isn't over it, so the sixth decision loses.
+    let (rec, tx) = (clocked(&rec, 5000, 1), timed(&tx, |_| 1000));
+    let k = sealed_move(&rec, 5);
+    let (lost, cut) = lost_on_time(&rec, &tx, k, seat);
+    let r = run(&lost, &cut);
+    assert!(r.ok(), "{:#?}", r.lines);
+    assert_eq!(lost["result"]["reason"], "time");
+
+    // The game went on past the limit, or stopped a decision before it.
+    assert!(run(&rec, &tx).first_divergence.unwrap().contains("after the game ended (time)"));
+    let (early, short) = lost_on_time(&rec, &tx, sealed_move(&rec, 4), seat);
+    assert!(run(&early, &short).first_divergence.unwrap().contains("no seat had passed"));
+    // The wrong loser.
+    let mut other = lost.clone();
+    (other["result"]["winners"], other["result"]["losers"]) = (lost["result"]["losers"].clone(), lost["result"]["winners"].clone());
+    assert!(run(&other, &cut).first_divergence.unwrap().contains("result"));
+    // A changed time breaks the chain, up or down; with the chain redone, the head is no longer the signed one.
+    for ms in [1, 900_000] {
+        let mut t = cut.clone();
+        t["entries"][2]["ms"] = json!(ms);
+        assert!(run(&lost, &t).first_divergence.unwrap().contains("chain"));
+    }
+    assert_ne!(timed(&cut, |i| if i == 2 { 1 } else { 1000 })["chain"], cut["chain"]);
+    // A loss on time needs the limit in the record, and the limit it names.
+    for clock in [Value::Null, json!({"limit_ms": 60_000, "api_free_ms": 0})] {
+        let mut c = lost.clone();
+        c["clock"] = clock;
+        assert!(run(&c, &cut).first_divergence.unwrap().contains("no seat had passed"));
+    }
+    let mut c = lost.clone();
+    c["clock"] = json!({"limit_ms": "5000"});
+    assert!(run(&c, &cut).first_divergence.unwrap().contains("clock"));
+}
+
+#[test]
+fn the_apis_time_counts_only_over_its_free_part() {
+    let (rec, tx) = game(false, None);
+    let seat = tx["seat"].as_str().unwrap().parse().unwrap();
+    let mut rec = clocked(&rec, 20, 0);
+    let tx = timed(&tx, |_| 0); // 7 ms of API work a decision
+    assert!(run(&rec, &tx).ok());
+    rec["clock"]["api_free_ms"] = json!(10); // 35 - 10 passes 20 at the fifth
+    let (lost, cut) = lost_on_time(&rec, &tx, sealed_move(&rec, 4), seat);
+    let r = run(&lost, &cut);
+    assert!(r.ok(), "{:#?}", r.lines);
+}
+
+#[test]
+fn an_open_bot_loses_on_the_referees_time_and_an_old_loader_never_does() {
+    let (rec, old) = game(false, None);
+    let open = open_seat(&rec);
+    let rec = clocked(&rec, 2500, 1000);
+    // The first loader signs no times: the sealed seat has no limit, the open one still has.
+    let k = rec["moves"].as_array().unwrap().iter().enumerate().filter(|(_, m)| m["seat"] == open).nth(2).unwrap().0;
+    let (lost, cut) = lost_on_time(&rec, &old, k, open);
+    let r = run(&lost, &cut);
+    assert!(r.ok(), "{:#?}", r.lines);
+    assert!(r.lines.iter().any(|l| l.contains("signs no times")) && r.lines.iter().any(|l| l.contains("nobody signed")), "{:#?}", r.lines);
+    let mut untimed = lost.clone();
+    untimed["moves"][k].as_object_mut().unwrap().remove("ms");
+    assert!(run(&untimed, &cut).first_divergence.unwrap().contains("no time"));
+    // Within the limit, a clocked game ends on the board as before.
+    assert!(run(&clocked(&rec, 3_600_000, 1000), &old).ok());
+}
+
+#[test]
+fn a_move_that_ends_the_game_counts_however_long_it_took() {
+    let (rec, tx) = game(false, None);
+    let last = rec["moves"].as_array().unwrap().last().unwrap().clone();
+    let n = tx["entries"].as_array().unwrap().len();
+    let mut rec = clocked(&rec, 5000, 0);
+    let tx = timed(&tx, |i| if last["decision"] == i && i + 1 == n { 9000 } else { 0 });
+    if last.get("decision").is_none() {
+        *rec["moves"].as_array_mut().unwrap().last_mut().unwrap() = { let mut m = last.clone(); m["ms"] = json!(9000); m };
+    }
+    let r = run(&rec, &tx);
+    assert!(r.ok(), "{:#?}", r.lines);
 }
 
 fn run(rec: &Value, tx: &Value) -> arena::rerun::Report {

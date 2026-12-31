@@ -70,10 +70,11 @@ part against the engine, the dice and the transcripts.
 | `think_ms`, `turn_ms` | the settings each observation announces |
 | `seed`, `luck` | the game's seed (a season's comes from its drand draw) and the dice: `"xorshift64*"` |
 | `max_days`, `day_limit` | the day limit and its rule: `"most-properties"` (after the last day, the team holding the most properties wins; a tie is a draw) |
+| `clock` | only for a game with a time limit: `limit_ms` and `api_free_ms` (below) |
 | `seats` | by player id: `kind` (`verified`, `open` or `other`), the public `name`, the registry name |
 | `start` | the start position as a libaw `State` (JSON), with the game's COs and rules applied |
 | `moves` | every action applied, in order (below) |
-| `result` | `winners` and `losers` (player ids), `reason` (`rout or HQ` or `day limit`), `day` |
+| `result` | `winners` and `losers` (player ids), `reason` (`rout or HQ`, `day limit` or `time`), `day` |
 | `final_state` | libaw's `view::state_hash` of the final state |
 
 Each move:
@@ -86,7 +87,17 @@ Each move:
 | `strike` | present when the seat's answer was replaced by the end of its turn: why (an illegal reply, a reply the referee never got, a late one) |
 | `forced` | present when the referee ended a turn that reached 400 actions |
 | `refused` | present when the engine refused an action the seat's view allowed; the referee then ended the turn |
+| `ms` | for an open seat in a game with a `clock`: how long its bot took, in whole milliseconds, as the referee measured it |
 | `state` | `view::state_hash` of the state after the move |
+
+**The time limit.** With a `clock`, a seat's time is the sum of its own thinking (`ms`) plus its bot
+API's work (the sum of `api_ms`) over `api_free_ms`. A verified seat's numbers are in its signed
+transcript. After each move, if the game isn't over on the board and the seat that moved is past
+`limit_ms`, that seat's team loses: `reason` is `time`, and the record stops there. A move that ends
+the game counts however long it took. `arena rerun` does the same sum, so it fails a game that went
+on past the limit and a loss on time that the times don't show. Two limits of this check: a transcript of the
+first loader (`awbw-cs-transcript-v1`) signs no times, so that seat can't lose on time, and an open
+seat's `ms` is the referee's own measurement, which nobody signed. Bots aren't told their time left.
 
 **The dice.** xorshift64* seeded with the game's seed (0 counts as 1): `x ^= x >> 12; x ^= x << 25;
 x ^= x >> 27; next = x * 0x2545F4914F6CDD1D` (64-bit). A roll in lo..=hi is `lo + next mod (hi - lo
