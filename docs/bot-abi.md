@@ -120,7 +120,7 @@ transcript or module, and run it again:
     arena rerun record.json --transcript 1=transcript-1.json --bots --bot 2=my-bot.wasm
 
 It prints `seat 2: fuel N over its decisions, at most M in one` and how much of the limit that is. The four
-open bots the league starts with were measured in about 200 games on its five maps (2026-12-30): the
+open bots the league starts with were measured in 110 games on its five maps (2026-12-30): the
 most in one game was 187 billion, by Counterpoint, under a fifth of the limit.
 
 ## What things cost
