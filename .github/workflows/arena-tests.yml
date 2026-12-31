@@ -1,0 +1,24 @@
+# The arena crate's tests on any branch: main's own run is in round-robin.yml.
+name: Arena tests
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["crates/**", "seasons/league.json", "Cargo.lock", ".github/workflows/arena-tests.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: arena-tests-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: cargo test --release --locked -p libaw-arena

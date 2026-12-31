@@ -74,7 +74,7 @@ part against the engine, the dice and the transcripts.
 | `seats` | by player id: `kind` (`verified`, `open` or `other`), the public `name`, the registry name |
 | `start` | the start position as a libaw `State` (JSON), with the game's COs and rules applied |
 | `moves` | every action applied, in order (below) |
-| `result` | `winners` and `losers` (player ids), `reason` (`rout or HQ`, `day limit` or `time`), `day` |
+| `result` | `winners` and `losers` (player ids), `reason` (`rout or HQ`, `day limit`, `time` or `no answer`), `day` |
 | `final_state` | libaw's `view::state_hash` of the final state |
 
 Each move:
@@ -95,9 +95,33 @@ API's work (the sum of `api_ms`) over `api_free_ms`. A verified seat's numbers a
 transcript. After each move, if the game isn't over on the board and the seat that moved is past
 `limit_ms`, that seat's team loses: `reason` is `time`, and the record stops there. A move that ends
 the game counts however long it took. `arena rerun` does the same sum, so it fails a game that went
-on past the limit and a loss on time that the times don't show. Two limits of this check: a transcript of the
-first loader (`awbw-cs-transcript-v1`) signs no times, so that seat can't lose on time, and an open
-seat's `ms` is the referee's own measurement, which nobody signed. Bots aren't told their time left.
+on past the limit and a loss on time that the times don't show. Bots aren't told their time left.
+
+**The limit is published, not the referee's choice.** The league's rules are in
+[`seasons/league.json`](../seasons/league.json), committed before the games they apply to are drawn.
+`arena rerun` knows a league game by its number, which a verified seat signs, and fails it if its
+`clock`, `max_days` or `think_ms` is missing or different. `--rules FILE` holds any other game to the
+rules in FILE. For a game with no `clock`, the rerun says that it had no time limit.
+
+**Seats without a limit.** A transcript of the first loader (`awbw-cs-transcript-v1`) signs no times, so
+that seat can't lose on time. The rerun names each such seat, and fails a league game with one unless
+the published rules name its commitment. A league game with a seat that is neither verified nor open
+fails too.
+
+**Open bots: our clock decides.** Nobody signs an open seat's `ms`: the referee measured it on its own
+machine. So when an open bot loses on time, or its opponent wins that way, you have only the operator's
+word for it. A rerun checks the sum, not the times. A busy referee machine also makes an open bot
+slower. Its moves don't depend on that: they can be run again (`--bots`).
+
+**No answer.** In a game with a `clock`, a verified seat whose bot stops answering loses at once:
+`reason` is `no answer`, and the record stops before the move it owed. Its transcript shows that, signed:
+`end` is `bot` (no reply in 150 seconds, or the bot exited) or `cap` (too many decisions). The rerun
+fails such a loss with any other `end`.
+
+**Strikes for lateness.** A game with a `clock` has none, so the rerun fails one that struck a legal,
+signed reply or a request without a reply. In a game without a `clock` it prints the signed time beside
+each struck legal reply and counts those signed in under 120 seconds. That is evidence against the
+referee but not proof, because the signed time leaves out the network.
 
 **The dice.** xorshift64* seeded with the game's seed (0 counts as 1): `x ^= x >> 12; x ^= x << 25;
 x ^= x >> 27; next = x * 0x2545F4914F6CDD1D` (64-bit). A roll in lo..=hi is `lo + next mod (hi - lo

@@ -42,6 +42,9 @@ pub const TRANSCRIPT_VERSION: &str = "awbw-cs-transcript-v1";
 /// The same with the bot's time in every entry, which a record's `clock` is judged by.
 pub const TRANSCRIPT_VERSION_TIMED: &str = "awbw-cs-transcript-v2";
 
+/// A reply that takes the referee longer than this to get is late, in a season without a time limit for the game (docs/seasons.md).
+pub const LATE_MS: u64 = 120_000;
+
 /// The referee's dice for records with `"luck": "xorshift64*"`: xorshift64* from the game's seed
 /// (0 is taken as 1), and a roll in lo..=hi is lo + next() mod (hi - lo + 1).
 pub struct Xorshift(u64);
@@ -163,12 +166,12 @@ impl Clock {
     }
 }
 
-/// The result when `loser`'s time runs out: its team loses, every other team wins.
-pub fn time_loss(s: &State, loser: PlayerId) -> Value {
+/// The result when `loser` runs out of time ("time") or gives no answer ("no answer"): its team loses, every other team wins.
+pub fn loss(s: &State, loser: PlayerId, reason: &str) -> Value {
     let team = s.player(loser).map(|p| p.team.clone()).unwrap_or_default();
     let (l, w): (Vec<_>, Vec<_>) = s.players.iter().partition(|p| p.team == team);
     let ids = |v: Vec<&libaw::Player>| v.iter().map(|p| p.id.to_string()).collect::<Vec<_>>();
-    json!({"winners": ids(w), "losers": ids(l), "reason": "time", "day": s.day})
+    json!({"winners": ids(w), "losers": ids(l), "reason": reason, "day": s.day})
 }
 
 /// Reads one seat's transcript and checks the parts that need no signature check: the version, the
@@ -217,6 +220,57 @@ fn read_transcript(r: &mut Report, seat: PlayerId, game: &str, tx: &Value) -> Op
         r.info(format!("{who}: the bot's signed time is {:.3} s in all", spent as f64 / 1000.0));
     }
     Some(out)
+}
+
+/// Published rules (seasons/league.json) for the games numbered `first` to `last`.
+pub struct Rules {
+    first: u64,
+    last: u64,
+    max_days: Value,
+    think_ms: Value,
+    clock: Value,
+    untimed: BTreeMap<String, String>,
+}
+
+impl Rules {
+    pub fn read(json: &str) -> Result<Vec<Rules>, String> {
+        let v: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
+        v["rules"].as_array().ok_or("no \"rules\"")?.iter().map(|x| {
+            let game = |i: usize| x["games"][i].as_u64().ok_or(format!("games {}: needs a first and a last number", x["games"]));
+            Clock::of(x)?.ok_or("rules without a clock")?;
+            let untimed = x["untimed"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_string())).collect();
+            Ok(Rules { first: game(0)?, last: game(1)?, max_days: x["max_days"].clone(), think_ms: x["think_ms"].clone(), clock: x["clock"].clone(), untimed })
+        }).collect()
+    }
+
+    /// Whether these are the rules of `rec`'s game, by the number its id ends in. A sealed seat signs that id.
+    pub fn cover(&self, rec: &Value) -> bool {
+        let id = rec["game"].as_str().unwrap_or("");
+        id[id.trim_end_matches(|c: char| c.is_ascii_digit()).len()..].parse::<u64>().is_ok_and(|n| (self.first..=self.last).contains(&n))
+    }
+
+    /// Checks that `rec` was played by these rules, and that no seat escaped the time limit but the ones they name.
+    pub fn check(&self, rec: &Value, txs: &BTreeMap<PlayerId, Value>, r: &mut Report) {
+        for (what, want) in [("clock", &self.clock), ("max_days", &self.max_days), ("think_ms", &self.think_ms)] {
+            r.check(rec[what] == *want, format!("the published rules: {what} {want}; the record has {}", rec[what]));
+        }
+        for (p, seat) in rec["seats"].as_object().into_iter().flatten() {
+            match seat["kind"].as_str() {
+                Some("open") => {}
+                Some("verified") => {
+                    let Some(tx) = p.parse().ok().and_then(|p: PlayerId| txs.get(&p)) else { continue };
+                    if tx["version"] == TRANSCRIPT_VERSION_TIMED {
+                        continue;
+                    }
+                    match self.untimed.get(tx["commitment"].as_str().unwrap_or("")) {
+                        Some(who) => r.note(format!("seat {p} had no time limit, which the published rules allow it: {who}")),
+                        None => r.fail(format!("seat {p} had no time limit: its loader signs no times, and the published rules don't excuse it")),
+                    }
+                }
+                k => r.fail(format!("seat {p} is of kind {k:?}, which the published rules don't allow: nothing shows its time")),
+            }
+        }
+    }
 }
 
 /// How the game stands after a move: the record's `result` shape, or None while it goes on.
@@ -337,8 +391,13 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             }
         }
         for p in &open {
-            r.note(format!("seat {p} is open: its times are the referee's own measurement, which nobody signed"));
+            r.note(format!("seat {p} is open: its times are the referee's own measurement, which nobody signed, so a loss on time there is the referee's word"));
         }
+        for p in seats.iter().filter(|(_, v)| v["kind"] != "verified" && v["kind"] != "open").map(|(k, _)| k) {
+            r.note(format!("seat {p} is neither sealed nor open: nothing shows its time, so the time limit doesn't apply to it"));
+        }
+    } else {
+        r.note("no time limit: the record names none".into());
     }
     let mut bot_faults: BTreeMap<PlayerId, u64> = BTreeMap::new();
     let mut bot_fuel: BTreeMap<PlayerId, (u64, u64)> = BTreeMap::new();
@@ -348,7 +407,7 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
     let mut in_turn = 0u32;
     let mut over: Option<Value> = None;
     let moves = rec["moves"].as_array().cloned().unwrap_or_default();
-    let mut late_strikes = 0;
+    let (mut late_strikes, mut early_strikes) = (0, 0);
     for (k, m) in moves.iter().enumerate() {
         let me = s.current;
         let at = format!("move {k} (day {}, seat {me})", s.day);
@@ -388,6 +447,10 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             let at = format!("{at}, decision {i}");
             if let Some(es) = entries.get(&me) {
                 match es.get(i as usize) {
+                    None if strike.is_some() && clock.is_some() => {
+                        r.fail(format!("{at}: struck without a signed reply ({}); with a time limit a bot that gives no answer loses the game there", strike.unwrap_or("")));
+                        break;
+                    }
                     None if strike.is_some() => r.note(format!("{at}: no signed reply (the referee's strike: {})", strike.unwrap_or(""))),
                     None => {
                         r.fail(format!("{at}: the transcript has no decision {i}"));
@@ -415,9 +478,17 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
                             }
                             (Some(_), Err(_)) | (Some(_), Ok(Action::EndTurn)) => {}
                             (Some(w), Ok(_)) => {
-                                // Only lateness justifies striking a legal reply, and the transcript can't show time.
+                                // Only lateness justifies striking a legal reply. The signed time is the bot's side of
+                                // it: the way to the referee and back isn't in it. With a time limit nothing does.
+                                let took = e.time.map(|(ms, api)| ms.saturating_add(api));
+                                let signed = took.map_or("its loader signs no times".to_string(), |t| format!("signed after {:.3} s", t as f64 / 1000.0));
+                                if clock.is_some() {
+                                    r.fail(format!("{at}: struck a legal, signed reply {} ({signed}; the referee's reason: {w}); a game with a time limit has no such strikes", e.action));
+                                    break;
+                                }
                                 late_strikes += 1;
-                                r.note(format!("{at}: struck a legal reply {} (the referee's reason: {w})", e.action));
+                                early_strikes += took.is_some_and(|t| t < LATE_MS) as usize;
+                                r.note(format!("{at}: struck a legal reply {} ({signed}; the referee's reason: {w})", e.action));
                             }
                         }
                     }
@@ -495,7 +566,7 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
         // A move that ends the game on the board counts, however long it took.
         over = outcome(&s, max_days).or_else(|| {
             let c = clock?;
-            c.passed(*spent.get(&me)?).then(|| time_loss(&s, me))
+            c.passed(*spent.get(&me)?).then(|| loss(&s, me, "time"))
         });
         if refused && a == Action::EndTurn {
             break;
@@ -520,12 +591,21 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             r.check(used == es.len(), format!("seat {p}: {used} decisions in the record, {} signed", es.len()));
         }
         if late_strikes > 0 {
-            r.note(format!("{late_strikes} legal replies struck: only lateness justifies that, which the transcript can't show"));
+            r.note(format!("{late_strikes} legal replies struck: only lateness justifies that, and a transcript can't show how long a reply was on its way"));
+        }
+        if early_strikes > 0 {
+            r.note(format!("{early_strikes} of them were signed under {} s after the bot was asked: evidence against the referee, unless the network was that slow", LATE_MS / 1000));
         }
         if let Some(c) = clock {
             for (p, &t) in &spent {
                 r.info(format!("seat {p}: {:.3} s counted of its {:.3} s", c.counted(t) as f64 / 1000.0, c.limit_ms as f64 / 1000.0));
             }
+        }
+        // A seat that gave no answer has no move for it in the record; that its loader ended its game is signed.
+        if over.is_none() && rec["result"]["reason"] == "no answer" {
+            let end = txs.get(&s.current).and_then(|t| t["end"].as_str()).unwrap_or("nothing");
+            r.check(end == "bot" || end == "cap", format!("seat {}, the one to move, gave no answer: its transcript ends with {end:?}, and only \"bot\" (it stopped answering) or \"cap\" (too many decisions) shows that", s.current));
+            over = Some(loss(&s, s.current, "no answer"));
         }
         match &over {
             None if rec["result"]["reason"] == "time" => {

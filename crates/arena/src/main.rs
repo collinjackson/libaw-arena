@@ -391,9 +391,10 @@ fn main() {
 
 /// `arena rerun`: the replay (src/rerun.rs) and sealed/verify on each transcript.
 fn rerun_cmd(args: &[String]) -> i32 {
-    let usage = "arena rerun RECORD.json --transcript SEAT=FILE... [--jwks FILE] [--digest sha256:...] [--commitment HEX] [--verify BIN | --no-signatures] [--bots --bot SEAT=MODULE.wasm[@SHA256]... [--fuel N]]";
+    let usage = "arena rerun RECORD.json --transcript SEAT=FILE... [--jwks FILE] [--digest sha256:...] [--commitment HEX] [--verify BIN | --no-signatures] [--rules FILE] [--bots --bot SEAT=MODULE.wasm[@SHA256]... [--fuel N]]";
     let (mut record, mut txs, mut jwks, mut digest, mut commitment, mut verify_bin, mut no_sigs) = (None, BTreeMap::new(), None, None, None, None, false);
     let (mut with_bots, mut modules, mut limits) = (false, BTreeMap::<PlayerId, (String, Option<String>)>::new(), Limits::default());
+    let mut rules = None;
     let mut i = 0;
     while i < args.len() {
         let val = |i: usize| args.get(i + 1).cloned().unwrap_or_else(|| die(usage));
@@ -409,6 +410,7 @@ fn rerun_cmd(args: &[String]) -> i32 {
             "--digest" => { digest = Some(val(i)); i += 1; }
             "--commitment" => { commitment = Some(val(i)); i += 1; }
             "--verify" => { verify_bin = Some(val(i)); i += 1; }
+            "--rules" => { rules = Some(val(i)); i += 1; }
             "--no-signatures" => no_sigs = true,
             "--bots" => with_bots = true,
             "--bot" => {
@@ -449,7 +451,14 @@ fn rerun_cmd(args: &[String]) -> i32 {
         bots.insert(*seat, bot);
     }
     println!("rerun {record}");
-    let rep = arena::rerun::rerun_with_bots(&rec, &docs, &mut bots);
+    let mut rep = arena::rerun::rerun_with_bots(&rec, &docs, &mut bots);
+    // The published rules: the league's, for a game with one of its numbers, or --rules FILE's for this game whatever its number.
+    let text = rules.as_ref().map(|f| String::from_utf8_lossy(&read(f)).into_owned());
+    let all = arena::rerun::Rules::read(text.as_deref().unwrap_or(include_str!("../../../seasons/league.json"))).unwrap_or_else(|e| die(&format!("rules: {e}")));
+    match all.iter().rev().find(|x| x.cover(&rec)).or(all.last().filter(|_| rules.is_some())) {
+        Some(x) => x.check(&rec, &docs, &mut rep),
+        None => println!("note  not a league game by its number (seasons/league.json), so no published rules were compared"),
+    }
     for l in &rep.lines {
         println!("{l}");
     }

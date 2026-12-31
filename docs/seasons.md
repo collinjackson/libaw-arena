@@ -55,8 +55,10 @@ Random.
   the bot's turn, and the game goes on.
 - **Time control:** 1 second per decision, announced in every request the bot gets (`think_ms`).
   A reply not back within 120 seconds is a strike. The loader kills a sealed bot that takes 150
-  seconds on one decision, which forfeits the game (below). Open bots have no clock: they run on
-  fuel, a fixed amount of WebAssembly work per action, so the machine doesn't change their play.
+  seconds on one decision, which forfeits the game (below). Open bots run on fuel, a fixed amount
+  of WebAssembly work per action, so the machine doesn't change their play. This season has no limit
+  on a bot's time for the whole game. The league has one, for open bots too: 60 minutes, measured by
+  our referee for an open bot ([observations.md](observations.md#the-referee-record-libaw-arena-referee-record-v1), "The time limit").
 - **Machine:** every sealed seat runs alone on its own fresh **on-demand n2d-standard-2** (2 vCPUs,
   AMD EPYC) Confidential VM, AMD SEV, in Google Cloud Confidential Space, us-central1-a, deleted
   after the game. Each signed transcript records the CPU model and core count the loader saw, and
@@ -123,6 +125,16 @@ dropped quietly. Every void is listed in `results.json` with its reason, and on 
 | The seat is lost mid-game: its VM, the relay or the tunnel goes down, so there is no transcript or the referee can't reach the seat | operator | **void**, rescheduled once |
 | The referee crashes or stops before the game ends | operator | **void**, rescheduled once |
 | A sealed seat's transcript doesn't verify | — | the game is listed, **unranked** |
+
+**In the league** the table differs in three ways:
+
+- A sealed bot that gives no answer loses at that moment, and the game stops. There are no strikes for
+  late replies. If its loader doesn't sign that it ended the game but its machine still answers us, it
+  loses all the same, on the operator's word: `arena rerun` can't confirm that game.
+- If we can't reach one seat's machine, the game is played again once, with the same seed. If the same
+  seat's machine is lost again, that seat loses, also on the operator's word. If the other sealed seat is
+  out of reach too, the fault is ours, and nobody loses.
+- A signed answer that is lost on its way to the referee is treated the same way: played again, never struck.
 
 A dead game should be replayed from its signed transcript into a fresh VM, from the decision it
 reached. That needs bots that play the same moves again from the same inputs, and a referee that

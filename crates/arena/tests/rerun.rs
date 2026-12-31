@@ -127,7 +127,7 @@ fn lost_on_time(rec: &Value, tx: &Value, k: usize, loser: libaw::PlayerId) -> (V
         let a = libaw::awbw::action_from_contract(&s, &m["action"]).unwrap();
         sim::step(&mut s, &a, &mut |l, h| dice.roll(l, h)).unwrap();
     }
-    rec["result"] = arena::rerun::time_loss(&s, loser);
+    rec["result"] = arena::rerun::loss(&s, loser, "time");
     rec["final_state"] = json!(view::state_hash(&s));
     let n = rec["moves"].as_array().unwrap().iter().filter(|m| m.get("decision").is_some()).count();
     tx["entries"].as_array_mut().unwrap().truncate(n);
@@ -220,6 +220,98 @@ fn a_move_that_ends_the_game_counts_however_long_it_took() {
     }
     let r = run(&rec, &tx);
     assert!(r.ok(), "{:#?}", r.lines);
+}
+
+/// The league's published rules, with this game's day limit and a commitment that may go untimed.
+fn ruled(rec: &Value, tx: &Value) -> arena::rerun::Report {
+    let seat = tx["seat"].as_str().unwrap().parse().unwrap();
+    let rules = r#"{"rules": [{"games": [70, 79], "max_days": 8, "think_ms": 1000, "clock": {"limit_ms": 3600000, "api_free_ms": 1000000}, "untimed": {"aa": "ours"}}]}"#;
+    let rules = arena::rerun::Rules::read(rules).unwrap();
+    let mut r = run(rec, tx);
+    assert!(rules[0].cover(&json!({"game": "exhibit-70"})) && !rules[0].cover(&json!({"game": "exhibit-80"})) && !rules[0].cover(&json!({"game": "x"})));
+    rules[0].check(rec, &BTreeMap::from([(seat, tx.clone())]), &mut r);
+    r
+}
+
+#[test]
+fn a_league_game_is_held_to_the_published_rules() {
+    let (rec, old) = game(false, None);
+    let tx = timed(&old, |_| 10);
+    let good = clocked(&rec, 3_600_000, 10);
+    let r = ruled(&good, &tx);
+    assert!(r.ok(), "{:#?}", r.lines);
+    // The referee left the limit out, or chose another.
+    assert!(run(&rec, &tx).ok() && run(&rec, &tx).lines.iter().any(|l| l.contains("no time limit")));
+    assert!(ruled(&rec, &tx).first_divergence.unwrap().contains("clock"));
+    assert!(ruled(&clocked(&rec, 7_200_000, 10), &tx).first_divergence.unwrap().contains("clock"));
+    // The first loader: only for a commitment that the rules name.
+    assert!(ruled(&good, &old).first_divergence.unwrap().contains("no time limit"));
+    let mut ours = old.clone();
+    ours["commitment"] = json!("aa");
+    let r = ruled(&good, &ours);
+    assert!(r.ok() && r.lines.iter().any(|l| l.contains("which the published rules allow it: ours")), "{:#?}", r.lines);
+    // A seat of another kind.
+    let mut other = good.clone();
+    let open = open_seat(&good).to_string();
+    other["seats"][&open]["kind"] = json!("other");
+    let r = ruled(&other, &tx);
+    assert!(r.first_divergence.as_ref().unwrap().contains("which the published rules don't allow"), "{:#?}", r.lines);
+}
+
+#[test]
+fn the_leagues_published_rules_can_be_read() {
+    let rules = arena::rerun::Rules::read(include_str!("../../../seasons/league.json")).unwrap();
+    assert!(rules.iter().any(|x| x.cover(&json!({"game": "exhibit-7000000011"}))) && !rules.iter().any(|x| x.cover(&json!({"game": "exhibit-6000000251"}))));
+}
+
+/// `rec` and `tx` stopped before the sealed seat's decision `i`, which it never answered.
+fn no_answer(rec: &Value, tx: &Value, i: usize) -> (Value, Value) {
+    let seat = tx["seat"].as_str().unwrap().parse().unwrap();
+    let (mut rec, mut tx) = lost_on_time(rec, tx, sealed_move(rec, i) - 1, seat);
+    rec["result"]["reason"] = json!("no answer");
+    tx["end"] = json!("bot");
+    (rec, tx)
+}
+
+#[test]
+fn a_bot_that_gives_no_answer_loses_if_its_loader_signed_that() {
+    let (rec, tx) = game(false, None);
+    let (rec, tx) = (clocked(&rec, 3_600_000, 1), timed(&tx, |_| 10));
+    let (lost, cut) = no_answer(&rec, &tx, 5);
+    let r = run(&lost, &cut);
+    assert!(r.ok(), "{:#?}", r.lines);
+    for end in ["finish", "idle", "expired"] {
+        let mut t = cut.clone();
+        t["end"] = json!(end);
+        assert!(run(&lost, &t).first_divergence.unwrap().contains("gave no answer"), "{end}");
+    }
+    // Blaming the other seat.
+    let mut other = lost.clone();
+    (other["result"]["winners"], other["result"]["losers"]) = (lost["result"]["losers"].clone(), lost["result"]["winners"].clone());
+    assert!(run(&other, &cut).first_divergence.unwrap().contains("result"));
+}
+
+#[test]
+fn a_late_strike_is_held_against_the_signed_time() {
+    // The sealed seat's last decision of a turn is an end of turn; struck, the game is the same, so only the strike is judged.
+    let (rec, tx) = game(false, None);
+    let i = tx["entries"].as_array().unwrap().iter().position(|e| !e["action"].as_str().unwrap().contains("end_turn")).unwrap();
+    let k = sealed_move(&rec, i);
+    // The referee ends the turn in place of a legal, signed move. What follows differs, so the game stops there.
+    let seat: libaw::PlayerId = tx["seat"].as_str().unwrap().parse().unwrap();
+    let mut struck = rec.clone();
+    struck["moves"][k]["action"] = json!({"type": "end_turn"});
+    struck["moves"][k]["strike"] = json!("timed out");
+    let (mut struck, cut) = lost_on_time(&struck, &tx, k, seat);
+    struck["moves"][k]["state"] = struck["final_state"].clone();
+    for (ms, early) in [(2000, true), (130_000, false)] {
+        let r = run(&struck, &timed(&cut, |_| ms));
+        assert!(r.lines.iter().any(|l| l.contains(&format!("signed after {:.3} s", (ms + 7) as f64 / 1000.0))), "{:#?}", r.lines);
+        assert_eq!(r.lines.iter().any(|l| l.contains("evidence against the referee")), early, "{:#?}", r.lines);
+        assert!(r.first_divergence.unwrap().contains("no seat had passed"), "nothing but the made-up result is wrong with it");
+    }
+    // With a time limit there are no late strikes: a bot has its whole time, or loses.
+    assert!(run(&clocked(&struck, 3_600_000, 1), &timed(&cut, |_| 2000)).first_divergence.unwrap().contains("has no such strikes"));
 }
 
 fn run(rec: &Value, tx: &Value) -> arena::rerun::Report {
