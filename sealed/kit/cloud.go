@@ -30,11 +30,13 @@ func gcloud(project string, args ...string) (string, error) {
 	return strings.TrimSpace(string(b)), nil
 }
 
+const signup = "https://battlelab.tv/bots"
+
 // operator gives the project and the service account of the arena's bot VMs: your key's policy names both.
 func operator(account string) (project, sa string) {
 	m := regexp.MustCompile(`^[a-z0-9-]+@([a-z0-9-]+)\.iam\.gserviceaccount\.com$`).FindStringSubmatch(account)
 	if m == nil {
-		stop("which account do the arena's bot VMs run as? Your key's policy names it. Message rulesdoc on Discord for it, and add --operator ACCOUNT.")
+		stop("which account do the arena's bot VMs run as? Your key's policy names it. %s shows it once you're signed in: add --operator ACCOUNT.", signup)
 	}
 	return m[1], account
 }
@@ -337,21 +339,44 @@ new placement games.`, dir)
 			say("Saved as the secret %s in %s. Only people with access to that project can read it. Copy bot and env somewhere safe too.", secret, project)
 		}
 	}
+	say("\nDone in %.0f seconds.", time.Since(began).Seconds())
+	blocks(name, n, v)
+	if n > 1 {
+		say("The version before plays until we enter this one. After that: sealed/author retire %s %d", name, n-1)
+	}
+}
+
+// blocks prints what the author enters: the public half and where the sealed bot is.
+func blocks(name string, n int, v version) {
 	show := func(m map[string]any) string { b, _ := json.MarshalIndent(m, "", " "); return string(b) }
-	say(`
-Done in %.0f seconds. Send these two blocks, and nothing else, to rulesdoc on Discord, in a direct message.
+	say(`Paste these two blocks, and nothing else, at %s, under your bot's "Enter ranked play".
+For help, message rulesdoc on Discord.
 
 1. Public. It goes in the arena's list of bots:
 %s
 
 2. Not public. It says where your sealed bot is, so that we can run it; it doesn't let us read it:
 %s
-`, time.Since(began).Seconds(),
+`, signup,
 		show(map[string]any{"name": name, "version": n, "verified": map[string]any{"sealed": true, "commitment": v.Commitment, "ciphertext": v.Ciphertext, "loader": v.Loader, "since": v.Since}}),
 		show(map[string]any{"name": name, "version": n, "launch": map[string]any{"bundle": v.Bundle, "kms_key": v.KMSKey, "wip": v.WIP}}))
-	if n > 1 {
-		say("The version before plays until we enter this one. After that: sealed/author retire %s %d", name, n-1)
+}
+
+// moved prints the blocks of a version that the loader may open now. All but the loader is as it was sealed, and
+// only the version's folder has the commitment.
+func moved(name string, n int, now version) {
+	var v version
+	file := filepath.Join(home(name), fmt.Sprintf("v%d", n), "version.json")
+	b, err := os.ReadFile(file)
+	if err == nil {
+		err = json.Unmarshal(b, &v)
 	}
+	if err != nil || v.Version != n || v.Bundle != now.Bundle || v.KMSKey != now.KMSKey || v.WIP != now.WIP || v.Commitment == "" || v.Ciphertext == "" {
+		say("%s isn't here or is another bot's, so use the two blocks you entered before, with only the loader changed to\n%s\nPaste them at %s, under your bot's \"Enter ranked play\". For help, message rulesdoc on Discord.", file, now.Loader, signup)
+		return
+	}
+	v.Loader = now.Loader
+	blocks(name, n, v)
 }
 
 // grants is a project's IAM policy without its audit settings and etag, in one fixed order.
@@ -683,6 +708,10 @@ func move(name, which string, o options) {
 	}
 	if slices.Equal(next, now) {
 		step("nothing to change: version %d can run in %s", n, strings.Join(now, " and "))
+		if !o.done { // its blocks again, in case they weren't entered
+			v.Loader = digest
+			moved(name, n, v)
+		}
 		return
 	}
 	if !o.yes {
@@ -706,10 +735,11 @@ func move(name, which string, o options) {
 		return
 	}
 	say(`
-It is still version %d, with the same bot, commitment and salt, so its rating stays. Tell rulesdoc on Discord that
-%s version %d can run in the loader
-%s
-Once the arena uses it: sealed/author move %s %d --done`, n, name, n, digest, name, n)
+It is still version %d, with the same bot, commitment and salt, so its rating stays.
+Once the arena uses the new loader: sealed/author move %s %d --done
+`, n, name, n)
+	v.Loader = digest
+	moved(name, n, v)
 }
 
 // retire stops a version: its pool goes, so nothing can ask for its key again, and so do its bundle and key.

@@ -579,7 +579,7 @@ func TestVersionsShareNothing(t *testing.T) {
 // A new loader: the same version, bundle and commitment, and first both loaders, then only the new one.
 func TestMoveToANewLoader(t *testing.T) {
 	r := start(t, cloud{})
-	r.seal(true)
+	sealed := r.seal(true)
 	made := r.cloud()
 	policy := func() string { return strings.Join(strings.Fields(r.cloud().Pools["my-bot-v1"][0].Condition), " ") }
 	first := policy()
@@ -592,8 +592,8 @@ func TestMoveToANewLoader(t *testing.T) {
 	os.Remove(r.dir + "/sealed/LOADERS")
 	os.WriteFile(r.dir+"/sealed/LOADERS", []byte(loaders), 0o644)
 	os.WriteFile("out/loader.digest", []byte(renew+" "+source()), 0o600)
-	os.RemoveAll(r.dir + "/home/.arena-bots") // another computer
-	has(t, r.author(true, args...), "It is still version 1", renew, "sealed/author move my-bot 1 --done")
+	os.Rename(r.dir+"/home/.arena-bots", r.dir+"/kept") // another computer
+	has(t, r.author(true, args...), "It is still version 1", renew, "sealed/author move my-bot 1 --done", "the two blocks you entered before")
 	if got := policy(); got != strings.Replace(first, "'"+old+"'", "'"+old+"', '"+renew+"'", 1) {
 		t.Error(got)
 	}
@@ -604,6 +604,16 @@ func TestMoveToANewLoader(t *testing.T) {
 	now := r.cloud()
 	if fmt.Sprint(now.Objects, now.Keys, now.Buckets) != fmt.Sprint(made.Objects, made.Keys, made.Buckets) {
 		t.Error("more than the policy changed")
+	}
+
+	// With the version's folder it prints seal's two blocks again, and only the loader differs.
+	os.Rename(r.dir+"/kept", r.dir+"/home/.arena-bots")
+	cut := func(s string) string {
+		_, s, _ = strings.Cut(s, "Paste these two blocks")
+		return s[:strings.LastIndex(s, "}")+1]
+	}
+	if got, want := cut(r.author(true, args...)), strings.Replace(cut(sealed), old, renew, 1); got != want || !strings.Contains(got, "abc") {
+		t.Errorf("%s\nnot\n%s", got, want)
 	}
 
 	r.set(func(c *cloud) { c.Pools["my-bot-v1"][0].Condition += " || true" })

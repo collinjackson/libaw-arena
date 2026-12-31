@@ -37,7 +37,7 @@ language, and finds Battle Lab's bot API at the address in BATTLE_LAB_BOT_URL.
 
   --start COMMAND  how a folder's bot starts, such as "node bot.js" or "python bot.py"
   --env FILE       KEY=VALUE lines to add to the bot's environment
-  --operator ACCT  the service account of the arena's bot VMs, to seal: ask rulesdoc on Discord
+  --operator ACCT  the service account of the arena's bot VMs, to seal: https://battlelab.tv/bots shows it
   --project ID     your Google Cloud project (the current one)
   --backup yes|no  keep the salt in your project's Secret Manager too (asks)
   --yes            don't ask to go on

@@ -25,9 +25,8 @@ to install), upload your bot with its **Upload** button, and:
     libaw-arena/sealed/author check my-folder --start "node bot.js"
     libaw-arena/sealed/author seal my-bot my-folder --start "node bot.js" --project PROJECT --operator ACCOUNT
 
-`ACCOUNT` is the service account of the arena's bot VMs, needed only to seal: message rulesdoc on Discord for it, or for any
-help. In a Cloud Shell
-that already has a project, leave out `--project`. On your own computer you need Go, Docker, `gcloud` and
+`ACCOUNT` is the service account of the arena's bot VMs, needed only to seal: sign in at [battlelab.tv/bots](https://battlelab.tv/bots) to see it.
+For help, message rulesdoc on Discord. In a Cloud Shell that already has a project, leave out `--project`. On your own computer you need Go, Docker, `gcloud` and
 an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon included.
 Ubuntu 23.10 and later block the sandbox of a container image by default: use Cloud Shell there.
 
@@ -42,8 +41,8 @@ Ubuntu 23.10 and later block the sandbox of a container image by default: use Cl
   the project's own policy changes. It does the check again, makes a key, a bucket and an identity pool for
   this version alone, and looks at what it made: the whole policy, who the key and the bucket name, and who
   else has a role in the project that reaches the key. Then it encrypts and uploads the bot, and prints two
-  blocks to send to rulesdoc on Discord. The first is public: it goes in the arena's list of bots. The second
-  isn't, so send it in a direct message: it says where your sealed bot is, not how to read it.
+  blocks to paste at [battlelab.tv/bots](https://battlelab.tv/bots), under your bot's "Enter ranked play". The first is public: it goes in the arena's list of bots. The second
+  isn't: it says where your sealed bot is, not how to read it.
   Rebuilding the loader takes 2 to 8 minutes, and then come your bot's own games and the upload: 6 minutes in all for a small
   program, 10 for a 1 GB image. Cloud Shell's 5 GB disk holds about two versions of a bot that large.
 - **A new version** is the same `seal` command again. In the league it plays 6 placement games, starting from the
@@ -51,8 +50,8 @@ Ubuntu 23.10 and later block the sandbox of a container image by default: use Cl
   days: a version that comes sooner keeps the rating and the league. The old games stay on the bot's page.
   The old version plays until we enter the new one. Then stop it with `sealed/author retire my-bot 1`.
 - **A new loader** isn't a new version. When we publish one, see that your bot still passes with
-  `sealed/author check`, then let the new loader have the key with `sealed/author move my-bot 1`, and tell us. Once
-  we have switched, `sealed/author move my-bot 1 --done` stops the old one. The bot, its commitment, its version
+  `sealed/author check`, then let the new loader have the key with `sealed/author move my-bot 1`, and paste
+  the two blocks it prints in the same place. Once we have switched, `sealed/author move my-bot 1 --done` stops the old one. The bot, its commitment, its version
   number and its rating stay the same.
 
 **Keep the folder `~/.arena-bots/my-bot/v1`.** It holds your salt (`sealed.salt`), the exact program that was sealed
