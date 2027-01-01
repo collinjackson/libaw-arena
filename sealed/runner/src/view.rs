@@ -13,6 +13,7 @@ pub fn view_of(obs: &Value) -> Option<State> {
     s.player(s.current)?;
     s.powers = obs["powers"].as_bool().unwrap_or(false);
     s.dives = obs["dives"].as_bool().unwrap_or(false);
+    s.seams = obs["seams"].as_bool().unwrap_or(false);
     let kinds = |k: &str| obs[k].as_array().map(|a| a.iter().filter_map(|x| x.as_str().and_then(UnitType::from_name)).collect::<Vec<_>>());
     if let Some(b) = kinds("banned") {
         s.banned = b;
@@ -42,6 +43,17 @@ fn is_view(s: &State, v: &State) -> bool {
 mod tests {
     use super::*;
     use libaw::obs::{observation_bytes, ObsSettings};
+
+    /// Seam attacks are legal only when the observation says so.
+    #[test]
+    fn seams_as_told() {
+        let s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
+        let mut obs: Value = serde_json::from_slice(&observation_bytes(&s, s.current, &ObsSettings { game: "g".into(), think_ms: 1, turn_ms: None })).unwrap();
+        for (told, want) in [(Value::Null, false), (false.into(), false), (true.into(), true)] {
+            obs["seams"] = told;
+            assert_eq!(view_of(&obs).unwrap().seams, want);
+        }
+    }
 
     /// A hidden enemy Stealth is all that the view leaves out: the rest of the board stays.
     #[test]
