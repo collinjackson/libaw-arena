@@ -79,7 +79,7 @@ func preflight(o options, opProject string) (project, who string) {
 	}
 	if project == "" || project == "(unset)" {
 		list, _ := gcloud("", "projects", "list", "--format=value(projectId)")
-		stop("which Google Cloud project? Add --project ID. It's best to use one that holds nothing else.\nYours: %s\nA new one: https://console.cloud.google.com/projectcreate", strings.Join(strings.Fields(list), ", "))
+		stop("which Google Cloud project? Add --project ID. It needs billing on, and it's best to use one that holds nothing else. Its ID becomes public.\nYours: %s\nA new one: https://console.cloud.google.com/projectcreate", strings.Join(strings.Fields(list), ", "))
 	}
 	if opProject != "" {
 		checkOwn(o, project, opProject)
@@ -93,7 +93,7 @@ func preflight(o options, opProject string) (project, who string) {
 	if on, err := gcloud("", "billing", "projects", "describe", project, "--format=value(billingEnabled)"); err != nil {
 		say("       note: couldn't see whether billing is on: %v", err)
 	} else if !strings.EqualFold(on, "true") {
-		stop("%s has no billing account, and Cloud KMS needs one (about 6 cents a month a bot). Turn it on: https://console.cloud.google.com/billing/linkedaccount?project=%s", project, project)
+		stop("%s has no billing account, and Cloud KMS needs one (about 6 cents a month for each version of a bot). Turn it on: https://console.cloud.google.com/billing/linkedaccount?project=%s", project, project)
 	}
 	step("signed in as %s, project %s", who, project)
 	return project, who
@@ -183,7 +183,7 @@ func seal(name, path string, o options) {
 	// The old version keeps playing until the new one is entered. A number is never used twice, even if its
 	// sealing failed.
 	n := taken(project, name) + 1
-	what := fmt.Sprintf("In %s this turns on five Google APIs (Cloud KMS, IAM, IAM Credentials, STS and Storage) and the whole project's audit log of key use, and makes a key, a bucket and an identity pool for %s, for about 6 cents a month.", project, id(name, n))
+	what := fmt.Sprintf("In %s this turns on five Google APIs (Cloud KMS, IAM, IAM Credentials, STS and Storage) and the whole project's audit log of key use, and makes a key, a bucket and an identity pool for %s, for about 6 cents a month, until you retire it. The project's ID becomes public: the record of each ranked game names it, and where the sealed bot is, which doesn't let anyone read the bot.", project, id(name, n))
 	if n > 1 {
 		what += " The new version plays placement games again, starting from the old one's rating."
 	}
@@ -367,7 +367,7 @@ For help, message rulesdoc on Discord.
 
 1. Public. It goes in the arena's list of bots:`, signup)
 	fmt.Println(show(map[string]any{"name": name, "version": n, "verified": map[string]any{"sealed": true, "commitment": v.Commitment, "ciphertext": v.Ciphertext, "loader": v.Loader, "since": v.Since}}))
-	say("\n2. Not public. It says where your sealed bot is, so that we can run it; it doesn't let us read it:")
+	say("\n2. Where your sealed bot is, so that we can run it. It doesn't let us or anyone read the bot. The records of its games show it too, your project's ID included:")
 	fmt.Println(show(map[string]any{"name": name, "version": n, "launch": map[string]any{"bundle": v.Bundle, "kms_key": v.KMSKey, "wip": v.WIP}}))
 	say("")
 }

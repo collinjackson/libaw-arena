@@ -18,7 +18,7 @@ security audit; the open items are in
 ## Seal your bot
 
 You need a Google Cloud project of your own with billing on, best one that holds nothing else. Sealing
-costs about 6 cents a month for each version, until you retire it. Open [Google Cloud Shell](https://shell.cloud.google.com) (free, nothing
+costs about 6 cents a month for each version, until you retire it. The project's ID becomes public, in the record of each ranked game, so choose one you're happy to show. Open [Google Cloud Shell](https://shell.cloud.google.com) (free, nothing
 to install), upload your bot with its **Upload** button, and:
 
     git clone https://github.com/collinjackson/libaw-arena
@@ -42,7 +42,7 @@ Ubuntu 23.10 and later block the sandbox of a container image by default: use Cl
   this version alone, and looks at what it made: the whole policy, who the key and the bucket name, and who
   else has a role in the project that reaches the key. Then it encrypts and uploads the bot, and prints two
   blocks to paste at [battlelab.tv/bots](https://battlelab.tv/bots), under your bot's "Enter ranked play". The first is public: it goes in the arena's list of bots. The second
-  isn't: it says where your sealed bot is, not how to read it.
+  says where your sealed bot is, not how to read it. The record of each ranked game shows that too.
   Rebuilding the loader takes 2 to 8 minutes, and then come your bot's own games and the upload: 6 minutes in all for a small
   program, 10 for a 1 GB image. Cloud Shell's 5 GB disk holds about two versions of a bot that large.
 - **A new version** is the same `seal` command again. In the league it plays 6 placement games, starting from the

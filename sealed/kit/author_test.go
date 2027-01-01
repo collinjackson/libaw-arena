@@ -671,7 +671,7 @@ func TestRetireGoesOnAfterAFailure(t *testing.T) {
 func TestTheHintKeepsTheOptions(t *testing.T) {
 	r := start(t, cloud{})
 	has(t, r.author(true, "check", "bot", "--env", "bot.env"), "seal NAME bot --env bot.env")
-	has(t, r.seal(true), "no second copy", "Public.", "Not public.")
+	has(t, r.seal(true), "no second copy", "1. Public.", "2. Where your sealed bot is", "ID becomes public")
 }
 
 // The arena may seal a bot it wrote in its own project, only when it says so, and with nobody else near the key.
