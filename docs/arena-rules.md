@@ -21,6 +21,7 @@
 - **Pipe Seams** can be attacked, as on AWBW, in a game whose start says so (`seams`): 99 HP, the damage a Neotank would take
   from that unit with no luck, and passable rubble once broken. In any other game they are walls, and an attack on one is illegal.
   A bot that never attacks seams can play either kind.
+  Battle Lab's League allows them from its game 101 on (record number 7000001010; [seasons/league.json](../seasons/league.json)).
   A container image sealed on the second or third loader, or a WebAssembly module sealed before the fourth, is never offered these attacks,
   though its opponent may make them ([sealed/README.md](../sealed/README.md)).
 

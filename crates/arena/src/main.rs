@@ -465,7 +465,7 @@ fn rerun_cmd(args: &[String]) -> i32 {
         println!("{l}");
     }
     // The signatures: sealed/verify on each transcript.
-    let mut sigs = Some(true);
+    let (mut sigs, mut no_list) = (Some(true), false);
     if no_sigs {
         println!("note  signatures not checked (--no-signatures)");
         sigs = None;
@@ -494,6 +494,7 @@ fn rerun_cmd(args: &[String]) -> i32 {
                 }
                 let good = o.status.success() && text.lines().last() == Some("RESULT: OK");
                 println!("{}  seat {seat}: sealed/verify: signatures, the seat token and its binding to the commitment, game and seat", if good { "ok  " } else { "FAIL" });
+                no_list |= text.contains("no LOADERS list");
                 if !good {
                     sigs = Some(false);
                 }
@@ -511,6 +512,7 @@ fn rerun_cmd(args: &[String]) -> i32 {
     };
     match (&rep.first_divergence, code) {
         (Some(d), _) => println!("RESULT: FAIL (first divergence: {d})"),
+        (None, 1) if no_list => println!("RESULT: FAIL (sealed/verify found no LOADERS list, so no transcript was checked: run this in a libaw-arena checkout, with its sealed folder so named)"),
         (None, 1) => println!("RESULT: FAIL (a transcript's signatures don't verify)"),
         (None, 3) => println!("RESULT: INCOMPLETE (the replay passed; the signatures weren't checked)"),
         _ => println!("RESULT: OK"),
