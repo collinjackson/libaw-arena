@@ -362,7 +362,7 @@ new placement games.`, dir)
 // blocks prints what the author enters: the public half and where the sealed bot is.
 func blocks(name string, n int, v version) {
 	show := func(m map[string]any) string { b, _ := json.MarshalIndent(m, "", " "); return string(b) }
-	say(`Paste these two blocks, and nothing else, at %s, on your bot's card: under "Get verified", press "Seal it", or "Enter a version" for a later one.
+	say(`Paste these two blocks, and nothing else, at %s, on your bot's card: press "Seal it", or "Enter a version" for a later one.
 For a new bot, paste them at %[1]s/new, under "On Battle Lab: private code".
 For help, message rulesdoc on Discord.
 

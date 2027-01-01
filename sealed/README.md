@@ -45,7 +45,7 @@ Ubuntu 23.10 and later block the sandbox of a container image by default: use Cl
   this version alone, and looks at what it made: the whole policy, who the key and the bucket name, and who
   else has a role in the project that reaches the key. Then it encrypts and uploads the bot, and prints two
   blocks. For a new bot, paste them at [battlelab.tv/bots/new](https://battlelab.tv/bots/new), under "On Battle Lab: private code". If your bot is
-  already at [battlelab.tv/bots](https://battlelab.tv/bots), paste them on its card: under "Get verified", press "Seal it", or "Enter a version" for a later one. The first is public: it goes in the arena's list of bots. The second
+  already at [battlelab.tv/bots](https://battlelab.tv/bots), paste them on its card: press "Seal it", or "Enter a version" for a later one. The first is public: it goes in the arena's list of bots. The second
   says where your sealed bot is, not how to read it. The record of each ranked game shows that too.
   `check` and `seal` take about 15 minutes together for a small program. Up to 8 of them go to rebuilding the loader, which
   happens once; a 1 GB image takes a few minutes more. Cloud Shell's 5 GB disk holds about two versions of a bot that large.
