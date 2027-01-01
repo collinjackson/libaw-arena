@@ -7,7 +7,10 @@ can turn on [rated games](#rated-games). The module follows the same [ABI](bot-a
 ## What a submission needs
 
 - A **public GitHub repository** with a license file, under a license that lets others share the module: every version
-  that passes is listed publicly and can be downloaded, so that its games can be rerun.
+  that passes is listed publicly and can be downloaded, so that its games can be rerun. The license is read from GitHub at
+  the release you submit, so the file has to be there before you make the release. One `LICENSE` file with MIT, Apache-2.0,
+  BSD-2-Clause, BSD-3-Clause, ISC, MPL-2.0, GPL-2.0, GPL-3.0, LGPL-3.0, AGPL-3.0, Unlicense or CC0-1.0 works, and so does
+  `LICENSE-MIT` with `LICENSE-APACHE`.
 - A **release** with the module attached, at most 8 MB. [`templates/bot`](../templates/bot) makes both on a push to `main`.
 
 A new version is a new submission.

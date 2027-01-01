@@ -18,6 +18,9 @@ machine, so anyone can check that a registered module came from its commit. `src
 the bot; [bot-abi.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/bot-abi.md)
 says what it gets and what it answers.
 
+The folder comes with this project's own licenses, MIT or Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`). Keep them for your bot, or
+put another license in one `LICENSE` file. Battle Lab needs a license file in the repo to take a release.
+
 ## Enter it as an open bot
 
 Make the repo public and push to `main`: whenever the module changes, `.github/workflows/release.yml`
