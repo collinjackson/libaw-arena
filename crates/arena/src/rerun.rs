@@ -272,8 +272,10 @@ impl Rules {
         for (what, want) in [("clock", &self.clock), ("open_fuel", &self.open_fuel), ("max_days", &self.max_days), ("think_ms", &self.think_ms), ("turn_ms", &self.turn_ms), ("obs", &json!(OBS_VERSION))] {
             r.check(rec[what] == *want, format!("the published rules: {what} {want}; the record has {}", rec[what]));
         }
+        let names = |v: &Value| v.as_array().map(|a| a.iter().map(Value::to_string).collect::<std::collections::BTreeSet<_>>());
         for (what, want) in [("seams", &self.seams), ("banned", &self.banned)].into_iter().filter(|(_, w)| !w.is_null()) {
-            r.check(rec["start"][what] == *want, format!("the published rules: {what} {want}; the record's start has {}", rec["start"][what]));
+            let has = &rec["start"][what];
+            r.check(has == want || names(want).is_some() && names(has) == names(want), format!("the published rules: {what} {want}; the record's start has {has}"));
         }
         for (p, seat) in rec["seats"].as_object().into_iter().flatten() {
             match seat["kind"].as_str() {

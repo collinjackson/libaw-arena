@@ -3,11 +3,12 @@
 //! Then `{"strike": why, ...}` for each reply a referee would refuse, and last `{"result": ...}`.
 //!
 //!   opponent [--seat 1|2] [--fog] [--days N] [--map FILE]
+use arena::obs::observation_bytes;
 use arena::referee::{action_for_mover, legal_for_mover, Dice};
 use arena::rerun::outcome;
 use libaw::actions::Action;
 use libaw::awbw::action_to_contract;
-use libaw::obs::{observation_bytes, ObsSettings};
+use libaw::obs::ObsSettings;
 use libaw::{baseline, fog};
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};

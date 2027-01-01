@@ -454,6 +454,17 @@ fn seam_attacks_are_played_and_told() {
     assert!(libaw::awbw::action_from_contract(&fog::player_view(&s, me), &hit).is_ok());
     s.seams = false;
     assert!(libaw::awbw::action_from_contract(&fog::player_view(&s, me), &hit).is_err());
+    rec["start"]["banned"] = json!(["Stealth", "Black Bomb"]);
+    // The published rules can say whether a game has them, and which units it bans, in any order.
+    let by = |want: Value| {
+        let (mut r, mut x) = (run(&rec, &tx), json!({"games": [0, 9], "max_days": 8, "think_ms": 1000, "clock": {"limit_ms": 1, "api_free_ms": 1}, "open_fuel": 1, "untimed": {}}));
+        x.as_object_mut().unwrap().extend(want.as_object().unwrap().clone());
+        arena::rerun::Rules::read(&json!({"rules": [x]}).to_string()).unwrap()[0].check(&rec, &BTreeMap::new(), &mut r);
+        r.lines.iter().filter(|l| l.starts_with("FAIL") && (l.contains("rules: seams") || l.contains("rules: banned"))).count()
+    };
+    assert_eq!(by(json!({})), 0);
+    assert_eq!(by(json!({"seams": true, "banned": ["Black Bomb", "Stealth"]})), 0);
+    assert_eq!(by(json!({"seams": false, "banned": ["Stealth"]})), 2);
     rec["start"]["seams"] = json!(false);
     assert!(run(&rec, &tx).first_divergence.is_some(), "the seat was told of seam attacks that the record doesn't have");
 }
