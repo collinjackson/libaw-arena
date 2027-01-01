@@ -18,3 +18,4 @@
 
 sha256:386ac1282e5f4dfc3517615a9ea88d0fa962621f7a1c5a5f0e66ff54fad2b6ef  a03828d2e030203c2c3c9c80355a6dce8311d0f5  2026-12-08  First published loader: the pilot loader after its audit fixes, moved to sealed/; moves may give "to" instead of "path" (CONTRACT.md)
 sha256:94e37e9c3e618765af3788af04c234af1bf66306b56bb8ff4e1ca04823f0889b  f5ec544008d1de239747ef69e2ee06f4563f8102  2026-12-31  Second loader: a bot can be a container image that plays through the bot API (README.md, Which bots); signs each decision's time, and at the end a position that got no answer (CONTRACT.md); the first loader stays approved
+sha256:9885e5fa970a68452ba32bdb259a8e6d7c752be4e4369cb59d615ec3f831f185  8a6aec6afa6e1fa923f5041a1467cd11aef2b5c7  2027-01-01  Third loader: in games without fog the bot API shows what an enemy transport carries, and `carriedBy` on every unit aboard; nothing else changes; the loaders before it stay approved

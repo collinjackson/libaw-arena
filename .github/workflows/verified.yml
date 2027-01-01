@@ -51,7 +51,7 @@ jobs:
           D: ${{ steps.build.outputs.digest }}
         run: |
           # The loader's source: what build-loader.sh puts in the build context.
-          src() { git ls-tree -r "$1" -- sealed/go.mod sealed/loader sealed/transcript | grep -v '_test\.go$'; }
+          src() { git ls-tree -r "$1" -- sealed/go.mod sealed/loader sealed/transcript sealed/runner/src sealed/runner/Cargo.toml sealed/runner/Cargo.lock | grep -v '_test\.go$'; }
           LINE=$(grep -v '^\s*#' sealed/LOADERS | awk -v d="$D" '$1 == d' || true)
           if [ -n "$LINE" ]; then
             C=$(echo "$LINE" | awk '{print $2}')
