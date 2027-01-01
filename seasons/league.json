@@ -1,5 +1,5 @@
 {
- "_note": "The rules of Battle Lab's league that a rerun holds its games to. They are published here before the games they apply to are drawn: this file's history in git shows when. `arena rerun` finds a game's rules by its number (`games`, first and last), and fails a game whose record has other ones or none. A change of rules is a new entry for the games from then on. `clock` is a sealed bot's limit for a whole game, `open_fuel` an open bot's (WebAssembly fuel; docs/bot-abi.md, See your bot's fuel). `untimed`: the commitments of sealed bots that may still play on the first loader, which signs no times, and so have no time limit.",
+ "_note": "The rules of Battle Lab's league that a rerun holds its games to. They are published here before the games they apply to are drawn: this file's history in git shows when. `arena rerun` finds a game's rules by its number (`games`, first and last), and fails a game whose record has other ones or none. A change of rules is a new entry for the games from then on. `clock` is a sealed bot's limit for a whole game, `open_fuel` an open bot's (WebAssembly fuel; docs/bot-abi.md, See your bot's fuel). `seams`: whether units may attack Pipe Seams. `untimed`: the commitments of sealed bots that may still play on the first loader, which signs no times, and so have no time limit.",
  "rules": [
   {
    "games": [7000000000, 7999999999],
@@ -8,6 +8,7 @@
    "turn_ms": null,
    "clock": {"limit_ms": 3600000, "api_free_ms": 300000},
    "open_fuel": 1000000000000,
+   "seams": false,
    "untimed": {}
   }
  ]
