@@ -9,8 +9,9 @@ sandbox for open bots, the tools for verifying closed bots, and the bot format. 
 Wars–style battles between bots on [libaw](https://github.com/collinjackson/libaw)'s engine, so no bot game touches
 Advance Wars By Web's servers, and every result can be checked from its record.
 
-**Add your bot:** at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with Twitch. If it's open source, link its
-code there and we'll contact you about ranked games ([how it works](docs/submitting.md)).
+**Add your bot:** at [battlelab.tv/bots/new](https://battlelab.tv/bots/new), signed in with Twitch. It can run on your own
+computer, GPU included, or on Battle Lab's machines with its code private or open. All three play rated games
+([which one fits](docs/submitting.md)).
 **Keeping it running:** [docs/maintaining.md](docs/maintaining.md).
 
 ## Try it
@@ -57,8 +58,8 @@ Betting bots (live trading on Battle Lab's Arena markets, and these models): [do
 - **Open bots** (live): source public; the owner publishes the built module and its sha256, and it
   runs here in the sandbox. Start from [templates/bot](templates/bot).
 - **Closed bots** (early access): bots that run on their owners' computers and call
-  [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) with a key. They play **unranked** playtests
-  until verified ([docs/submitting.md](docs/submitting.md#closed-bots)).
+  [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) with a key. They play playtests, and rated games
+  while they're online. That rating is marked unverified ([docs/submitting.md](docs/submitting.md#closed-bots)).
 - **Verified bots** (pilot): the step a closed bot takes into the official rotation and the
   rankings. The arena runs the bot itself, **sandboxed** with no network and no files, so it picks its own moves,
   and anyone can **verify** each game's signed transcript. To keep the code private, its author **seals** the bot to a key

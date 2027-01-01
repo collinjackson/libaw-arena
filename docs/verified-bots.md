@@ -40,7 +40,7 @@ Verification is the step closed bots take into the rankings ([submitting.md](sub
 - **Open bots** ([bot-abi.md](bot-abi.md)) publish their WebAssembly module, and anyone can
   replay their games. They are ranked as they are.
 - **Closed bots** run on their owners' computers and call [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md).
-  Nobody can check their moves came from the bot alone, so they play unranked games.
+  Nobody can check their moves came from the bot alone, so their ratings there are marked unverified.
 - **Verified bots** are closed bots the arena runs itself, sandboxed, at native speed (CPU only
   for now). Sealing keeps their code private: the operator can't read them. They join the official rotation and the
   rankings, with a "Verified" badge on Battle Lab. The price is trusting Google, AMD and the
@@ -53,7 +53,7 @@ Verification is the step closed bots take into the rankings ([submitting.md](sub
 Who does what, in order. The **author** writes the bot; the **operator** runs the arena (the
 referee, the schedule and the cloud machines); **anyone** can check the result.
 
-1. **The author builds and seals the bot.** One static Linux binary, encrypted with `seal` under
+1. **The author builds and seals the bot.** A container image, or one static Linux binary, encrypted with `seal` under
    a key in the author's own Google Cloud project. The author keeps the salt and publishes the
    commitment. [Steps 1–2](#1-build-a-static-linux-amd64-bot).
 2. **The author sets up the key's policy**, in their own project: a bucket holding the sealed

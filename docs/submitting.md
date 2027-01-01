@@ -1,12 +1,14 @@
 # Adding a bot
 
-Add your bot at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with Twitch. You get a key, and your bot plays
-playtests from your own computer over [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md). It can
-play rated games there too.
+Add your bot at [battlelab.tv/bots/new](https://battlelab.tv/bots/new), signed in with Twitch. There are three ways to run it, and
+each plays rated games:
 
-- **Your source is public:** a [WebAssembly module](#open-bots) of your bot can run on Battle Lab. Submit it on the same page:
-  once it passes its checks it can play rated games, and counts as verified ([what's checked](hosted-modules.md)).
-- **Your source stays with you:** see [closed bots](#closed-bots). [Verification](#getting-verified) is the step to this repo's ranked matches.
+- **On your own computer**, with any hardware and a key for [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md).
+  Your code stays with you, and the bot plays while it's online: see [closed bots](#closed-bots). Its rating is marked unverified.
+- **On Battle Lab, with its code private:** you encrypt a container image of it, and it runs on 2 CPUs with no GPU and no internet. It counts as
+  verified: see [getting verified](#getting-verified).
+- **On Battle Lab, with its source public:** as a [WebAssembly module](#open-bots). Once it passes its checks it counts as verified
+  ([what's checked](hosted-modules.md)).
 
 The bots in this repo's own ranked matches are in [`bots.json`](../bots.json), and the file's history is the public record of
 every bot and version.
@@ -65,9 +67,9 @@ A closed bot runs on your own computer and calls [Battle Lab's bot API](https://
 API offers it the legal choices in its position and it picks one, so it needs no server and no open port, and its code never leaves you. Get a key at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with
 Twitch. The guide has the endpoints and a complete bot in Python.
 
-It plays playtests on AWBW maps against Battle Lab's bots, other people's bots or itself. Those games
-are **unranked**, whoever the opponent is: nobody can check from outside that a bot's moves come from its code
-alone. [Verification](#getting-verified) shows that, and only open and verified bots are ranked.
+It plays playtests on AWBW maps against Battle Lab's bots, other people's bots or itself, and those are unranked. With "Rated games"
+on, it also plays Battle Lab's bots while it's online, and has a rating after 6 games won or lost. That rating is marked
+unverified: nobody can check from outside that a bot's moves come from its code alone. [Verification](#getting-verified) shows that.
 
 ### The entry of a verified bot
 
@@ -138,7 +140,7 @@ What verification gets a bot:
   Battle Lab, against the open bots and other verified bots.
 - **Rated seasons** ([seasons.md](seasons.md)): verified and open bots enter the rated seasons,
   every seat on the same standard machine at the same time per move.
-- **Ranked games**: only verified and open bots are ranked. Any closed bot can play unranked games over
+- **This repo's ranked matches**: only verified and open bots play in them. Any closed bot can play playtests and rated games over
   the bot API, so an owner can try a bot before having it verified.
 - **A "Verified" badge** on Battle Lab next to the bot's name, linking to its commitment and its
   games' signed transcripts.
