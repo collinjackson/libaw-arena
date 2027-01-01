@@ -28,7 +28,6 @@
 use crate::bot::WasmBot;
 use crate::obs::observation_bytes;
 use libaw::actions::Action;
-use libaw::awbw::action_from_contract;
 use libaw::obs::{ObsSettings, OBS_VERSION};
 use libaw::{fog, sim, view, PlayerId, State};
 use serde_json::{json, Value};
@@ -129,6 +128,11 @@ pub fn chain_next_timed(prev: &[u8], i: u64, obs: &[u8], action: &[u8], ms: u64,
     h.update(ms.to_be_bytes());
     h.update(api_ms.to_be_bytes());
     h.finalize().into()
+}
+
+/// An action in the contract's JSON, or why it isn't one or isn't legal. One that makes the engine panic isn't, as for the referee.
+fn action_from_contract(s: &State, v: &Value) -> Result<Action, String> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| libaw::awbw::action_from_contract(s, v))).unwrap_or_else(|_| Err("the engine can't read this action".into()))
 }
 
 fn hex(b: &[u8]) -> String {
