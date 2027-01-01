@@ -91,10 +91,13 @@ func tidyOnSignal() {
 	}()
 }
 
+// halfway is what an author should know of a version whose sealing stops in the middle.
+var halfway string
+
 // stop is a problem said plainly: what is wrong, and what to do.
 func stop(f string, a ...any) {
 	tidy()
-	fmt.Fprintf(os.Stderr, "\nStopped: "+f+"\n", a...)
+	fmt.Fprintf(os.Stderr, "\nStopped: "+f+"\n%s", append(a, halfway)...)
 	os.Exit(1)
 }
 

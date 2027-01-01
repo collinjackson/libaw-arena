@@ -49,6 +49,9 @@ Ubuntu 23.10 and later block the sandbox of a container image by default: use Cl
   says where your sealed bot is, not how to read it. The record of each ranked game shows that too.
   `check` and `seal` take about 15 minutes together for a small program. Up to 8 of them go to rebuilding the loader, which
   happens once; a 1 GB image takes a few minutes more. Cloud Shell's 5 GB disk holds about two versions of a bot that large.
+- **If `seal` stops**, it says why. Solve that and run the same command again. Once it has begun to set up a version, the next try has
+  the next number, which is fine for a new bot too. You need the Owner role on the project. If a policy of your company's or school's
+  organization forbids a step, use a project outside it.
 - **A new version** is the same `seal` command again. In the league it plays 6 placement games, starting from the
   old version's rating with a wide ±, and can end up in a higher or lower league. That happens at most once in 7
   days: a version that comes sooner keeps the rating and the league. The old games stay on the bot's page.

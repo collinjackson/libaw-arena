@@ -62,6 +62,7 @@ type cloud struct {
 	Lax       bool              // every new pool gets a second provider
 	Slow      int               // how many more grants fail, since a new pool isn't known everywhere yet
 	Busy      int               // how many more commands are refused for now
+	Early     int               // how many more commands say that an API is off, after it was turned on
 	Log       []string
 }
 
@@ -88,6 +89,12 @@ func fakeGcloud(args []string) {
 		c.Busy--
 		c.save()
 		fmt.Fprintln(os.Stderr, "ERROR: (gcloud.services.list) HTTPError 429: Quota exceeded for quota metric 'List enabled services'")
+		os.Exit(1)
+	}
+	if c.Early > 0 && c.KMS && !strings.HasPrefix(line, "services") {
+		c.Early--
+		c.save()
+		fmt.Fprintln(os.Stderr, "ERROR: PERMISSION_DENIED: Cloud Key Management Service (KMS) API has not been used in project 123 before or it is disabled. reason: SERVICE_DISABLED")
 		os.Exit(1)
 	}
 	if c.Slow > 0 && strings.Contains(line, "add-iam-policy-binding") {
@@ -498,6 +505,40 @@ func TestAVersionIsNeverReplaced(t *testing.T) {
 	}
 	r = start(t, cloud{Objects: map[string]string{"gs://author-proj-my-bot-v1/bundle.enc": "playing", "gs://author-proj-my-bot/v1.enc": "playing"}})
 	has(t, r.seal(false), "precondition")
+}
+
+// A project that was never used: its APIs take a while, and what Google or an organization refuses is said with what to do.
+func TestANewProject(t *testing.T) {
+	r := start(t, cloud{Early: 6})
+	has(t, r.seal(true), "the API isn't ready yet", "uploaded to")
+	r = start(t, cloud{Early: 1000})
+	has(t, r.seal(false), "has not been used in project")
+	if c := r.cloud(); len(c.Keys)+len(c.Buckets)+len(c.Pools) != 0 {
+		t.Error("it made something")
+	}
+
+	r = start(t, cloud{Fail: map[string]string{"services enable": "FAILED_PRECONDITION: Billing account for project '123' is not found"}})
+	has(t, r.seal(false), "nothing was made", "console.cloud.google.com/billing")
+	r = start(t, cloud{Fail: map[string]string{"services enable": "PERMISSION_DENIED: Permission denied to enable service"}})
+	has(t, r.seal(false), "Owner role on author-proj")
+	r = start(t, cloud{Fail: map[string]string{"workload-identity-pools list": "PERMISSION_DENIED: iam.workloadIdentityPools.list"}})
+	has(t, r.seal(false), "nothing was made", "Owner role")
+
+	r = start(t, cloud{Fail: map[string]string{"create-oidc": "FAILED_PRECONDITION: Operation denied by org policy: constraints/iam.workloadIdentityPoolProviders"}})
+	out := r.seal(false)
+	has(t, out, "has 0 providers", "denied by org policy", "outside the organization", "It makes version 2, which is fine for a new bot too", "retire my-bot 1")
+	r.set(func(c *cloud) { c.Fail = nil })
+	out = r.seal(true)
+	has(t, out, "my-bot-v2")
+	if strings.Contains(out, "Once that is solved") {
+		t.Error(out)
+	}
+	// A problem before anything was made uses up no number.
+	r = start(t, cloud{})
+	r.env = append(r.env, "CHECK_FAILS=1")
+	if out := r.seal(false); strings.Contains(out, "version 2") {
+		t.Error(out)
+	}
 }
 
 // Review finding 3.

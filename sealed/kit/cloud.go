@@ -19,6 +19,41 @@ const region, ring = "us-central1", "sealed"
 var quota = regexp.MustCompile(`\b429\b|RESOURCE_EXHAUSTED|RATE_LIMIT_EXCEEDED`)
 var quotaWait = 20 * time.Second
 
+// For some minutes after an API was turned on, Google can still answer that it is off.
+var notYet = regexp.MustCompile(`SERVICE_DISABLED|accessNotConfigured|has not been used in project|it is disabled`)
+var turnedOn bool // whether seal has just turned the APIs on
+
+// advice is what to do about an error of Google's that an author can do something about.
+func advice(project, text string) string {
+	low := strings.ToLower(text)
+	any := func(l ...string) bool {
+		return slices.ContainsFunc(l, func(s string) bool { return strings.Contains(low, s) })
+	}
+	switch {
+	case any("constraints/", "organization policy", "org policy", "orgpolicy"):
+		return fmt.Sprintf("\n\nA policy of the organization that %s is in forbids this. Use a project outside the organization, such as one made with a personal Google account, or ask whoever runs it to allow it.", project)
+	case any("billing"):
+		return "\n\nCheck that billing is on and the account is open: https://console.cloud.google.com/billing/linkedaccount?project=" + project
+	case any("permission_denied", "does not have permission", "permission denied", "forbidden"):
+		return fmt.Sprintf("\n\nYour account needs the Owner role on %s: https://console.cloud.google.com/iam-admin/iam?project=%s", project, project)
+	}
+	return ""
+}
+
+// errorsOf is the lines of gcloud's output that say what went wrong, for a setup that went on after one.
+func errorsOf(out string) string {
+	var l []string
+	for _, x := range strings.Split(out, "\n") {
+		if strings.Contains(x, "ERROR:") && !slices.Contains(l, x) {
+			l = append(l, x)
+		}
+	}
+	if len(l) == 0 {
+		return ""
+	}
+	return "\nGoogle said during the setup:\n" + strings.Join(l, "\n")
+}
+
 // gcloud runs one command in the author's project.
 func gcloud(project string, args ...string) (string, error) {
 	if project != "" {
@@ -27,11 +62,20 @@ func gcloud(project string, args ...string) (string, error) {
 	var b []byte
 	var errs strings.Builder
 	var err error
-	for try := 1; ; try++ {
+	for try, early := 1, 0; ; try++ {
 		errs.Reset()
 		c := exec.Command("gcloud", append(args, "--quiet")...)
 		c.Stderr = &errs
-		if b, err = c.Output(); err == nil || try == 5 || !quota.MatchString(errs.String()) {
+		if b, err = c.Output(); err == nil {
+			break
+		}
+		if turnedOn && early < 15 && notYet.MatchString(errs.String()) {
+			step("the API isn't ready yet; trying again in %.0f seconds", quotaWait.Seconds())
+			time.Sleep(quotaWait)
+			try, early = try-1, early+1
+			continue
+		}
+		if try == 5 || !quota.MatchString(errs.String()) {
 			break
 		}
 		step("Google says there were too many requests; trying again in %.0f seconds", quotaWait.Seconds())
@@ -156,7 +200,7 @@ func taken(project, name string) (last int) {
 	list := func(args ...string) []string {
 		out, err := gcloud(project, args...)
 		if err != nil {
-			stop("couldn't see which versions of %s there are already, so nothing was sealed. Try again.\n%v", name, err)
+			stop("couldn't see which versions of %s there are already, so nothing was sealed. Try again.\n%v%s", name, err, advice(project, err.Error()))
 		}
 		return strings.Fields(out)
 	}
@@ -185,7 +229,7 @@ func seal(name, path string, o options) {
 	n := taken(project, name) + 1
 	what := fmt.Sprintf("Sealing lets the arena run your bot, and so verify that it picks its own moves, without being able to read it.\nIn %s this turns on five Google APIs (Cloud KMS, IAM, IAM Credentials, STS and Storage) and the whole project's audit log of key use, and makes a key, a bucket and an identity pool for %s, for about 6 cents a month, until you retire it. The project's ID becomes public: the record of each ranked game names it, and where the sealed bot is, which doesn't let anyone read the bot.", project, id(name, n))
 	if n > 1 {
-		what += " The new version plays placement games again, starting from the old one's rating."
+		what += " If an earlier version is in ranked play, the new one plays placement games again, starting from its rating."
 	}
 	if o.yes {
 		say("%s", what)
@@ -194,7 +238,14 @@ func seal(name, path string, o options) {
 	}
 	step("turning on the APIs")
 	if _, err := gcloud(project, "services", "enable", "cloudkms.googleapis.com", "iam.googleapis.com", "iamcredentials.googleapis.com", "sts.googleapis.com", "storage.googleapis.com"); err != nil {
-		stop("%v", err)
+		stop("couldn't turn on the APIs, so nothing was made.\n%v%s", err, advice(project, err.Error()))
+	}
+	turnedOn = true
+	// The setup uses these two by itself: wait for them here, before anything is made.
+	for _, l := range [][]string{{"iam", "workload-identity-pools", "list", "--location", "global"}, {"storage", "buckets", "list"}} {
+		if _, err := gcloud(project, append(l, "--format=value(name)")...); err != nil {
+			stop("nothing was made.\n%v%s", err, advice(project, err.Error()))
+		}
 	}
 	if last := taken(project, name); last >= n {
 		stop("the project has a version %d of %s already. Nothing was sealed. Try again.", last, name)
@@ -222,6 +273,8 @@ func seal(name, path string, o options) {
 	if err := os.Mkdir(dir, 0o700); err != nil { // never one that is there: it may hold a salt
 		stop("%v", err)
 	}
+	// From here on a number is used up.
+	halfway = fmt.Sprintf("\nOnce that is solved, run the same command again. It makes version %d, which is fine for a new bot too: version %d won't be used.\nTo take away what version %d left in your project: %s retire %s %d", n+1, n, n, command(), name, n)
 	step("setting up %s: the key, the bucket and the policy that releases the key only to the loader", project)
 	projectPolicy := func() string {
 		s, err := gcloud(project, "projects", "get-iam-policy", project, "--format=json")
@@ -246,10 +299,10 @@ func seal(name, path string, o options) {
 			filepath.Join(dir, "policy-before.json"))
 	}
 	if !logged(after) && (serr == nil || strings.Contains(string(out), "audit log")) { // else it stopped before that
-		stop("the audit log of your keys isn't on for every use of them, and it's how you'd notice one you didn't expect. Nothing was sealed. Turn on Data Read and Data Write for Cloud KMS, with nobody exempted, and try again: https://console.cloud.google.com/iam-admin/audit?project=%s\n%s", project, tail())
+		stop("the audit log of your keys isn't on for every use of them, and it's how you'd notice one you didn't expect. Nothing was sealed. Turn on Data Read and Data Write for Cloud KMS, with nobody exempted, and try again: https://console.cloud.google.com/iam-admin/audit?project=%s\n%s%s", project, tail(), advice(project, tail()))
 	}
 	if serr != nil {
-		stop("the setup failed, so nothing was sealed:\n%s", tail())
+		stop("the setup failed, so nothing was sealed:\n%s%s%s", tail(), errorsOf(string(out)), advice(project, errorsOf(string(out))))
 	}
 	if logged(before) {
 		step("the audit log of your keys was already on")
@@ -264,7 +317,7 @@ func seal(name, path string, o options) {
 		}
 	}
 	if why := audit(project, name, n, v, []string{digest}, opProject, opAccount, o.own); why != "" {
-		stop("the setup isn't right, so nothing was sealed: %s", why)
+		stop("the setup isn't right, so nothing was sealed: %s%s%s", why, errorsOf(string(out)), advice(project, errorsOf(string(out))))
 	}
 	if now := others(project, who); !slices.Equal(now, allowed) {
 		stop("who can use the project's keys changed during the setup, so nothing was sealed. Now, besides you:\n  %s", strings.Join(now, "\n  "))
@@ -320,6 +373,7 @@ func seal(name, path string, o options) {
 		}
 	}
 	step("uploaded to %s", v.Bundle)
+	halfway = ""
 	b, _ := json.MarshalIndent(v, "", " ")
 	if err := os.WriteFile(filepath.Join(dir, "version.json"), append(b, '\n'), 0o600); err != nil {
 		stop("%v", err)
