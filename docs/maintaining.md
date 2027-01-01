@@ -16,7 +16,7 @@ What runs here, what needs a maintainer, and how to fork it.
 
 - **Every change to `bots.json`:** nothing merges by itself. Bots enter at
   [battlelab.tv/bots](https://battlelab.tv/bots), and a maintainer adds the ones that play ranked games
-  ([hosted-modules.md](hosted-modules.md#ranked-games)). `check-bots` plays each change against the example bots first;
+  ([hosted-modules.md](hosted-modules.md#the-arenas-own-matches)). `check-bots` plays each change against the example bots first;
   `bot-pr-reply` points other people's pull requests to that page.
 - **Names:** rename or remove a misleading or rude bot name.
 - **Rule or engine changes** (the libaw version in Cargo.lock, rust-toolchain.toml, the map
