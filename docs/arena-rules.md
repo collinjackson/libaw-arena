@@ -14,7 +14,8 @@
   seed is the first 8 bytes (big-endian) of sha256(`libaw-arena/RANDOMNESS/i`). The record's
   `beacon` entry names the round, and `arena verify` checks the seed against it; anyone can
   fetch the round from `https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/ROUND`
-  and check the randomness. The workflow log shows the round drawn, and standings.json repeats it.
+  and check the randomness. Battle Lab's League has other dice and a secret of ours in the seed:
+  [The dice](observations.md#the-record). The workflow log shows the round drawn, and standings.json repeats it.
 - **Standings:** 2 points a win, 1 a draw.
 - **Rated seasons** have their own rules on top of these (machine, time control, day-limit rule,
   rating, and what happens when a game dies): [seasons.md](seasons.md).

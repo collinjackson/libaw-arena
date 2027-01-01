@@ -1,4 +1,5 @@
 //! libaw-arena: sandboxed bot-vs-bot games on libaw's engine (README.md, docs/bot-abi.md).
+pub use arena_dice as dice;
 pub mod bot;
 pub mod obs;
 pub mod referee;

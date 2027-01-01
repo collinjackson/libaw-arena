@@ -1,0 +1,12 @@
+[package]
+name = "arena-dice"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "The referee's dice, and how a game's seed is drawn: shared by the referees, the rerun and the turn prover."
+
+[dependencies]
+rand_chacha = { version = "0.9", default-features = false }
+rand_core = { version = "0.9", default-features = false }
+sha2 = { version = "0.10", default-features = false }
