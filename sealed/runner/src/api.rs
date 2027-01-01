@@ -653,13 +653,22 @@ fn board(v: &State, me: PlayerId, current: &str) -> Value {
     }).collect();
     let mut sorted: Vec<_> = v.units.values().collect();
     sorted.sort_by_key(|u| u.id.to_string());
-    let units: Vec<Value> = sorted.into_iter().filter(|u| u.owner == me || u.carried_by.is_none()).map(|u| {
+    // The view has an enemy's carried units without fog, and not in it. None is named without its transport.
+    let units: Vec<Value> = sorted.into_iter().filter(|u| u.owner == me || u.carried_by.is_none_or(|t| v.units.contains_key(&t))).map(|u| {
         let (x, y) = u.carried_by.and_then(|t| v.units.get(&t)).map_or((u.x, u.y), |t| (t.x, t.y));
         let mut o = json!({"id": unit_id(v, u.id), "type": unit_type(u.kind.name()), "ownerId": p(u.owner), "x": x, "y": y, "hp": u.hp.display().map(|h| 10 * h as u32), "fuel": u.fuel,
             "ammo": if tables().unit(u.kind).ammo == 0 { -1 } else { u.ammo }, "hasActed": u.moved || u.stunned, "ghost": false, "stunned": u.stunned,
             "cannotAttackThisTurn": false, "infantryLockedNextTurn": false});
+        if let Some(t) = u.carried_by.filter(|t| v.units.contains_key(t)) {
+            o["carriedBy"] = json!(unit_id(v, t));
+        }
+        // A hidden unit's number stays in its transport's list, so an enemy's list is of those in the view. An
+        // empty one is left out: it can't tell "carries nothing" from "can't be seen".
+        let seen: Vec<String> = u.cargo.iter().filter(|c| u.owner == me || v.units.contains_key(c)).map(|c| unit_id(v, *c)).collect();
+        if u.owner == me || !seen.is_empty() {
+            o["cargo"] = json!(seen);
+        }
         if u.owner == me {
-            o["cargo"] = json!(u.cargo.iter().map(|c| unit_id(v, *c)).collect::<Vec<_>>());
             o["submerged"] = json!(u.dived && u.kind.name() == "Sub");
             o["cloaked"] = json!(u.dived && u.kind.name() == "Stealth");
             o["combatAttackBonus"] = json!(0);
@@ -710,7 +719,65 @@ fn actions_of(v: &State, a: &Action) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use libaw::obs::{observation_bytes, ObsSettings};
+    use libaw::{data::UnitType, obs::{observation_bytes, ObsSettings}};
+
+    /// A loaded transport on each side, next to each other, one of theirs with a hidden Stealth too: what the API shows
+    /// without fog and in it, and that nothing aboard is a target.
+    #[test]
+    fn what_a_transport_carries() {
+        let mut s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
+        (s.powers, s.dives) = (true, true);
+        let (me, them) = (s.current, s.players.iter().find(|p| p.id != s.current).unwrap().id);
+        s.units.clear();
+        let free: Vec<_> = (0..s.height).flat_map(|y| (0..s.width).map(move |x| (x, y))).filter(|p| !s.buildings.contains_key(p)).collect();
+        let row = *free.iter().find(|(x, y)| (1..5).all(|d| free.contains(&(x + d, *y)))).unwrap();
+        let mut put = |id, owner, kind, d, by: Option<UnitId>, cargo: Vec<UnitId>, dived| {
+            s.units.insert(id, libaw::Unit { id, owner, kind: UnitType::from_name(kind).unwrap(), x: row.0 + d, y: row.1, hp: libaw::Hp { lo: 100, hi: 100 }, fuel: 50, ammo: 6,
+                moved: false, stunned: false, carried_by: by, cargo, dived });
+        };
+        put(9001, me, "APC", 0, None, vec![9002], false);
+        put(9002, me, "Infantry", 0, Some(9001), vec![], false);
+        put(9003, them, "APC", 1, None, vec![9004], false);
+        put(9004, them, "Mech", 1, Some(9003), vec![], false);
+        put(9005, me, "Tank", 2, None, vec![], false);
+        put(9006, them, "Carrier", 4, None, vec![9007], false);
+        put(9007, them, "Stealth", 4, Some(9006), vec![], true);
+        for fog in [false, true] {
+            s.fog = fog;
+            let obs: Value = serde_json::from_slice(&observation_bytes(&s, me, &ObsSettings { game: "g".into(), think_ms: 1000, turn_ms: None })).unwrap();
+            let api = Arc::new(Api::default());
+            let ask = |m: &str, p: &str, b: Value| api.request(m, p, if b.is_null() { String::new() } else { b.to_string() }.as_bytes());
+            let a = api.clone();
+            std::thread::spawn(move || a.decide_timed(&obs));
+            let game = loop {
+                if let Some(g) = ask("GET", "/games", Value::Null).1["games"].as_array().unwrap().iter().find(|g| g["currentPlayerId"] == g["playerId"]) {
+                    break g.clone();
+                }
+            };
+            let at = format!("/games/{}", game["gameId"].as_str().unwrap());
+            let (_, o) = ask("GET", &format!("{at}/observation"), Value::Null);
+            let units = o["battlefield"]["units"].as_array().unwrap();
+            let unit = |n: u32| units.iter().find(|u| u["id"].as_str().unwrap().ends_with(&format!("_{n}")));
+            let id = |n: u32| unit(n).unwrap()["id"].clone();
+            assert!(!o.to_string().contains("9007"), "a hidden unit's number, fog {fog}");
+            assert!(unit(9006).is_none_or(|u| u.get("cargo").is_none()));
+            assert_eq!((&unit(9001).unwrap()["cargo"], &unit(9002).unwrap()["carriedBy"]), (&json!([id(9002)]), &id(9001)));
+            assert_eq!((&unit(9005).unwrap()["cargo"], unit(9005).unwrap().get("carriedBy")), (&json!([]), None));
+            if fog {
+                assert!(unit(9004).is_none() && !o.to_string().contains("9004") && unit(9003).unwrap().get("cargo").is_none());
+            } else {
+                let (apc, mech) = (unit(9003).unwrap(), unit(9004).unwrap());
+                assert_eq!((&apc["cargo"], &mech["carriedBy"]), (&json!([id(9004)]), &id(9003)));
+                assert_eq!((&mech["x"], &mech["y"], mech.get("cargo"), mech.get("submerged")), (&apc["x"], &apc["y"], None, None));
+                let (status, no) = ask("POST", &format!("{at}/options"), json!({"expectedVersion": game["version"], "query": "UNIT", "args": {"unitId": id(9004)}}));
+                assert!(status != 200 && no.to_string().contains("BOT_UNIT_NOT_OWNED"), "{no}");
+            }
+            let (_, l) = ask("POST", &format!("{at}/options"), json!({"expectedVersion": game["version"], "query": "UNIT", "args": {"unitId": id(9005)}}));
+            let targets: Vec<&Value> = l["options"].as_array().unwrap().iter().flat_map(|o| o["actions"].as_array().unwrap()).filter(|a| a["type"] == "ATTACK").map(|a| &a["targetId"]).collect();
+            assert!(targets.contains(&&id(9003)), "{targets:?}");
+            assert!(targets.iter().all(|t| units.iter().any(|u| u["id"] == **t && u.get("carriedBy").is_none())), "{targets:?}");
+        }
+    }
 
     /// The bot's time runs while it sleeps or thinks, and not while the API works for it (../CONTRACT.md, "The clock").
     #[test]
