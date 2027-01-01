@@ -46,7 +46,7 @@ class Real(Lab):
         self.entry["rules"] = {"cos": [q["co_name"] for q in bot_api.flat(obs["state"]["gameState"]["players"]) if int(q["players_id"]) == me]}
         ctx = {"pid": "p", "n": Real.n, "at": self.at, "funds": p["funds"], "max_days": 30, "lab_units": obs["lab_units"], "deletes": False, "turn_s": 300,
                "seeds": collections.defaultdict(str)}
-        self.asked[me] = asyncio.ensure_future(self.api.ask(self.entry, ctx, {**obs, "seams": False}))
+        self.asked[me] = asyncio.ensure_future(self.api.ask(self.entry, ctx, {**obs, "seams": obs.get("seams", False)}))
         while not any(s.player == me and s.ctx["n"] == Real.n and s.mine for s in self.api.seats.values()):
             await asyncio.sleep(0)
         self.players[me] = next(s for s in self.api.seats.values() if s.player == me and s.ctx["n"] == Real.n)

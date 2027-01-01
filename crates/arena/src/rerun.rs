@@ -26,9 +26,10 @@
 //! only that each entry's hash chain link is what the signed head covers.
 
 use crate::bot::WasmBot;
+use crate::obs::observation_bytes;
 use libaw::actions::Action;
 use libaw::awbw::action_from_contract;
-use libaw::obs::{observation_bytes, ObsSettings, OBS_VERSION};
+use libaw::obs::{ObsSettings, OBS_VERSION};
 use libaw::{fog, sim, view, PlayerId, State};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -242,6 +243,9 @@ pub struct Rules {
     clock: Value,
     open_fuel: Value,
     turn_ms: Value,
+    /// Whether units may attack Pipe Seams, and which units nobody builds: null in rules that don't say.
+    seams: Value,
+    banned: Value,
     untimed: BTreeMap<String, String>,
 }
 
@@ -253,7 +257,7 @@ impl Rules {
             Clock::of(x)?.ok_or("rules without a clock")?;
             x["open_fuel"].as_u64().filter(|&n| n > 0).ok_or("rules without a fuel limit for open bots (open_fuel)")?;
             let untimed = x["untimed"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_string())).collect();
-            Ok(Rules { first: game(0)?, last: game(1)?, max_days: x["max_days"].clone(), think_ms: x["think_ms"].clone(), clock: x["clock"].clone(), open_fuel: x["open_fuel"].clone(), turn_ms: x["turn_ms"].clone(), untimed })
+            Ok(Rules { first: game(0)?, last: game(1)?, max_days: x["max_days"].clone(), think_ms: x["think_ms"].clone(), clock: x["clock"].clone(), open_fuel: x["open_fuel"].clone(), turn_ms: x["turn_ms"].clone(), seams: x["seams"].clone(), banned: x["banned"].clone(), untimed })
         }).collect()
     }
 
@@ -267,6 +271,9 @@ impl Rules {
     pub fn check(&self, rec: &Value, txs: &BTreeMap<PlayerId, Value>, r: &mut Report) {
         for (what, want) in [("clock", &self.clock), ("open_fuel", &self.open_fuel), ("max_days", &self.max_days), ("think_ms", &self.think_ms), ("turn_ms", &self.turn_ms), ("obs", &json!(OBS_VERSION))] {
             r.check(rec[what] == *want, format!("the published rules: {what} {want}; the record has {}", rec[what]));
+        }
+        for (what, want) in [("seams", &self.seams), ("banned", &self.banned)].into_iter().filter(|(_, w)| !w.is_null()) {
+            r.check(rec["start"][what] == *want, format!("the published rules: {what} {want}; the record's start has {}", rec["start"][what]));
         }
         for (p, seat) in rec["seats"].as_object().into_iter().flatten() {
             match seat["kind"].as_str() {

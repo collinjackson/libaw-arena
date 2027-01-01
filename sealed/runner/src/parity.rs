@@ -11,10 +11,11 @@
 //! game's next one), {"ask": [METHOD, PATH, BODY]}, {"submit": BODY's request, the same way} (answers with
 //! {"decided"} if it was a move, else {"answer"}) and {"answer": true} (that move's answer, once the next question
 //! is there), and answers each with a line. `referee` prints a position, or {"over"}, after every action.
+use arena::obs::observation_bytes;
 use arena::rerun::Xorshift;
 use libaw::actions::{legal_actions, Action, Then};
 use libaw::awbw::action_from_contract;
-use libaw::obs::{observation_bytes, ObsSettings};
+use libaw::obs::ObsSettings;
 use libaw::{fog, sim, State};
 use sealed_runner::api::Api;
 use serde_json::{json, Value};
@@ -64,7 +65,7 @@ fn setup(file: &str, seed: u64, dice: &mut Xorshift) -> Option<State> {
     s.units.values_mut().for_each(|u| u.owner = n(u.owner));
     s.buildings.values_mut().for_each(|b| b.owner = b.owner.map(n));
     s.current = n(s.current);
-    (s.fog, s.powers, s.dives) = (seed % 3 == 0, true, true);
+    (s.fog, s.powers, s.dives, s.seams) = (seed % 3 == 0, true, true, true);
     s.banned.clear();
     s.funds_per_property = [1000, 2000, 3000][seed as usize % 3];
     let table: Value = serde_json::from_str(include_str!("../data/cos.json")).expect("COs");

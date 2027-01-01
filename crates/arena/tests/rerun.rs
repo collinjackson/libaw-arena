@@ -2,10 +2,11 @@
 //! games with one thing changed: an observation the verified seat wasn't owed (a peek through
 //! the fog), an action other than the one it signed, a state the moves don't lead to.
 use arena::bot::{Limits, WasmBot};
+use arena::obs::observation_bytes;
 use arena::rerun::{chain_next, outcome, rerun, rerun_with_bots, Xorshift, RECORD_FORMAT};
 use libaw::actions::Action;
 use libaw::awbw::action_to_contract;
-use libaw::obs::{canonical_json, observation_bytes, ObsSettings, OBS_VERSION};
+use libaw::obs::{canonical_json, ObsSettings, OBS_VERSION};
 use libaw::{fog, sim, view};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -30,6 +31,10 @@ fn game(fog_on: bool, peek: Option<usize>) -> (Value, Value) {
 fn game_with(fog_on: bool, peek: Option<usize>, open_passes: bool) -> (Value, Value) {
     let mut s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
     s.fog = fog_on;
+    game_from(s, peek, open_passes)
+}
+
+fn game_from(mut s: libaw::State, peek: Option<usize>, open_passes: bool) -> (Value, Value) {
     let start = serde_json::to_value(&s).unwrap();
     let (p1, p2) = (s.players[0].id, s.players[1].id);
     let set = ObsSettings { game: GAME.into(), think_ms: 1000, turn_ms: None };
@@ -426,6 +431,31 @@ fn an_honest_game_reruns() {
         assert_eq!(r.observations_checked, tx["entries"].as_array().unwrap().len());
         assert!(r.moves > 20, "{} moves: {:?}", r.moves, rec["moves"].as_array().unwrap().iter().map(|m| m["action"]["type"].clone()).collect::<Vec<_>>());
     }
+}
+
+/// A Pipe Seam beside seat 1's Tank: with seam attacks on, its attack is taken and the seat's
+/// observations say that seams can be attacked; with them off, both are caught.
+#[test]
+fn seam_attacks_are_played_and_told() {
+    let mut s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
+    s.seams = true;
+    let (w, me, unit) = (s.width as usize, s.current, 9001);
+    let free = |x: u16, y: u16| x < s.width && y < s.height && s.unit_at(x, y).is_none() && !s.buildings.contains_key(&(x, y));
+    let at = (0..s.height).flat_map(|y| (0..s.width).map(move |x| (x, y))).find(|&(x, y)| free(x, y) && free(x + 1, y)).unwrap();
+    let seam = (at.0 + 1, at.1);
+    s.units.insert(unit, libaw::Unit { id: unit, owner: me, kind: libaw::data::UnitType::from_name("Tank").unwrap(), x: at.0, y: at.1, hp: libaw::Hp { lo: 100, hi: 100 },
+        fuel: 50, ammo: 6, moved: false, stunned: false, carried_by: None, cargo: vec![], dived: false });
+    s.terrain[seam.1 as usize * w + seam.0 as usize] = 113;
+    s.buildings.insert(seam, libaw::Building { terrain: 113, owner: None, capture: 99 });
+    let (mut rec, tx) = game_from(s.clone(), None, false);
+    let r = run(&rec, &tx);
+    assert!(r.ok(), "{:#?}", r.lines);
+    let hit = json!({"type": "move", "unit_id": unit, "path": [[at.0, at.1]], "then": {"type": "attack_seam", "target": [seam.0, seam.1]}});
+    assert!(libaw::awbw::action_from_contract(&fog::player_view(&s, me), &hit).is_ok());
+    s.seams = false;
+    assert!(libaw::awbw::action_from_contract(&fog::player_view(&s, me), &hit).is_err());
+    rec["start"]["seams"] = json!(false);
+    assert!(run(&rec, &tx).first_divergence.is_some(), "the seat was told of seam attacks that the record doesn't have");
 }
 
 #[test]

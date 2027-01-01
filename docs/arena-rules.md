@@ -18,7 +18,9 @@
 - **Standings:** 2 points a win, 1 a draw.
 - **Rated seasons** have their own rules on top of these (machine, time control, day-limit rule,
   rating, and what happens when a game dies): [seasons.md](seasons.md).
-- **Pipe Seams are walls.** An attack on one is illegal for every bot in a rated game, though AWBW allows it.
+- **Pipe Seams** can be attacked, as on AWBW, in a game whose start says so (`seams`): 99 HP, the damage a Neotank would take
+  from that unit with no luck, and passable rubble once broken. In any other game they are walls, and an attack on one is illegal.
+  A bot that never attacks seams can play either kind.
 
 ## Game records
 

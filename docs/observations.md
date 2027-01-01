@@ -11,7 +11,7 @@ a game with both ([Verifying the referee's record](verified-bots.md#verifying-th
 An observation is a function of the true game state, the seat, and three settings the referee
 announces. Nothing else goes in: no map template, no usernames, no referee labels. The code is
 libaw's [`obs` module](https://github.com/collinjackson/libaw/blob/main/crates/engine/src/obs.rs)
-(`observation_bytes`). The referee sends these bytes as the request body, and the transcript
+(`observation_bytes`), and [`crates/arena/src/obs.rs`](../crates/arena/src/obs.rs) here for `seams`. The referee sends these bytes as the request body, and the transcript
 commits to their SHA-256.
 
 The object:
@@ -23,6 +23,7 @@ The object:
 | `player_id` | the seat, which is the player to move |
 | `powers`, `dives` | the game's rules: CO powers on, Subs dive and Stealths hide |
 | `banned`, `lab_units` | unit names, sorted, no repeats |
+| `seams` | `true` in a game where units may attack Pipe Seams; absent in any other, so the observations of games without them are what they always were |
 | `think_ms` | the time per decision, in milliseconds |
 | `turn_ms` | the whole-turn budget in milliseconds, only when the game has one (absent otherwise) |
 | `state` | the seat's view as an AWBW-style turn: libaw's `awbw::to_turn_json` of `fog::player_view(state, seat)`, with an empty template |
