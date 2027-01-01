@@ -15,15 +15,28 @@ import (
 
 const region, ring = "us-central1", "sealed"
 
+// Google refuses a request for a while when a project sends too many, without having done any of it.
+var quota = regexp.MustCompile(`\b429\b|RESOURCE_EXHAUSTED|RATE_LIMIT_EXCEEDED`)
+var quotaWait = 20 * time.Second
+
 // gcloud runs one command in the author's project.
 func gcloud(project string, args ...string) (string, error) {
 	if project != "" {
 		args = append(args, "--project", project)
 	}
-	c := exec.Command("gcloud", append(args, "--quiet")...)
+	var b []byte
 	var errs strings.Builder
-	c.Stderr = &errs
-	b, err := c.Output()
+	var err error
+	for try := 1; ; try++ {
+		errs.Reset()
+		c := exec.Command("gcloud", append(args, "--quiet")...)
+		c.Stderr = &errs
+		if b, err = c.Output(); err == nil || try == 5 || !quota.MatchString(errs.String()) {
+			break
+		}
+		step("Google says there were too many requests; trying again in %.0f seconds", quotaWait.Seconds())
+		time.Sleep(quotaWait)
+	}
 	if err != nil {
 		return "", fmt.Errorf("gcloud %s: %s", strings.Join(args[:min(3, len(args))], " "), strings.TrimSpace(errs.String()))
 	}
@@ -352,14 +365,11 @@ func blocks(name string, n int, v version) {
 	say(`Paste these two blocks, and nothing else, at %s, under your bot's "Enter ranked play".
 For help, message rulesdoc on Discord.
 
-1. Public. It goes in the arena's list of bots:
-%s
-
-2. Not public. It says where your sealed bot is, so that we can run it; it doesn't let us read it:
-%s
-`, signup,
-		show(map[string]any{"name": name, "version": n, "verified": map[string]any{"sealed": true, "commitment": v.Commitment, "ciphertext": v.Ciphertext, "loader": v.Loader, "since": v.Since}}),
-		show(map[string]any{"name": name, "version": n, "launch": map[string]any{"bundle": v.Bundle, "kms_key": v.KMSKey, "wip": v.WIP}}))
+1. Public. It goes in the arena's list of bots:`, signup)
+	fmt.Println(show(map[string]any{"name": name, "version": n, "verified": map[string]any{"sealed": true, "commitment": v.Commitment, "ciphertext": v.Ciphertext, "loader": v.Loader, "since": v.Since}}))
+	say("\n2. Not public. It says where your sealed bot is, so that we can run it; it doesn't let us read it:")
+	fmt.Println(show(map[string]any{"name": name, "version": n, "launch": map[string]any{"bundle": v.Bundle, "kms_key": v.KMSKey, "wip": v.WIP}}))
+	say("")
 }
 
 // moved prints the blocks of a version that the loader may open now. All but the loader is as it was sealed, and

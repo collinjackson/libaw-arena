@@ -25,6 +25,7 @@ func TestMain(m *testing.M) {
 		os.Exit(m.Run())
 	case "author":
 		usernsLimit = os.Getenv("USERNS_LIMIT")
+		quotaWait = time.Millisecond
 		main()
 	case "gcloud":
 		fakeGcloud(os.Args[1:])
@@ -60,6 +61,7 @@ type cloud struct {
 	Condition string            // added to every policy
 	Lax       bool              // every new pool gets a second provider
 	Slow      int               // how many more grants fail, since a new pool isn't known everywhere yet
+	Busy      int               // how many more commands are refused for now
 	Log       []string
 }
 
@@ -81,6 +83,12 @@ func fakeGcloud(args []string) {
 			fmt.Fprintln(os.Stderr, "ERROR: "+why)
 			os.Exit(1)
 		}
+	}
+	if c.Busy > 0 {
+		c.Busy--
+		c.save()
+		fmt.Fprintln(os.Stderr, "ERROR: (gcloud.services.list) HTTPError 429: Quota exceeded for quota metric 'List enabled services'")
+		os.Exit(1)
 	}
 	if c.Slow > 0 && strings.Contains(line, "add-iam-policy-binding") {
 		c.Slow--
@@ -755,4 +763,33 @@ func TestFogIsOnlyAWarning(t *testing.T) {
 	r := start(t, cloud{})
 	r.env = append(r.env, "FOG_FAILS=1")
 	has(t, r.author(true, "check", "bot"), "warning: the bot failed the check, in fog", "The season has no fog", "Ready to seal")
+}
+
+func TestTooManyRequests(t *testing.T) {
+	r := start(t, cloud{Busy: 3})
+	has(t, r.seal(true), "too many requests")
+	r = start(t, cloud{Fail: map[string]string{"services list": "HTTPError 429: Quota exceeded"}})
+	has(t, r.seal(false), "429")
+}
+
+// A file of the output holds the two blocks and nothing else.
+func TestOnlyTheBlocksGoToStdout(t *testing.T) {
+	r := start(t, cloud{})
+	seal := []string{"seal", "my-bot", "bot", "--project", project, "--operator", "bots@arena-op.iam.gserviceaccount.com", "--yes"}
+	for _, args := range [][]string{seal, {"move", "my-bot", "1", "--project", project, "--yes"}} {
+		b, err := r.command(args...).Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		d := json.NewDecoder(strings.NewReader(string(b)))
+		for _, want := range []string{"verified", "launch"} {
+			var m map[string]any
+			if err := d.Decode(&m); err != nil || m[want] == nil {
+				t.Fatalf("%v: %v in\n%s", want, err, b)
+			}
+		}
+		if d.More() {
+			t.Errorf("more than the blocks:\n%s", b)
+		}
+	}
 }

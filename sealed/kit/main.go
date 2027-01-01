@@ -95,12 +95,14 @@ func stop(f string, a ...any) {
 	fmt.Fprintf(os.Stderr, "\nStopped: "+f+"\n", a...)
 	os.Exit(1)
 }
-func say(f string, a ...any) { fmt.Printf(f+"\n", a...) }
+
+// say, step and ask write to stderr: only the two blocks go to stdout, so a file of it holds nothing else.
+func say(f string, a ...any) { fmt.Fprintf(os.Stderr, f+"\n", a...) }
 
 var began = time.Now()
 
 func step(f string, a ...any) {
-	fmt.Printf("[%3.0fs] %s\n", time.Since(began).Seconds(), fmt.Sprintf(f, a...))
+	fmt.Fprintf(os.Stderr, "[%3.0fs] %s\n", time.Since(began).Seconds(), fmt.Sprintf(f, a...))
 }
 
 type options struct {
@@ -183,10 +185,10 @@ func read(p string) []byte {
 var answers = bufio.NewReader(os.Stdin)
 
 func ask(q string) string {
-	fmt.Printf("%s ", q)
+	fmt.Fprintf(os.Stderr, "%s ", q)
 	s, err := answers.ReadString('\n')
 	if err != nil && s == "" {
-		fmt.Println()
+		fmt.Fprintln(os.Stderr)
 		stop("nobody is there to answer. Add --yes (and --backup yes or no) to go on without questions.")
 	}
 	return strings.ToLower(strings.TrimSpace(s))
