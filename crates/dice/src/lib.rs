@@ -118,6 +118,17 @@ mod tests {
             assert_eq!(d.roll(-i, 9), e.roll(-i, 9));
             assert_eq!(d.words(), e.words());
         }
+        // Across the generator's buffer, and where the block counter passes 32 bits.
+        for from in [0, (1 << 36) - 100] {
+            let mut d = Dice::at([7; 32], from);
+            for i in 0..3000 {
+                if i % 7 == 0 {
+                    d = Dice::at(d.seed(), d.words());
+                }
+                let mut e = Dice::at([7; 32], from + i);
+                assert_eq!((d.roll(0, 15), d.words()), (e.roll(0, 15), from + i + 1));
+            }
+        }
         let n = d.words();
         assert_eq!((d.roll(3, 3), d.roll(0, 0), d.words()), (3, 0, n));
     }
