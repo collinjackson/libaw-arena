@@ -12,4 +12,4 @@ command -v go >/dev/null || PATH=$PATH:/usr/local/go/bin
 command -v go >/dev/null || { echo "This needs Go 1.24 or later (https://go.dev/dl). Google Cloud Shell has it: https://shell.cloud.google.com" >&2; exit 1; }
 mkdir -p out
 go build -o out/author ./kit
-AUTHOR_WD=$WHERE exec out/author "$@"
+AUTHOR_WD=$WHERE AUTHOR_CMD=$0 exec out/author "$@"

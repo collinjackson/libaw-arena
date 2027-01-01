@@ -21,13 +21,14 @@ part the arena cares about: the bot picks its own moves. Sealing is for you: it 
 
 You need a Google Cloud project of your own with billing on, best one that holds nothing else. Sealing
 costs about 6 cents a month for each version, until you retire it. The project's ID becomes public, in the record of each ranked game, so choose one you're happy to show. Open [Google Cloud Shell](https://shell.cloud.google.com) (free, nothing
-to install), upload your bot with its **Upload** button, and:
+to install), upload your bot with its **Upload** button, and run these. [battlelab.tv/bots/new](https://battlelab.tv/bots/new)
+shows them too, under "On Battle Lab: private code":
 
     git clone https://github.com/collinjackson/libaw-arena
     libaw-arena/sealed/author check my-folder --start "node bot.js"
     libaw-arena/sealed/author seal my-bot my-folder --start "node bot.js" --project PROJECT --operator ACCOUNT
 
-`ACCOUNT` is the service account of the arena's bot VMs, needed only to seal: sign in at [battlelab.tv/bots](https://battlelab.tv/bots) to see it.
+`ACCOUNT` is the service account of the arena's bot VMs, needed only to seal: sign in at [battlelab.tv/bots/new](https://battlelab.tv/bots/new) to see it.
 For help, message rulesdoc on Discord. In a Cloud Shell that already has a project, leave out `--project`. On your own computer you need Go, Docker, `gcloud` and
 an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon included.
 Ubuntu 23.10 and later block the sandbox of a container image by default: use Cloud Shell there.
@@ -43,10 +44,11 @@ Ubuntu 23.10 and later block the sandbox of a container image by default: use Cl
   the project's own policy changes. It does the check again, makes a key, a bucket and an identity pool for
   this version alone, and looks at what it made: the whole policy, who the key and the bucket name, and who
   else has a role in the project that reaches the key. Then it encrypts and uploads the bot, and prints two
-  blocks to paste at [battlelab.tv/bots](https://battlelab.tv/bots), under your bot's "Enter ranked play". The first is public: it goes in the arena's list of bots. The second
+  blocks. For a new bot, paste them at [battlelab.tv/bots/new](https://battlelab.tv/bots/new), under "On Battle Lab: private code". If your bot is
+  already at [battlelab.tv/bots](https://battlelab.tv/bots), paste them on its card: under "Get verified", press "Seal it", or "Enter a version" for a later one. The first is public: it goes in the arena's list of bots. The second
   says where your sealed bot is, not how to read it. The record of each ranked game shows that too.
-  Rebuilding the loader takes 2 to 8 minutes, and then come your bot's own games and the upload: 6 minutes in all for a small
-  program, 10 for a 1 GB image. Cloud Shell's 5 GB disk holds about two versions of a bot that large.
+  `check` and `seal` take about 15 minutes together for a small program. Up to 8 of them go to rebuilding the loader, which
+  happens once; a 1 GB image takes a few minutes more. Cloud Shell's 5 GB disk holds about two versions of a bot that large.
 - **A new version** is the same `seal` command again. In the league it plays 6 placement games, starting from the
   old version's rating with a wide ±, and can end up in a higher or lower league. That happens at most once in 7
   days: a version that comes sooner keeps the rating and the league. The old games stay on the bot's page.

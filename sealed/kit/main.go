@@ -39,7 +39,7 @@ language, and finds Battle Lab's bot API at the address in BATTLE_LAB_BOT_URL.
 
   --start COMMAND  how a folder's bot starts, such as "node bot.js" or "python bot.py"
   --env FILE       KEY=VALUE lines to add to the bot's environment
-  --operator ACCT  the service account of the arena's bot VMs, to seal: https://battlelab.tv/bots shows it
+  --operator ACCT  the service account of the arena's bot VMs, to seal: https://battlelab.tv/bots/new shows it
   --project ID     your Google Cloud project (the current one)
   --backup yes|no  keep the salt in your project's Secret Manager too (asks)
   --yes            don't ask to go on
@@ -107,6 +107,14 @@ func step(f string, a ...any) {
 	fmt.Fprintf(os.Stderr, "[%3.0fs] %s\n", time.Since(began).Seconds(), fmt.Sprintf(f, a...))
 }
 
+// command is how the author started this tool, for the commands it suggests.
+func command() string {
+	if c := os.Getenv("AUTHOR_CMD"); c != "" {
+		return c
+	}
+	return "sealed/author"
+}
+
 type options struct {
 	env, start, project, backup, operator string
 	api, yes, done, own                   bool
@@ -151,7 +159,7 @@ func main() {
 		machine()
 		namespaces(words[1])
 		check(prepare(words[1], o), o)
-		say("\nYour bot is ready. To get it verified, seal it: it then runs on the arena's machines, and we can't read it.\n  sealed/author seal NAME %s%s", words[1], again)
+		say("\nYour bot is ready. To get it verified, seal it: it then runs on the arena's machines, and we can't read it.\n  %s seal NAME %s%s --project PROJECT --operator ACCOUNT\nPROJECT is your Google Cloud project; %s/new shows ACCOUNT.", command(), words[1], again, signup)
 	case len(words) == 3 && words[0] == "pack": // only the file that would be sealed, for tests/images.py
 		if err := os.WriteFile(here(words[2]), prepare(words[1], o), 0o644); err != nil {
 			stop("%v", err)

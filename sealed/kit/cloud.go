@@ -355,14 +355,15 @@ new placement games.`, dir)
 	say("\nDone in %.0f seconds.", time.Since(began).Seconds())
 	blocks(name, n, v)
 	if n > 1 {
-		say("The version before plays until we enter this one. After that: sealed/author retire %s %d", name, n-1)
+		say("The version before plays until we enter this one. After that: %s retire %s %d", command(), name, n-1)
 	}
 }
 
 // blocks prints what the author enters: the public half and where the sealed bot is.
 func blocks(name string, n int, v version) {
 	show := func(m map[string]any) string { b, _ := json.MarshalIndent(m, "", " "); return string(b) }
-	say(`Paste these two blocks, and nothing else, at %s, under your bot's "Enter ranked play".
+	say(`Paste these two blocks, and nothing else, at %s, on your bot's card: under "Get verified", press "Seal it", or "Enter a version" for a later one.
+For a new bot, paste them at %[1]s/new, under "On Battle Lab: private code".
 For help, message rulesdoc on Discord.
 
 1. Public. It goes in the arena's list of bots:`, signup)
@@ -382,7 +383,7 @@ func moved(name string, n int, now version) {
 		err = json.Unmarshal(b, &v)
 	}
 	if err != nil || v.Version != n || v.Bundle != now.Bundle || v.KMSKey != now.KMSKey || v.WIP != now.WIP || v.Commitment == "" || v.Ciphertext == "" {
-		say("%s isn't here or is another bot's, so use the two blocks you entered before, with only the loader changed to\n%s\nPaste them at %s, under your bot's \"Enter ranked play\". For help, message rulesdoc on Discord.", file, now.Loader, signup)
+		say("%s isn't here or is another bot's, so use the two blocks you entered before, with only the loader changed to\n%s\nPaste them at %s, on your bot's card, under \"Enter a version\". For help, message rulesdoc on Discord.", file, now.Loader, signup)
 		return
 	}
 	v.Loader = now.Loader
@@ -746,8 +747,8 @@ func move(name, which string, o options) {
 	}
 	say(`
 It is still version %d, with the same bot, commitment and salt, so its rating stays.
-Once the arena uses the new loader: sealed/author move %s %d --done
-`, n, name, n)
+Once the arena uses the new loader: %s move %s %d --done
+`, n, command(), name, n)
 	v.Loader = digest
 	moved(name, n, v)
 }
