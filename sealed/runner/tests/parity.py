@@ -95,7 +95,7 @@ class Lab:
         self.entry["rules"] = {"cos": [p["co_name"] for p in bot_api.flat(obs["state"]["gameState"]["players"]) if int(p["players_id"]) == obs["player_id"]]}
         ctx = {"pid": "p", "n": self.n, "at": time.time(), "funds": p["funds"], "max_days": 30, "lab_units": obs["lab_units"], "deletes": False, "turn_s": 300,
                "seeds": collections.defaultdict(str)}
-        self.asked = asyncio.ensure_future(self.api.ask(self.entry, ctx, {**obs, "seams": False}))
+        self.asked = asyncio.ensure_future(self.api.ask(self.entry, ctx, {**obs, "seams": obs.get("seams", False)}))
         while not (self.api.seats and (s := next(reversed(self.api.seats.values()))).mine and s.ctx["n"] == self.n):
             await asyncio.sleep(0)
         self.seat = s

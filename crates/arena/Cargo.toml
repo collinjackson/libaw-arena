@@ -16,6 +16,7 @@ path = "src/main.rs"
 [dependencies]
 libaw = { git = "https://github.com/collinjackson/libaw" }
 arena-abi = { path = "../abi" }
+arena-dice = { path = "../dice" }
 serde_json = "1"
 rand_chacha = "0.9"
 rand_core = "0.9"

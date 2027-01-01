@@ -5,7 +5,7 @@ verified seats this way. The loader, the `seal` and `verify` tools,
 `owner-setup.sh` and the reproducible build recipe are in [sealed/](../sealed/), with a
 [README for authors](../sealed/README.md). The current loader digest is:
 
-    sha256:9885e5fa970a68452ba32bdb259a8e6d7c752be4e4369cb59d615ec3f831f185
+    sha256:d148a2d150e2a7fca0b1de2ac03afb1776615e71582086103870867224a81601
 
 It is the newest of the approved loaders in [sealed/LOADERS](../sealed/LOADERS) (see
 [Approved loaders and updates](#approved-loaders-and-updates)). CI rebuilds the loader and checks

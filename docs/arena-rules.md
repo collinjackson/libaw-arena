@@ -14,11 +14,17 @@
   seed is the first 8 bytes (big-endian) of sha256(`libaw-arena/RANDOMNESS/i`). The record's
   `beacon` entry names the round, and `arena verify` checks the seed against it; anyone can
   fetch the round from `https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/ROUND`
-  and check the randomness. The workflow log shows the round drawn, and standings.json repeats it.
+  and check the randomness. Battle Lab's League has other dice and a secret of ours in the seed:
+  [The dice](observations.md#the-referee-record-libaw-arena-referee-record-v1). The workflow log shows the round drawn, and standings.json repeats it.
 - **Standings:** 2 points a win, 1 a draw.
 - **Rated seasons** have their own rules on top of these (machine, time control, day-limit rule,
   rating, and what happens when a game dies): [seasons.md](seasons.md).
-- **Pipe Seams are walls.** An attack on one is illegal for every bot in a rated game, though AWBW allows it.
+- **Pipe Seams** can be attacked, as on AWBW, in a game whose start says so (`seams`): 99 HP, the damage a Neotank would take
+  from that unit with no luck, and passable rubble once broken. In any other game they are walls, and an attack on one is illegal.
+  A bot that never attacks seams can play either kind.
+  Battle Lab's League allows them from its game 101 on (record number 7000001010; [seasons/league.json](../seasons/league.json)).
+  A container image sealed on the second or third loader, or a WebAssembly module sealed before the fourth, is never offered these attacks,
+  though its opponent may make them ([sealed/README.md](../sealed/README.md)).
 
 ## Game records
 

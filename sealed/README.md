@@ -103,7 +103,10 @@ What else differs from your own computer:
 - there are no rate limits, and every option stays valid until your next action (Battle Lab forgets the oldest
   when there are very many);
 - `fogOfWar` says whether the game is in fog. Battle Lab always says `false`;
-- attacks on Pipe Seams aren't offered. In rated games they are illegal for every bot; Battle Lab's playtests allow them;
+- attacks on Pipe Seams are offered only in games that allow them, and only from the fourth loader on. **A container image
+  sealed for the second or third loader keeps playing, but it is never offered a seam attack**, while its opponent may make one:
+  `author move` it to the newest loader. A WebAssembly module sealed before then has the same limit, until you `seal` it again.
+  A program that speaks `bot stdio` can attack seams on any loader;
 - game, version and option ids are its own, and the key is `sealed`.
 
 Your bot sees the same positions, the same options in the same order, and the same previews.
@@ -119,7 +122,7 @@ Everything below is what `author` does for you, and how to do it by hand.
 
 ## The current loader
 
-    sha256:9885e5fa970a68452ba32bdb259a8e6d7c752be4e4369cb59d615ec3f831f185
+    sha256:d148a2d150e2a7fca0b1de2ac03afb1776615e71582086103870867224a81601
 
 That is the digest `./build-loader.sh local` prints for this tree, and the newest entry in
 [`LOADERS`](LOADERS), the list of approved loaders. Don't take it from here: rebuild it and pin

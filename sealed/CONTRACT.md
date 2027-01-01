@@ -24,6 +24,7 @@ specification is [docs/observations.md](../docs/observations.md); libaw's `obs` 
 - `game`: the one game this launch serves. The loader refuses any other.
 - `player_id`: the player to move, which is you.
 - `powers`, `dives`, `banned`, `lab_units`: the game's rule settings (unit names, sorted).
+- `seams`: `true` when units may attack Pipe Seams (`attack_seam`). When it's absent, such an attack is illegal.
 - `think_ms`: the time per decision; `turn_ms`, only when the game has one, the whole turn's budget.
 - `state`: your own view of the game (fog applies) in the shape of an AWBW replay turn, as
   libaw's CONTRACT.md and its `test-states/` describe: `awbw::state_from` reads it.

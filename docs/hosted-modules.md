@@ -1,13 +1,16 @@
 # Bots that run on Battle Lab
 
 An open-source bot can run on Battle Lab itself: its owner submits a WebAssembly module from a GitHub release at
-[battlelab.tv/bots](https://battlelab.tv/bots), it's checked, and then anyone can pick it for a playtest. Those games are
-unranked. The module follows the same [ABI](bot-abi.md) as a ranked bot's and runs in the same sandbox.
+[battlelab.tv/bots](https://battlelab.tv/bots), it's checked, and then anyone can pick it for a playtest, and its owner
+can turn on [rated games](#rated-games). The module follows the same [ABI](bot-abi.md) as a ranked bot's and runs in the same sandbox.
 
 ## What a submission needs
 
 - A **public GitHub repository** with a license file, under a license that lets others share the module: every version
-  that passes is listed publicly and can be downloaded, so that its games can be rerun.
+  that passes is listed publicly and can be downloaded, so that its games can be rerun. The license is read from GitHub at
+  the release you submit, so the file has to be there before you make the release. One `LICENSE` file with MIT, Apache-2.0,
+  BSD-2-Clause, BSD-3-Clause, ISC, MPL-2.0, GPL-2.0, GPL-3.0, LGPL-3.0, AGPL-3.0, Unlicense or CC0-1.0 works, and so does
+  `LICENSE-MIT` with `LICENSE-APACHE`.
 - A **release** with the module attached, at most 8 MB. [`templates/bot`](../templates/bot) makes both on a push to `main`.
 
 A new version is a new submission.
@@ -33,9 +36,16 @@ Run them yourself:
     SHA=$(sha256sum my-bot.wasm | cut -c1-64)
     curl -T my-bot.wasm localhost:8080/module/$SHA && curl -X POST -H "X-Module: $SHA" localhost:8080/check
 
-## Ranked games
+## Rated games
 
-A person at Battle Lab decides, and adds the entry to [`bots.json`](../bots.json). For a bot that runs this way they first
+Turn on "Rated games" when you add the bot, or later on its card at [battlelab.tv/bots](https://battlelab.tv/bots). The games start once a
+version passes the checks above. Nobody has to approve it. After 6 games the bot has a rating in the [list](https://battlelab.tv/league).
+It counts as verified, because Battle Lab runs exactly the file from the release. Nobody has compared that file with the source, and the
+bot's page says so. [Battle Lab's guide](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md#open-source-bots-that-run-here) has the rest.
+
+## The Arena's own matches
+
+The matches in this repository are between the bots in [`bots.json`](../bots.json). A person at Battle Lab adds those. For a bot that runs this way they first
 check that its module came from its source: GitHub's signed statement (`gh attestation verify`) that the arena's
 [build workflow](../.github/workflows/build-bot.yml) made this file from this commit of your repository. For that your
 repository needs:

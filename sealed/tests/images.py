@@ -49,7 +49,7 @@ class Open:
     async def move(self, p):
         obs = p["obs"]
         self.lab.entry["rules"] = {"cos": [q["co_name"] for q in bot_api.flat(obs["state"]["gameState"]["players"]) if int(q["players_id"]) == self.me]}
-        return (await self.api.ask(self.lab.entry, {**self.ctx, "funds": p["funds"], "lab_units": obs["lab_units"]}, {**obs, "seams": False}))[0]
+        return (await self.api.ask(self.lab.entry, {**self.ctx, "funds": p["funds"], "lab_units": obs["lab_units"]}, {**obs, "seams": obs.get("seams", False)}))[0]
 
     async def end(self):
         await (await asyncio.create_subprocess_exec("docker", "kill", self.name, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)).wait()

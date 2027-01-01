@@ -11,10 +11,11 @@
 //! game's next one), {"ask": [METHOD, PATH, BODY]}, {"submit": BODY's request, the same way} (answers with
 //! {"decided"} if it was a move, else {"answer"}) and {"answer": true} (that move's answer, once the next question
 //! is there), and answers each with a line. `referee` prints a position, or {"over"}, after every action.
-use arena::rerun::Xorshift;
+use arena::obs::observation_bytes;
+use arena::rerun::{Dice, Xorshift};
 use libaw::actions::{legal_actions, Action, Then};
 use libaw::awbw::action_from_contract;
-use libaw::obs::{observation_bytes, ObsSettings};
+use libaw::obs::ObsSettings;
 use libaw::{fog, sim, State};
 use sealed_runner::api::Api;
 use serde_json::{json, Value};
@@ -31,7 +32,7 @@ fn emit(s: &State, from: &str) {
 fn record(file: &str, every: usize) {
     let rec: Value = serde_json::from_str(&std::fs::read_to_string(file).expect(file)).expect(file);
     let mut s: State = serde_json::from_value(rec["start"].clone()).expect("start");
-    let mut dice = Xorshift::new(rec["seed"].as_u64().expect("seed"));
+    let mut dice = Dice::of(&rec).expect("the dice");
     for (i, m) in rec["moves"].as_array().expect("moves").iter().enumerate() {
         if i % every == 0 {
             emit(&s, &format!("{file} move {i}"));
@@ -64,7 +65,7 @@ fn setup(file: &str, seed: u64, dice: &mut Xorshift) -> Option<State> {
     s.units.values_mut().for_each(|u| u.owner = n(u.owner));
     s.buildings.values_mut().for_each(|b| b.owner = b.owner.map(n));
     s.current = n(s.current);
-    (s.fog, s.powers, s.dives) = (seed % 3 == 0, true, true);
+    (s.fog, s.powers, s.dives, s.seams) = (seed % 3 == 0, true, true, true);
     s.banned.clear();
     s.funds_per_property = [1000, 2000, 3000][seed as usize % 3];
     let table: Value = serde_json::from_str(include_str!("../data/cos.json")).expect("COs");

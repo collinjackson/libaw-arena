@@ -26,9 +26,10 @@
 //! only that each entry's hash chain link is what the signed head covers.
 
 use crate::bot::WasmBot;
+use crate::obs::observation_bytes;
 use libaw::actions::Action;
 use libaw::awbw::action_from_contract;
-use libaw::obs::{observation_bytes, ObsSettings, OBS_VERSION};
+use libaw::obs::{ObsSettings, OBS_VERSION};
 use libaw::{fog, sim, view, PlayerId, State};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -45,6 +46,47 @@ pub const TRANSCRIPT_VERSION_TIMED: &str = "awbw-cs-transcript-v2";
 
 /// A reply that takes the referee longer than this to get is late, in a season without a time limit for the game (docs/seasons.md).
 pub const LATE_MS: u64 = 120_000;
+
+/// A record's dice, by its `luck`.
+pub enum Dice {
+    Xorshift(Xorshift),
+    ChaCha(arena_dice::Dice),
+}
+impl Dice {
+    pub fn of(rec: &Value) -> Result<Dice, String> {
+        match rec["luck"].as_str() {
+            Some("xorshift64*") => Ok(Dice::Xorshift(Xorshift::new(rec["seed"].as_u64().ok_or("no seed")?))),
+            Some(arena_dice::LUCK) => Ok(Dice::ChaCha(rec["seed"].as_str().and_then(arena_dice::Dice::from_hex).ok_or("no seed: these dice take 64 lowercase hex digits")?)),
+            _ => Err(format!("luck {} isn't one this rerun knows (xorshift64*, {})", rec["luck"], arena_dice::LUCK)),
+        }
+    }
+    pub fn roll(&mut self, lo: i32, hi: i32) -> i32 {
+        match self {
+            Dice::Xorshift(d) => d.roll(lo, hi),
+            Dice::ChaCha(d) => d.roll(lo, hi),
+        }
+    }
+}
+
+/// A record's `draw` (docs/observations.md): that its seed comes from the secret that `secret_sha256` names and the drand
+/// round's randomness, for the game `name`. Gives the line to print. The round itself is anyone's to look up.
+pub fn drawn(rec: &Value) -> Result<String, String> {
+    let d = &rec["draw"];
+    let bytes = |k: &str| d[k].as_str().and_then(arena_dice::unhex).ok_or(format!("draw: {k} isn't 64 lowercase hex digits"));
+    let (secret, randomness) = (bytes("secret")?, bytes("randomness")?);
+    let (Some(round), Some(name)) = (d["round"].as_u64(), d["name"].as_str()) else { return Err("draw: needs a round and a name".into()) };
+    if d["chain"] != crate::referee::DRAND_CHAIN {
+        return Err(format!("draw: {} isn't drand's quicknet", d["chain"]));
+    }
+    if d["secret_sha256"] != arena_dice::commitment(secret) {
+        return Err(format!("draw: the secret isn't the one that was committed to ({})", d["secret_sha256"]));
+    }
+    if rec["luck"] != arena_dice::LUCK || rec["seed"] != arena_dice::hex(&arena_dice::drawn(secret, randomness, name)) {
+        return Err(format!("draw: the seed doesn't come from this secret and randomness for {name}"));
+    }
+    Ok(format!("the seed comes from the secret committed to as {} and drand round {round}, for {name}; compare the round's randomness, {}, at https://api.drand.sh/{}/public/{round}",
+        arena_dice::commitment(secret), arena_dice::hex(&randomness), crate::referee::DRAND_CHAIN))
+}
 
 /// The referee's dice for records with `"luck": "xorshift64*"`: xorshift64* from the game's seed
 /// (0 is taken as 1), and a roll in lo..=hi is lo + next() mod (hi - lo + 1).
@@ -233,6 +275,12 @@ fn read_transcript(r: &mut Report, seat: PlayerId, game: &str, tx: &Value) -> Op
     Some(out)
 }
 
+/// The number a record's game id ends in.
+fn number(rec: &Value) -> Option<u64> {
+    let id = rec["game"].as_str()?;
+    id[id.trim_end_matches(|c: char| c.is_ascii_digit()).len()..].parse().ok()
+}
+
 /// Published rules (seasons/league.json) for the games numbered `first` to `last`.
 pub struct Rules {
     first: u64,
@@ -242,6 +290,13 @@ pub struct Rules {
     clock: Value,
     open_fuel: Value,
     turn_ms: Value,
+    /// Whether units may attack Pipe Seams, and which units nobody builds: null in rules that don't say.
+    seams: Value,
+    banned: Value,
+    /// The dice: null in rules that don't say, for the old ones. And what a game's seed is drawn for: {"name", "base"}, the
+    /// name before its number, which is a tenth of the record's past `base`.
+    luck: Value,
+    draw: Value,
     untimed: BTreeMap<String, String>,
 }
 
@@ -253,20 +308,30 @@ impl Rules {
             Clock::of(x)?.ok_or("rules without a clock")?;
             x["open_fuel"].as_u64().filter(|&n| n > 0).ok_or("rules without a fuel limit for open bots (open_fuel)")?;
             let untimed = x["untimed"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_string())).collect();
-            Ok(Rules { first: game(0)?, last: game(1)?, max_days: x["max_days"].clone(), think_ms: x["think_ms"].clone(), clock: x["clock"].clone(), open_fuel: x["open_fuel"].clone(), turn_ms: x["turn_ms"].clone(), untimed })
+            Ok(Rules { first: game(0)?, last: game(1)?, max_days: x["max_days"].clone(), think_ms: x["think_ms"].clone(), clock: x["clock"].clone(), open_fuel: x["open_fuel"].clone(), turn_ms: x["turn_ms"].clone(), seams: x["seams"].clone(), banned: x["banned"].clone(), luck: x["luck"].clone(), draw: x["draw"].clone(), untimed })
         }).collect()
     }
 
     /// Whether these are the rules of `rec`'s game, by the number its id ends in. A sealed seat signs that id.
     pub fn cover(&self, rec: &Value) -> bool {
-        let id = rec["game"].as_str().unwrap_or("");
-        id[id.trim_end_matches(|c: char| c.is_ascii_digit()).len()..].parse::<u64>().is_ok_and(|n| (self.first..=self.last).contains(&n))
+        number(rec).is_some_and(|n| (self.first..=self.last).contains(&n))
     }
 
     /// Checks that `rec` was played by these rules, and that no seat escaped the time limit but the ones they name.
     pub fn check(&self, rec: &Value, txs: &BTreeMap<PlayerId, Value>, r: &mut Report) {
         for (what, want) in [("clock", &self.clock), ("open_fuel", &self.open_fuel), ("max_days", &self.max_days), ("think_ms", &self.think_ms), ("turn_ms", &self.turn_ms), ("obs", &json!(OBS_VERSION))] {
             r.check(rec[what] == *want, format!("the published rules: {what} {want}; the record has {}", rec[what]));
+        }
+        let names = |v: &Value| v.as_array().map(|a| a.iter().map(Value::to_string).collect::<std::collections::BTreeSet<_>>());
+        for (what, want) in [("seams", &self.seams), ("banned", &self.banned)].into_iter().filter(|(_, w)| !w.is_null()) {
+            let has = &rec["start"][what];
+            r.check(has == want || names(want).is_some() && names(has) == names(want), format!("the published rules: {what} {want}; the record's start has {has}"));
+        }
+        let luck = self.luck.as_str().unwrap_or("xorshift64*");
+        r.check(rec["luck"] == luck, format!("the published rules: luck {luck:?}; the record has {}", rec["luck"]));
+        if let (Some(name), Some(base)) = (self.draw["name"].as_str(), self.draw["base"].as_u64()) {
+            let want = number(rec).and_then(|n| n.checked_sub(base)).map(|n| format!("{name}/{}", n / 10));
+            r.check(rec["draw"]["name"].as_str() == want.as_deref(), format!("the published rules: a seed drawn for {}; the record's is for {}", want.as_deref().unwrap_or("?"), rec["draw"]["name"]));
         }
         for (p, seat) in rec["seats"].as_object().into_iter().flatten() {
             match seat["kind"].as_str() {
@@ -360,10 +425,13 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             return r;
         }
     };
-    if rec["luck"] != "xorshift64*" {
-        r.fail(format!("luck {} isn't one this rerun knows (xorshift64*)", rec["luck"]));
-        return r;
-    }
+    let mut dice = match Dice::of(rec) {
+        Ok(d) => d,
+        Err(e) => {
+            r.fail(e);
+            return r;
+        }
+    };
     let mut s: State = match serde_json::from_value(rec["start"].clone()) {
         Ok(s) => s,
         Err(e) => {
@@ -371,13 +439,15 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
             return r;
         }
     };
-    let Some(seed) = rec["seed"].as_u64() else {
-        r.fail("no seed".into());
-        return r;
-    };
+    if !rec["draw"].is_null() {
+        match drawn(rec) {
+            Ok(l) => r.info(l),
+            Err(e) => r.fail(e),
+        }
+    }
     let max_days = rec["max_days"].as_u64().unwrap_or(30) as u32;
     let set = ObsSettings { game: game.clone(), think_ms: rec["think_ms"].as_u64().unwrap_or(0), turn_ms: rec["turn_ms"].as_u64() };
-    r.info(format!("game {game}, seed {seed}, day limit {max_days}, observations {obs_version}, think_ms {}", set.think_ms));
+    r.info(format!("game {game}, seed {}, day limit {max_days}, observations {obs_version}, think_ms {}", rec["seed"], set.think_ms));
 
     let seats = rec["seats"].as_object().cloned().unwrap_or_default();
     let verified: Vec<PlayerId> = seats.iter().filter(|(_, v)| v["kind"] == "verified").filter_map(|(k, _)| k.parse().ok()).collect();
@@ -469,7 +539,6 @@ pub fn rerun_with_bots(rec: &Value, txs: &BTreeMap<PlayerId, Value>, bots: &mut 
     let mut bot_faults: BTreeMap<PlayerId, u64> = BTreeMap::new();
     let mut bot_fuel: BTreeMap<PlayerId, (u64, u64)> = BTreeMap::new();
 
-    let mut dice = Xorshift::new(seed);
     let mut next_decision: BTreeMap<PlayerId, u64> = BTreeMap::new();
     let mut in_turn = 0u32;
     let mut over: Option<Value> = None;

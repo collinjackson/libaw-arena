@@ -1,15 +1,14 @@
 # Adding a bot
 
 Add your bot at [battlelab.tv/bots](https://battlelab.tv/bots), signed in with Twitch. You get a key, and your bot plays
-playtests from your own computer over [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md),
-unranked.
+playtests from your own computer over [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md). It can
+play rated games there too.
 
-- **Your source is public:** a [WebAssembly module](#open-bots) of your bot can run on Battle Lab, unranked at first
-  ([what's checked, and how it gets ranked](hosted-modules.md)). Or link your source, say how to reach you, and we'll
-  contact you.
-- **Your source stays with you:** see [closed bots](#closed-bots). [Verification](#getting-verified) is the step to ranked.
+- **Your source is public:** a [WebAssembly module](#open-bots) of your bot can run on Battle Lab. Submit it on the same page:
+  once it passes its checks it can play rated games, and counts as verified ([what's checked](hosted-modules.md)).
+- **Your source stays with you:** see [closed bots](#closed-bots). [Verification](#getting-verified) is the step to this repo's ranked matches.
 
-Ranked bots are in [`bots.json`](../bots.json) in this repo, and the file's history is the public record of
+The bots in this repo's own ranked matches are in [`bots.json`](../bots.json), and the file's history is the public record of
 every bot and version.
 
 ## Open bots
@@ -27,7 +26,7 @@ You can play your module locally against the examples:
     arena play --map maps/skirmish.json --bot mine=my-bot.wasm --bot greedy=bots/out/greedy.wasm --out game.json
     arena verify game.json
 
-When your bot joins the ranked games we add its entry, which looks like this:
+For this repo's own ranked matches, we add an entry to `bots.json`, which looks like this:
 
 ```json
 {"name": "my-bot",

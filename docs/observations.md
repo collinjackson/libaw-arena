@@ -11,7 +11,7 @@ a game with both ([Verifying the referee's record](verified-bots.md#verifying-th
 An observation is a function of the true game state, the seat, and three settings the referee
 announces. Nothing else goes in: no map template, no usernames, no referee labels. The code is
 libaw's [`obs` module](https://github.com/collinjackson/libaw/blob/main/crates/engine/src/obs.rs)
-(`observation_bytes`). The referee sends these bytes as the request body, and the transcript
+(`observation_bytes`), and [`crates/arena/src/obs.rs`](../crates/arena/src/obs.rs) here for `seams`. The referee sends these bytes as the request body, and the transcript
 commits to their SHA-256.
 
 The object:
@@ -23,6 +23,7 @@ The object:
 | `player_id` | the seat, which is the player to move |
 | `powers`, `dives` | the game's rules: CO powers on, Subs dive and Stealths hide |
 | `banned`, `lab_units` | unit names, sorted, no repeats |
+| `seams` | `true` in a game where units may attack Pipe Seams; absent in any other, so the observations of games without them are what they always were |
 | `think_ms` | the time per decision, in milliseconds |
 | `turn_ms` | the whole-turn budget in milliseconds, only when the game has one (absent otherwise) |
 | `state` | the seat's view as an AWBW-style turn: libaw's `awbw::to_turn_json` of `fog::player_view(state, seat)`, with an empty template |
@@ -68,7 +69,8 @@ part against the engine, the dice and the transcripts.
 | `game` | the game id, as in the seats' transcripts and launch settings |
 | `obs` | `"libaw-obs-v1"`, or `"pre-canonical"` for a game played before canonical observations (below) |
 | `think_ms`, `turn_ms` | the settings each observation announces |
-| `seed`, `luck` | the game's seed (a season's comes from its drand draw) and the dice: `"xorshift64*"` |
+| `seed`, `luck` | the game's seed and its dice (below): 64 hex digits for `"chacha20"`, a number for `"xorshift64*"` |
+| `draw` | where the seed comes from (below): `secret`, `secret_sha256`, `chain`, `round`, `randomness`, `name`. In every league game from number 51 on |
 | `max_days`, `day_limit` | the day limit and its rule: `"most-properties"` (after the last day, the team holding the most properties wins; a tie is a draw) |
 | `clock` | only for a game with a time limit: `limit_ms` and `api_free_ms` (below) |
 | `open_fuel` | only for a game with one: the fuel an open seat has for the whole game (below) |
@@ -127,10 +129,31 @@ signed reply or a request without a reply. In a game without a `clock` it prints
 each struck legal reply and counts those signed in under 120 seconds. That is evidence against the
 referee but not proof, because the signed time leaves out the network.
 
-**The dice.** xorshift64* seeded with the game's seed (0 counts as 1): `x ^= x >> 12; x ^= x << 25;
-x ^= x >> 27; next = x * 0x2545F4914F6CDD1D` (64-bit). A roll in lo..=hi is `lo + next mod (hi - lo
-+ 1)`. Every applied action rolls with these dice, except a forced end of turn and the end of turn
-after a refused action, which take the low end of every range.
+**The dice.** `"chacha20"`: the ChaCha20 key stream ([RFC 8439](https://www.rfc-editor.org/rfc/rfc8439)) with the
+seed's 32 bytes as the key, a nonce of 0 and the block counter starting at 0, read as 32-bit little-endian words. A roll in
+lo..=hi, n values, takes the next word x: if x is under the largest multiple of n up to 2^32, the roll is `lo + x mod n`;
+otherwise x is skipped, so every value is equally likely. A range of one value takes no word. The code is
+[`crates/dice`](../crates/dice/src/lib.rs), on the `rand_chacha` crate.
+
+`"xorshift64*"`, in league games up to number 50 and in the older seasons: seeded with the game's seed (0 counts as 1): `x ^= x >> 12;
+x ^= x << 25; x ^= x >> 27; next = x * 0x2545F4914F6CDD1D` (64-bit). A roll in lo..=hi is `lo + next mod (hi - lo + 1)`.
+Whoever sees enough of its rolls can work out the next ones, which is why no new league game uses it.
+
+Every applied action rolls with the game's dice, except a forced end of turn and the end of turn after a refused action, which take
+the low end of every range.
+
+**Where the seed comes from.** When two bots are paired, we make a secret of 32 random bytes and publish its SHA-256,
+`secret_sha256`, with the game. The game also gets the number of a [drand](https://drand.love) round that isn't out yet. The seed is the
+SHA-256 of `libaw-arena/draw/SECRET/RANDOMNESS/NAME`, where SECRET and RANDOMNESS (the round's) are in lowercase hex and NAME is the game,
+such as `league/51`. The record's `draw` has all of it. `arena rerun` checks that the secret is the one committed to, that the seed follows from it, and that NAME
+is this game's. It reads no network, so it prints the round's randomness for you to compare with drand's.
+
+- We can't choose the luck: the secret is fixed before the round comes out. A game played again keeps its seed.
+- Nobody else can know it before the game is over. The round alone doesn't give it.
+- **We can know it in advance.** Once the round is out, we have all we need to work out every roll of the game, also of a game with one of our own bots. Nothing
+  in the record would show that we had.
+- To check that the commitment came first, note the game's `secret_sha256` while the game is waiting. Battle Lab's
+  [list of league games](https://battlelab.tv/league/api/live.json) has it from the pairing on. Nothing in the record proves when it was published.
 
 **State hashes** are libaw's `view::state_hash`, over libaw's serialization of its `State`. They
 locate the first divergence; they are tied to the libaw version the referee ran, so verify a game

@@ -2,10 +2,11 @@
 //! games with one thing changed: an observation the verified seat wasn't owed (a peek through
 //! the fog), an action other than the one it signed, a state the moves don't lead to.
 use arena::bot::{Limits, WasmBot};
+use arena::obs::observation_bytes;
 use arena::rerun::{chain_next, outcome, rerun, rerun_with_bots, Xorshift, RECORD_FORMAT};
 use libaw::actions::Action;
 use libaw::awbw::action_to_contract;
-use libaw::obs::{canonical_json, observation_bytes, ObsSettings, OBS_VERSION};
+use libaw::obs::{canonical_json, ObsSettings, OBS_VERSION};
 use libaw::{fog, sim, view};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -30,6 +31,10 @@ fn game(fog_on: bool, peek: Option<usize>) -> (Value, Value) {
 fn game_with(fog_on: bool, peek: Option<usize>, open_passes: bool) -> (Value, Value) {
     let mut s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
     s.fog = fog_on;
+    game_from(s, peek, open_passes)
+}
+
+fn game_from(mut s: libaw::State, peek: Option<usize>, open_passes: bool) -> (Value, Value) {
     let start = serde_json::to_value(&s).unwrap();
     let (p1, p2) = (s.players[0].id, s.players[1].id);
     let set = ObsSettings { game: GAME.into(), think_ms: 1000, turn_ms: None };
@@ -428,6 +433,42 @@ fn an_honest_game_reruns() {
     }
 }
 
+/// A Pipe Seam beside seat 1's Tank: with seam attacks on, its attack is taken and the seat's
+/// observations say that seams can be attacked; with them off, both are caught.
+#[test]
+fn seam_attacks_are_played_and_told() {
+    let mut s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
+    s.seams = true;
+    let (w, me, unit) = (s.width as usize, s.current, 9001);
+    let free = |x: u16, y: u16| x < s.width && y < s.height && s.unit_at(x, y).is_none() && !s.buildings.contains_key(&(x, y));
+    let at = (0..s.height).flat_map(|y| (0..s.width).map(move |x| (x, y))).find(|&(x, y)| free(x, y) && free(x + 1, y)).unwrap();
+    let seam = (at.0 + 1, at.1);
+    s.units.insert(unit, libaw::Unit { id: unit, owner: me, kind: libaw::data::UnitType::from_name("Tank").unwrap(), x: at.0, y: at.1, hp: libaw::Hp { lo: 100, hi: 100 },
+        fuel: 50, ammo: 6, moved: false, stunned: false, carried_by: None, cargo: vec![], dived: false });
+    s.terrain[seam.1 as usize * w + seam.0 as usize] = 113;
+    s.buildings.insert(seam, libaw::Building { terrain: 113, owner: None, capture: 99 });
+    let (mut rec, tx) = game_from(s.clone(), None, false);
+    let r = run(&rec, &tx);
+    assert!(r.ok(), "{:#?}", r.lines);
+    let hit = json!({"type": "move", "unit_id": unit, "path": [[at.0, at.1]], "then": {"type": "attack_seam", "target": [seam.0, seam.1]}});
+    assert!(libaw::awbw::action_from_contract(&fog::player_view(&s, me), &hit).is_ok());
+    s.seams = false;
+    assert!(libaw::awbw::action_from_contract(&fog::player_view(&s, me), &hit).is_err());
+    rec["start"]["banned"] = json!(["Stealth", "Black Bomb"]);
+    // The published rules can say whether a game has them, and which units it bans, in any order.
+    let by = |want: Value| {
+        let (mut r, mut x) = (run(&rec, &tx), json!({"games": [0, 9], "max_days": 8, "think_ms": 1000, "clock": {"limit_ms": 1, "api_free_ms": 1}, "open_fuel": 1, "untimed": {}}));
+        x.as_object_mut().unwrap().extend(want.as_object().unwrap().clone());
+        arena::rerun::Rules::read(&json!({"rules": [x]}).to_string()).unwrap()[0].check(&rec, &BTreeMap::new(), &mut r);
+        r.lines.iter().filter(|l| l.starts_with("FAIL") && (l.contains("rules: seams") || l.contains("rules: banned"))).count()
+    };
+    assert_eq!(by(json!({})), 0);
+    assert_eq!(by(json!({"seams": true, "banned": ["Black Bomb", "Stealth"]})), 0);
+    assert_eq!(by(json!({"seams": false, "banned": ["Stealth"]})), 2);
+    rec["start"]["seams"] = json!(false);
+    assert!(run(&rec, &tx).first_divergence.is_some(), "the seat was told of seam attacks that the record doesn't have");
+}
+
 #[test]
 fn a_peek_through_the_fog_is_caught() {
     let (rec, tx) = game(true, Some(3));
@@ -522,4 +563,81 @@ fn with_bots_a_move_the_module_wouldnt_make_is_caught() {
 fn a_timed_link_is_the_loaders() {
     let head = arena::rerun::chain_next_timed(&[0; 32], 3, &Sha256::digest(b"obs"), br#"{"type":"end_turn"}"#, 1234, 5);
     assert_eq!(hex(&head), "0dfb0fe3d50dfd5629df69ea41c487e69d4336609c7eaed46032f57ce1fd448d");
+}
+
+/// A game with the new dice, whose seed is drawn for `name`, by number `n` of the league's.
+fn drawn_game(n: u64, name: &str) -> Value {
+    let (secret, randomness) = ([5u8; 32], [6u8; 32]);
+    let seed = arena_dice::drawn(secret, randomness, name);
+    let mut s = arena::load_state(include_str!("../../../maps/skirmish.json")).unwrap();
+    let start = serde_json::to_value(&s).unwrap();
+    let mut dice = arena_dice::Dice::new(seed);
+    let (mut moves, mut in_turn) = (vec![], 0);
+    while outcome(&s, MAX_DAYS).is_none() {
+        let me = s.current;
+        let v = fog::player_view(&s, me);
+        let a = if in_turn >= 20 { Action::EndTurn } else { libaw::baseline::ranked(&v).first().map(|x| x.1.clone()).unwrap_or(Action::EndTurn) };
+        sim::step(&mut s, &a, &mut |l, h| dice.roll(l, h)).unwrap();
+        in_turn = if s.current != me { 0 } else { in_turn + 1 };
+        moves.push(json!({"seat": me, "action": action_to_contract(&a), "state": view::state_hash(&s), "fuel": 1}));
+    }
+    assert!(dice.words() > 0, "the game rolled nothing");
+    let seats: serde_json::Map<String, Value> = s.players.iter().map(|p| (p.id.to_string(), json!({"kind": "open", "name": "B"}))).collect();
+    json!({
+        "format": RECORD_FORMAT, "version": 1, "game": format!("exhibit-{n}"), "obs": OBS_VERSION, "think_ms": 1000, "turn_ms": null,
+        "seed": hex(&seed), "luck": "chacha20", "max_days": MAX_DAYS, "day_limit": "most-properties", "seats": seats,
+        "draw": {"secret": hex(&secret), "secret_sha256": arena_dice::commitment(secret), "chain": arena::referee::DRAND_CHAIN, "round": 9, "randomness": hex(&randomness), "name": name},
+        "start": start, "moves": moves, "result": outcome(&s, MAX_DAYS), "final_state": view::state_hash(&s),
+    })
+}
+
+#[test]
+fn the_new_dice_and_a_drawn_seed() {
+    let rec = drawn_game(7_000_000_511, "league/51");
+    let check = |rec: &Value| rerun(rec, &BTreeMap::new());
+    let r = check(&rec);
+    assert!(r.ok(), "{:#?}", r.lines);
+    assert!(r.lines.iter().any(|l| l.contains("drand round 9, for league/51")), "{:#?}", r.lines);
+    for (at, v) in [("secret", json!(hex(&[4; 32]))), ("secret_sha256", json!(hex(&[4; 32]))), ("randomness", json!(hex(&[4; 32]))), ("name", json!("league/52")),
+                    ("round", Value::Null), ("chain", json!("x")), ("secret", json!("05")), ("name", Value::Null)] {
+        let mut bad = rec.clone();
+        bad["draw"][at] = v;
+        assert!(check(&bad).first_divergence.is_some_and(|d| d.contains("draw")), "{at}");
+    }
+    // Another seed plays another game, whatever its draw says; and each kind of dice takes its own kind of seed.
+    for (luck, seed) in [("chacha20", json!(hex(&[4; 32]))), ("chacha20", json!(42)), ("chacha20", json!("2a")), ("xorshift64*", rec["seed"].clone()), ("xorshift64*", json!(42)), ("d10", json!(42))] {
+        let mut bad = rec.clone();
+        (bad["luck"], bad["seed"]) = (json!(luck), seed);
+        bad.as_object_mut().unwrap().remove("draw");
+        assert!(check(&bad).first_divergence.is_some(), "{luck}");
+    }
+}
+
+#[test]
+fn the_league_says_which_dice_and_which_draw() {
+    let rules = arena::rerun::Rules::read(&json!({"rules": [
+        {"games": [7_000_000_000u64, 7_000_000_509u64], "max_days": MAX_DAYS, "think_ms": 1000, "turn_ms": null, "clock": {"limit_ms": 1, "api_free_ms": 1}, "open_fuel": 5},
+        {"games": [7_000_000_510u64, 7_999_999_999u64], "max_days": MAX_DAYS, "think_ms": 1000, "turn_ms": null, "clock": {"limit_ms": 1, "api_free_ms": 1}, "open_fuel": 5,
+         "luck": "chacha20", "draw": {"name": "league", "base": 7_000_000_000u64}}]}).to_string()).unwrap();
+    let fits = |rec: &Value| {
+        let mut rec = rec.clone();
+        (rec["clock"], rec["open_fuel"]) = (json!({"limit_ms": 1, "api_free_ms": 1}), json!(5));
+        let mut r = arena::rerun::Report::default();
+        rules.iter().find(|x| x.cover(&rec)).unwrap().check(&rec, &BTreeMap::new(), &mut r);
+        r.first_divergence
+    };
+    assert_eq!(fits(&drawn_game(7_000_000_511, "league/51")), None);
+    assert_eq!(fits(&drawn_game(7_000_000_512, "league/51")), None, "the same game, played again");
+    assert!(fits(&drawn_game(7_000_000_521, "league/51")).unwrap().contains("league/52"));
+    assert!(fits(&drawn_game(7_000_000_511, "other/51")).unwrap().contains("league/51"));
+    assert!(fits(&drawn_game(7_000_000_501, "league/50")).unwrap().contains("luck"), "too early");
+    let mut old = drawn_game(7_000_000_511, "league/51");
+    (old["luck"], old["seed"]) = (json!("xorshift64*"), json!(42));
+    assert!(fits(&old).unwrap().contains("luck"), "too late for the old dice");
+    old.as_object_mut().unwrap().remove("draw");
+    old["luck"] = json!("chacha20");
+    assert!(fits(&old).unwrap().contains("league/51"), "no draw");
+    old["game"] = json!("exhibit-7000000501");
+    old["luck"] = json!("xorshift64*");
+    assert_eq!(fits(&old), None);
 }
