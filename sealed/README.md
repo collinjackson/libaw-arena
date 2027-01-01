@@ -82,7 +82,7 @@ Any bot that plays through Battle Lab's bot API, in any language, as it is. `sea
 |---|---|
 | A container image | its name: `sealed/author check my-bot:latest` |
 | A folder with a `Dockerfile` | the folder |
-| A folder without one | the folder and `--start "node bot.js"`. Python, Node and Java get an image with their runtime, and what `requirements.txt` or `package.json` name is installed |
+| A folder without one | the folder and `--start "node bot.js"`. Python, Node and Java get an image with their runtime, and what `requirements.txt` or `package.json` name is installed. PyTorch comes without its GPU libraries ([an example](../examples/pytorch-bot)) |
 | One Python file | the file |
 | A WebAssembly module ([docs/bot-abi.md](../docs/bot-abi.md)) | the `.wasm` |
 | One Linux program that speaks `bot stdio` ([CONTRACT.md](CONTRACT.md)) | the program |

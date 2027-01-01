@@ -1,0 +1,14 @@
+# The same bot on ONNX Runtime: PyTorch only converts the weights, and isn't in the image that plays.
+FROM python:3.13-slim AS convert
+WORKDIR /app
+RUN pip install --no-cache-dir numpy onnx && pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+COPY *.py *.pt* ./
+RUN python net.py weights.pt net.onnx
+
+FROM python:3.13-slim
+WORKDIR /app
+RUN pip install --no-cache-dir numpy onnxruntime
+COPY *.py ./
+COPY --from=convert /app/net.onnx ./
+ENV NET=net.onnx
+CMD ["python", "bot.py"]

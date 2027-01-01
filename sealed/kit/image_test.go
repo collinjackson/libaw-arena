@@ -61,4 +61,11 @@ func TestDockerfile(t *testing.T) {
 			}
 		}
 	}
+	// PyTorch comes without its GPU libraries, which are larger than an image may be.
+	for names, want := range map[string]bool{"numpy\ntorch>=2\n": true, "Torch": true, "torchtyping\nnumpy": false} {
+		os.WriteFile(filepath.Join(dir, "requirements.txt"), []byte(names), 0o644)
+		if got := strings.Contains(dockerfile(dir, "python bot.py"), "download.pytorch.org/whl/cpu"); got != want {
+			t.Errorf("%q: the CPU index is there: %v", names, got)
+		}
+	}
 }

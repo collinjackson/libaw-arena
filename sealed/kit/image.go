@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -97,6 +98,9 @@ func dockerfile(dir, start string) string {
 	t := "FROM " + base + "\nWORKDIR /app\nCOPY . .\n"
 	switch {
 	case strings.HasPrefix(base, "python") && has("requirements.txt"):
+		if regexp.MustCompile(`(?mi)^\s*torch\b`).Match(read(filepath.Join(dir, "requirements.txt"))) {
+			t += "ENV PIP_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu\n" // else torch brings CUDA, which is larger than an image may be
+		}
 		t += "RUN pip install --no-cache-dir -r requirements.txt\n"
 	case strings.HasPrefix(base, "node") && has("package-lock.json"):
 		t += "RUN npm ci\n"
@@ -210,7 +214,7 @@ func repack(r io.Reader, b begin) ([]byte, []string, error) {
 			continue
 		}
 		if int64(out.Len())+h.Size > maxImage {
-			return nil, nil, fmt.Errorf("it's over %d MB unpacked. A smaller base helps (a -slim one), and so does leaving build tools out", maxImage>>20)
+			return nil, nil, fmt.Errorf("it's over %d MB unpacked. A smaller base helps (a -slim one), and so does leaving build tools out. PyTorch brings several GB for GPUs unless it comes from https://download.pytorch.org/whl/cpu (examples/pytorch-bot)", maxImage>>20)
 		}
 		if err := w.WriteHeader(n); err != nil {
 			return nil, nil, fmt.Errorf("%s: %w", name, err)

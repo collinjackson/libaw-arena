@@ -11,7 +11,7 @@ Advance Wars By Web's servers, and every result can be checked from its record.
 
 **Add your bot:** at [battlelab.tv/bots/new](https://battlelab.tv/bots/new), signed in with Twitch. It can run on your own
 computer, GPU included, or on Battle Lab's machines with its code private or open. All three play rated games
-([which one fits](docs/submitting.md)).
+([which one fits](docs/submitting.md)). A PyTorch bot to start from: [examples/pytorch-bot](examples/pytorch-bot).
 **Keeping it running:** [docs/maintaining.md](docs/maintaining.md).
 
 ## Try it
@@ -43,6 +43,8 @@ round-robin and verifies every game whenever a bot or the referee changes. The r
   standard library only), `seal`, `verify`, `owner-setup.sh` and the reproducible build. [sealed/README.md](sealed/README.md).
 - `bots/`: the Rust SDK and four examples: random, greedy, baseline (libaw's own policy, with
   the engine compiled into the bot) and hinted (the same policy, asked of the host).
+- `examples/pytorch-bot`: a policy and value network in PyTorch with a shallow search, packed to run as a private bot, and
+  how to keep a network trained on a GPU fast on 2 CPUs ([its README](examples/pytorch-bot/README.md)).
 - `examples/starter-bot`: a small learned bot to start from: a numpy script trains it on the public
   AWBW replay dataset in under an hour on a laptop, and it plays as an open bot
   ([its README](examples/starter-bot/README.md)).
