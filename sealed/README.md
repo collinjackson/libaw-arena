@@ -28,6 +28,8 @@ shows them too, under "On Battle Lab: private code":
     libaw-arena/sealed/author check my-folder --start "node bot.js"
     libaw-arena/sealed/author seal my-bot my-folder --start "node bot.js" --project PROJECT --operator ACCOUNT
 
+`check` needs no account, neither ours nor Google's, so try it first: it tells you whether your bot can run here.
+
 `ACCOUNT` is the service account of the arena's bot VMs, needed only to seal: sign in at [battlelab.tv/bots/new](https://battlelab.tv/bots/new) to see it.
 For help, message rulesdoc on Discord. In a Cloud Shell that already has a project, leave out `--project`. On your own computer you need Go, Docker, `gcloud` and
 an x86-64 machine: the loader's sandbox doesn't run on ARM, Apple silicon included.
@@ -152,7 +154,7 @@ what you get.
 | `build-loader.sh` | The reproducible build: `local` (Docker) or `cloud` (Cloud Build into your own Artifact Registry). Prints the digest |
 | [`CONTRACT.md`](CONTRACT.md) | The bot contract, `bot stdio`: observations, the action schema, time limits, the sandbox |
 
-You need Go 1.24 or later for `seal` and `verify`, Docker with buildx for the build, and `gcloud`.
+You need Go 1.25 or later for `seal` and `verify`, Docker with buildx for the build, and `gcloud`.
 
 ## Step by step
 

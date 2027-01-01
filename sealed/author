@@ -9,7 +9,8 @@ set -euo pipefail
 WHERE=$PWD
 cd "$(dirname "$0")"
 command -v go >/dev/null || PATH=$PATH:/usr/local/go/bin
-command -v go >/dev/null || { echo "This needs Go 1.24 or later (https://go.dev/dl). Google Cloud Shell has it: https://shell.cloud.google.com" >&2; exit 1; }
+V=$(go env GOVERSION 2>/dev/null | sed -n 's/.*go1\.\([0-9]*\).*/\1/p') || true     # Go 1.21 and later fetch the version go.mod names by themselves
+[[ ${V:-0} -ge 21 ]] || { echo "This needs Go 1.25 or later (https://go.dev/dl)${V:+, and the one here is 1.$V}. Google Cloud Shell has it: https://shell.cloud.google.com" >&2; exit 1; }
 mkdir -p out
 go build -o out/author ./kit
 AUTHOR_WD=$WHERE AUTHOR_CMD=$0 exec out/author "$@"
