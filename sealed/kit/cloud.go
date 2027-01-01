@@ -183,7 +183,7 @@ func seal(name, path string, o options) {
 	// The old version keeps playing until the new one is entered. A number is never used twice, even if its
 	// sealing failed.
 	n := taken(project, name) + 1
-	what := fmt.Sprintf("In %s this turns on five Google APIs (Cloud KMS, IAM, IAM Credentials, STS and Storage) and the whole project's audit log of key use, and makes a key, a bucket and an identity pool for %s, for about 6 cents a month, until you retire it. The project's ID becomes public: the record of each ranked game names it, and where the sealed bot is, which doesn't let anyone read the bot.", project, id(name, n))
+	what := fmt.Sprintf("Sealing lets the arena run your bot, and so verify that it picks its own moves, without being able to read it.\nIn %s this turns on five Google APIs (Cloud KMS, IAM, IAM Credentials, STS and Storage) and the whole project's audit log of key use, and makes a key, a bucket and an identity pool for %s, for about 6 cents a month, until you retire it. The project's ID becomes public: the record of each ranked game names it, and where the sealed bot is, which doesn't let anyone read the bot.", project, id(name, n))
 	if n > 1 {
 		what += " The new version plays placement games again, starting from the old one's rating."
 	}

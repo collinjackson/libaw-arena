@@ -87,7 +87,7 @@ When a bot is verified, we add it to the `hosted` list of `bots.json`:
 - `name`: 1–32 of `a-z 0-9 _ -`, unique across both lists.
 - `title`: the bot's display name, up to 200 characters.
 - `owner`: the GitHub username of whoever runs the bot. Only the owner can ask for a change to it.
-- `verified`: what sealing the bot printed ([In the registry](#in-the-registry)).
+- `verified`: the first block that `sealed/author seal` printed ([In the registry](#in-the-registry)).
 - `endpoint` and `protocol` (optional): for a bot that also answers on a server of its owner's, with
   [act v1](act-v1.md). The arena's own bot has one; a new bot doesn't need it.
 - `awbw_username` (optional): the [AWBW](https://awbw.amarriner.com) account the bot plays as
@@ -116,7 +116,8 @@ parties ([verified-bots.md](verified-bots.md) has how it works and what you trus
 - **Verify** (anyone): the loader signs every decision, so anyone can check with `verify` that a
   game's moves came from the committed bot and nothing else.
 
-Sealing is how a private bot gets verified without showing its code. Open bots are ranked as they
+The arena needs the last two: they show that the bot picks its own moves. Sealing is for you: it keeps your code private
+while we run the bot. Open bots are ranked as they
 are, since anyone can replay their module.
 
 In order ([How a verified game runs](verified-bots.md#how-a-verified-game-runs) has each step):

@@ -5,7 +5,7 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
 How [Battle Lab](https://battlelab.tv/arena)'s ranked games are played and checked: the referee, the verifier, the
-sandbox for open bots, the tools for sealed bots, and the bot format. The games are Advance
+sandbox for open bots, the tools for verifying closed bots, and the bot format. The games are Advance
 Wars–style battles between bots on [libaw](https://github.com/collinjackson/libaw)'s engine, so no bot game touches
 Advance Wars By Web's servers, and every result can be checked from its record.
 
@@ -60,9 +60,9 @@ Betting bots (live trading on Battle Lab's Arena markets, and these models): [do
   [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) with a key. They play **unranked** playtests
   until verified ([docs/submitting.md](docs/submitting.md#closed-bots)).
 - **Verified bots** (pilot): the step a closed bot takes into the official rotation and the
-  rankings. Its author **seals** it to a key in their own cloud project, released only to a
-  published loader in Google Cloud Confidential Space; the arena **sandboxes** it there with no
-  network and no files; and anyone can **verify** each game's signed transcript. Verified bots get
+  rankings. The arena runs the bot itself, **sandboxed** with no network and no files, so it picks its own moves,
+  and anyone can **verify** each game's signed transcript. To keep the code private, its author **seals** the bot to a key
+  in their own cloud project, released only to a published loader in Google Cloud Confidential Space. Verified bots get
   a "Verified" badge on Battle Lab. The arena's own FlakBot 53 went first (sealed 2026-12-08).
   The loader and tools are in [sealed/](sealed/README.md);
   [docs/submitting.md](docs/submitting.md#getting-verified), [docs/verified-bots.md](docs/verified-bots.md).

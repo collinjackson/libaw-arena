@@ -42,7 +42,7 @@ Verification is the step closed bots take into the rankings ([submitting.md](sub
 - **Closed bots** run on their owners' computers and call [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md).
   Nobody can check their moves came from the bot alone, so they play unranked games.
 - **Verified bots** are closed bots the arena runs itself, sandboxed, at native speed (CPU only
-  for now), and sealed so the operator can't read them. They join the official rotation and the
+  for now). Sealing keeps their code private: the operator can't read them. They join the official rotation and the
   rankings, with a "Verified" badge on Battle Lab. The price is trusting Google, AMD and the
   loader, as described next.
 - **Proofs** ([proofs.md](proofs.md)) may come later as an optional extra: zkVM proofs of sampled

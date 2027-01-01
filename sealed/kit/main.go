@@ -26,7 +26,9 @@ import (
 	"time"
 )
 
-const usage = `sealed/author check BOT                 play three short games here, as the loader would run it
+const usage = `To get your bot verified, seal it with this tool: it then runs on the arena's machines, and we can't read it.
+
+sealed/author check BOT                 play three short games here, as the loader would run it
 sealed/author seal NAME BOT             seal it (or a new version) in your Google Cloud project
 sealed/author move NAME VERSION         let the arena's new loader run it too: the same version, bot and rating
 sealed/author move NAME VERSION --done  then, once the arena has switched, stop the old loader
@@ -149,7 +151,7 @@ func main() {
 		machine()
 		namespaces(words[1])
 		check(prepare(words[1], o), o)
-		say("\nReady to seal: sealed/author seal NAME %s%s", words[1], again)
+		say("\nYour bot is ready. To get it verified, seal it: it then runs on the arena's machines, and we can't read it.\n  sealed/author seal NAME %s%s", words[1], again)
 	case len(words) == 3 && words[0] == "pack": // only the file that would be sealed, for tests/images.py
 		if err := os.WriteFile(here(words[2]), prepare(words[1], o), 0o644); err != nil {
 			stop("%v", err)
@@ -448,7 +450,7 @@ func check(bot []byte, o options) (digest string) {
 		}
 		games++
 		if !r.OK {
-			say("       warning: %s\n       The season has no fog, so your bot can be sealed as it is.", explain(r))
+			say("       warning: %s\n       The season has no fog, so your bot can be verified as it is.", explain(r))
 			continue
 		}
 		slowest, perDay = max(slowest, r.Slowest), max(perDay, r.Bot/int64(max(r.Day, 1)))

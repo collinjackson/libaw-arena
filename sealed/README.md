@@ -17,6 +17,9 @@ security audit; the open items are in
 
 ## Seal your bot
 
+To get your bot verified, seal it with this tool: it then runs on our machines, and we can't read it. **Verified** is the
+part the arena cares about: the bot picks its own moves. Sealing is for you: it keeps your code private while we run it.
+
 You need a Google Cloud project of your own with billing on, best one that holds nothing else. Sealing
 costs about 6 cents a month for each version, until you retire it. The project's ID becomes public, in the record of each ranked game, so choose one you're happy to show. Open [Google Cloud Shell](https://shell.cloud.google.com) (free, nothing
 to install), upload your bot with its **Upload** button, and:

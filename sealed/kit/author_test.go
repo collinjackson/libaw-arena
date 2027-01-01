@@ -762,7 +762,7 @@ func TestASystemThatBlocksTheSandbox(t *testing.T) {
 func TestFogIsOnlyAWarning(t *testing.T) {
 	r := start(t, cloud{})
 	r.env = append(r.env, "FOG_FAILS=1")
-	has(t, r.author(true, "check", "bot"), "warning: the bot failed the check, in fog", "The season has no fog", "Ready to seal")
+	has(t, r.author(true, "check", "bot"), "warning: the bot failed the check, in fog", "The season has no fog", "To get it verified, seal it")
 }
 
 func TestTooManyRequests(t *testing.T) {
