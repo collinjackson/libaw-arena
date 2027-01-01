@@ -114,7 +114,7 @@ class Lab:
 
 
 async def main():
-    packed, real, dice, count = Packed(), Lab(), random.Random(1), 0
+    packed, real, dice, count, aboard = Packed(), Lab(), random.Random(1), 0, 0
     await real.api._tables()
     for line in sys.stdin:
         pos = json.loads(line)
@@ -173,6 +173,10 @@ async def main():
         for p in dice.sample(field["properties"], min(2, len(field["properties"]))):
             await both("options", {"query": "PRODUCTION", "args": {"propertyId": p["id"]}}, tag="options PRODUCTION at")
         # Requests that must be refused, and how.
+        carried = {u["id"] for u in field["units"] if u["ownerId"] != o["playerId"] and "carriedBy" in u}
+        aboard += bool(carried)
+        for c in sorted(carried):
+            await both("options", {"query": "UNIT", "args": {"unitId": c}}, tag="refused")
         theirs = next((u["id"] for u in field["units"] if u["ownerId"] != o["playerId"]), "infantry_1")
         for q in ({"query": "UNIT", "args": {}}, {"query": "UNIT", "args": {"unitId": "none_1"}}, {"query": "UNIT", "args": {"unitId": theirs}}, {"query": "MAP"}, {"query": "POWER", "args": {"unitId": "x"}},
                   {"query": "POWER", "args": {"cursor": -1}}, {"query": "PRODUCTION", "args": {"propertyId": "city_99_99"}}, {"query": "UNIT", "args": {"unitId": theirs, "destination": {"x": 999, "y": 0}}},
@@ -184,6 +188,9 @@ async def main():
         await both("actions", {**turn, "operation": "RESIGN", "generation": real.gen}, {**turn, "operation": "RESIGN", "generation": lease["generation"]}, tag="refused")
         await both("actions", {**turn, "generation": real.gen}, {**turn, "generation": lease["generation"]}, tag="end of turn")
         real.close()
+    if count > 50 and not aboard:
+        sys.exit("no position had an enemy's loaded transport in sight, so that wasn't compared")
+    print(f"{aboard} positions with an enemy's loaded transport in sight")
     print(f"{count} positions; answers compared: {dict(compared)}")
     for key, n in found.most_common():
         print(f"\n{n:7} {key}")

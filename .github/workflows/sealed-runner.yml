@@ -101,7 +101,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: collinjackson/battle-lab
-          ref: 087df866a4e91a1cbc954f286a689e0db7b7e389
+          ref: 9e610874e1130ab325ee8a190854dd9ead129b4c
           path: battle-lab
       - uses: actions/checkout@v5
         with:
@@ -130,7 +130,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: collinjackson/battle-lab
-          ref: 087df866a4e91a1cbc954f286a689e0db7b7e389
+          ref: 9e610874e1130ab325ee8a190854dd9ead129b4c
           path: battle-lab
       - uses: actions/checkout@v5
         with: # the rules Battle Lab runs, for its own side of the comparison
