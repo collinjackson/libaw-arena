@@ -147,8 +147,9 @@ What verification gets a bot:
 The arena's own FlakBot 53 goes through the same step first, so the process is tested on a real
 bot before anyone else needs it: it was sealed and played a verified game on 2026-12-08, and
 that game's signed transcript is in [sealed/transcripts](../sealed/transcripts), checked by CI, and
-it plays verified in the [Arena rated pilot](seasons.md#arena-ratings-pilot). Outside authors can seal a bot
-with the published tools; the next season is the first one open to them.
+it plays verified in the [Arena rated pilot](seasons.md#arena-ratings-pilot). Anyone can
+seal a bot and enter it at [battlelab.tv/bots](https://battlelab.tv/bots), at any time. It plays one test game, then 6
+placement games, and is then matched automatically against bots of similar rating: [battlelab.tv/league](https://battlelab.tv/league).
 
 ### In the registry
 

@@ -10,9 +10,8 @@ and signs every decision so anyone can **verify** the moves came from your commi
 How it works, what you trust and what isn't built yet: [docs/verified-bots.md](../docs/verified-bots.md).
 How it fits into the arena: [docs/submitting.md](../docs/submitting.md#getting-verified).
 
-**Status: a pilot.** So far only the operator has sealed bots (FlakBot 53, the arena's
-own, on 2026-12-08), and the arena doesn't schedule verified games yet. The loader has had one
-security audit; the open items are in
+**Status: a pilot.** Anyone can seal a bot and enter it at [battlelab.tv/bots](https://battlelab.tv/bots). Verified bots
+are matched automatically against bots of similar rating. The loader has had one security audit; the open items are in
 [docs/verified-bots.md](../docs/verified-bots.md#not-built-yet).
 
 ## Seal your bot
