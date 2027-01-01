@@ -85,9 +85,13 @@ fixed size. Positions are (x, y) bytes; 255 means none. Player ids are u32; 0 me
 | 5 `VIEW` | The whole view as libaw's `State` in [postcard](https://docs.rs/postcard), for a bot that brings libaw's engine. It decodes with the libaw commit in this repo's `Cargo.lock`; pin the same one. |
 | 6 `BASELINE` | libaw's baseline policy's pick for this position, as an index into `LEGAL` (u32; 0xFFFFFFFF to end the turn), worked out by the host. |
 
-Unit types are libaw's `UnitType` in order (`data/units.json`), and terrain ids are AWBW's. The
-legal list is libaw's `legal_actions` on the seat's view, in libaw's order, and the index a bot
-picks refers to that decision's list.
+Unit types are numbered alphabetically (not in the order of libaw's `data/units.json`): 0 APC, 1
+Anti-Air, 2 Artillery, 3 B-Copter, 4 Battleship, 5 Black Boat, 6 Black Bomb, 7 Bomber, 8 Carrier,
+9 Cruiser, 10 Fighter, 11 Infantry, 12 Lander, 13 Md.Tank, 14 Mech, 15 Mega Tank, 16 Missile, 17
+Neotank, 18 Piperunner, 19 Recon, 20 Rocket, 21 Stealth, 22 Sub, 23 T-Copter, 24 Tank.
+
+Terrain ids are AWBW's. The legal list is libaw's `legal_actions` on the seat's view, in libaw's
+order, and the index a bot picks refers to that decision's list.
 
 ## In Rust
 
