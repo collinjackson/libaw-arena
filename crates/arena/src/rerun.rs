@@ -48,19 +48,19 @@ pub const TRANSCRIPT_VERSION_TIMED: &str = "awbw-cs-transcript-v2";
 pub const LATE_MS: u64 = 120_000;
 
 /// A record's dice, by its `luck`.
-enum Dice {
+pub enum Dice {
     Xorshift(Xorshift),
     ChaCha(arena_dice::Dice),
 }
 impl Dice {
-    fn of(rec: &Value) -> Result<Dice, String> {
+    pub fn of(rec: &Value) -> Result<Dice, String> {
         match rec["luck"].as_str() {
             Some("xorshift64*") => Ok(Dice::Xorshift(Xorshift::new(rec["seed"].as_u64().ok_or("no seed")?))),
             Some(arena_dice::LUCK) => Ok(Dice::ChaCha(rec["seed"].as_str().and_then(arena_dice::Dice::from_hex).ok_or("no seed: these dice take 64 lowercase hex digits")?)),
             _ => Err(format!("luck {} isn't one this rerun knows (xorshift64*, {})", rec["luck"], arena_dice::LUCK)),
         }
     }
-    fn roll(&mut self, lo: i32, hi: i32) -> i32 {
+    pub fn roll(&mut self, lo: i32, hi: i32) -> i32 {
         match self {
             Dice::Xorshift(d) => d.roll(lo, hi),
             Dice::ChaCha(d) => d.roll(lo, hi),
