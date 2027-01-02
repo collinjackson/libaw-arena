@@ -2,7 +2,7 @@
 
 **For a new closed bot, use [Battle Lab's bot API](https://github.com/collinjackson/battle-lab/blob/main/docs/bot-api.md) instead** ([Closed bots](submitting.md#closed-bots)): the
 bot calls in, so it needs no server. act v1 stays for the servers that already speak it: the arena's own
-FlakBot 53 and the [bot template](../templates/bot/README.md#host-it)'s `host/`.
+FlakBot and the [bot template](../templates/bot/README.md#host-it)'s `host/`.
 
 The bot runs on its owner's server. The arena is
 the referee: it keeps the game, rolls the dice and asks the bot for one action at a time over

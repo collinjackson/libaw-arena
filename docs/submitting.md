@@ -145,7 +145,7 @@ What verification gets a bot:
 - **A "Verified" badge** on Battle Lab next to the bot's name, linking to its commitment and its
   games' signed transcripts.
 
-The arena's own FlakBot 53 goes through the same step first, so the process is tested on a real
+The arena's own FlakBot goes through the same step first, so the process is tested on a real
 bot before anyone else needs it: it was sealed and played a verified game on 2026-12-08, and
 that game's signed transcript is in [sealed/transcripts](../sealed/transcripts), checked by CI, and
 it plays verified in the [Arena rated pilot](seasons.md#arena-ratings-pilot). Anyone can
@@ -154,7 +154,7 @@ placement games, and is then matched automatically against bots of similar ratin
 
 ### In the registry
 
-A verified bot's `hosted` entry has a `verified` object. FlakBot 53's:
+A verified bot's `hosted` entry has a `verified` object. FlakBot's:
 
 ```json
 {"name": "search-ai",
