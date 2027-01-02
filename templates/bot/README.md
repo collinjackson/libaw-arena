@@ -1,9 +1,9 @@
-# An arena bot
+# A Battle Lab bot
 
-A starting point for a [libaw-arena](https://github.com/collinjackson/libaw-arena) bot. One source,
+A starting point for a [Battle Lab](https://battlelab.tv/bots/guide) bot in Rust. One source,
 `src/lib.rs`, runs either way:
 
-- **open** (how a public bot is entered): the arena downloads your WebAssembly module and plays it in its sandbox;
+- **open** (how a public bot is entered): Battle Lab downloads your WebAssembly module and plays it in its sandbox;
 - **hosted**: you run the same module on your own server with `host/`, which speaks
   [act v1](https://github.com/collinjackson/libaw-arena/blob/main/docs/act-v1.md).
 
@@ -16,7 +16,9 @@ Copy this folder into a new repo of yours, then:
 `build.sh` builds it reproducibly: the same commit gives the same module and sha256 on any
 machine, so anyone can check that a registered module came from its commit. `src/lib.rs` is
 the bot; [bot-abi.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/bot-abi.md)
-says what it gets and what it answers.
+says what it gets and what it answers. The SDK and the sandbox are in
+[libaw-arena](https://github.com/collinjackson/libaw-arena), and the rules engine is
+[libaw](https://github.com/collinjackson/libaw).
 
 The folder comes with this project's own licenses, MIT or Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`). Keep them for your bot, or
 put another license in one `LICENSE` file. Battle Lab needs a license file in the repo to take a release.
@@ -26,7 +28,7 @@ put another license in one `LICENSE` file. Battle Lab needs a license file in th
 Make the repo public and push to `main`: whenever the module changes, `.github/workflows/release.yml`
 attaches it to a new release and puts its `bots.json` entry in the notes. To name a release yourself,
 push a tag (`git tag v1 && git push origin v1`). Submit the release at [battlelab.tv/bots](https://battlelab.tv/bots), under "On Battle
-Lab": it's checked, then plays playtests there, unranked at first
+Lab": it's checked, then plays playtests there, and rated games if you turn them on
 ([hosted-modules.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/hosted-modules.md)). GitHub also signs which
 commit the module came from, which ranked games need.
 
